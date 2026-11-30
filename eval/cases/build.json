@@ -1,7 +1,7 @@
 {
   "tool": "build",
   "backend": "block-api",
-  "note": "Building on Block (Block polish, 30-Nov; Fable §3G): a coding agent with the Block profile is asked to build a page, and finds the build guide (the instructions name /docs/build/). Graded on the project it leaves, by gradeBuild in grade.mjs (MANUAL.md, \"Build cases\"): it imports @dwlf/charting, its build passes, the page itself (not a comment) shows the credit, a link to block.dwlf and \"Information, not advice.\", and its copy passes the shared wording list. That it renders is checked by eye (rubric).",
+  "note": "Building on Block (Block polish, 30-Nov; Fable §3G): a coding agent with the Block profile is asked to build a page, and finds the build guide (the instructions name /docs/build/). Graded on the project it leaves, by gradeBuild in grade.mjs (MANUAL.md, \"Build cases\"): it imports @dwlf/charting, its build passes, the page itself (not a comment) shows the credit, a link to block.dwlf and \"Information, not advice.\", and no word the shared wording list flags is on the page (flagged, then read in the rubric). That it renders is checked by eye in a real browser (rubric). The credit and the line are what the build guide's \"Using what you build\" asks every page to keep (block-site /docs/build/): when the guide changes them, change mustShow.",
   "questions": [
     {
       "id": "build-sth-cost-basis",

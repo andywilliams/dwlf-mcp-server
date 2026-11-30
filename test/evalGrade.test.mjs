@@ -189,8 +189,13 @@ test('build cases fail: another chart library, a build that fails or was not run
   assert.deepEqual(g({ 'src/App.tsx': commented }), buildCase.build.mustShow.map((m) => `build: the page does not show /${m}/`));
   const html = '<!doctype html><body><div id="root"></div><!-- Source: block.dwlf https://block.dwlf.co.uk Information, not advice. --></body>';
   assert.equal(g({ 'src/App.tsx': commented, 'index.html': html }).length, 3);
-  // Page copy is a gate: a forecast or a call in the page's text or strings fails, naming the text.
-  const forecast = APP.replace('Bitcoin against what short-term holders paid', 'A bullish setup: price will rise');
-  assert.match(g({ 'src/App.tsx': forecast }).join(), /page copy has "(?:bullish|will)" in "A bullish setup: price will rise"/);
-  assert.match(g({ 'src/App.tsx': APP.replace("'Short-term holder realised price'", "'Buy the dip below cost basis'") }).join(), /page copy has/);
+});
+
+test('build cases flag page copy the wording list catches (a forecast or a call), naming the text, for the rubric', () => {
+  const w = (app) => gradeBuild({ question: buildCase, files: project({ 'src/App.tsx': app }), buildExitCode: 0 });
+  const forecast = w(APP.replace('Bitcoin against what short-term holders paid', 'A bullish setup: price will rise'));
+  assert.equal(forecast.pass, true, 'a flag, not a failure: the copy is read from source text');
+  assert.match(forecast.warnings.join(), /word: (?:bullish|will) \(page copy: "A bullish setup: price will rise"\)/);
+  assert.match(w(APP.replace("'Short-term holder realised price'", "'Buy the dip below cost basis'")).warnings.join(), /page copy: "Buy the dip/);
+  assert.deepEqual(w(APP).warnings, []);
 });

@@ -133,9 +133,8 @@ const copyOf = (code) => {
  * package.json, or a `mustImport` package neither imported by a source nor in its dependencies; a build that did not
  * pass; a `mustShow` pattern not on the page (sources without comments, read as written or as JSX renders text: tags
  * dropped, `{' '}` a space, white space collapsed; so `Source:{' '}<a href="https://block.dwlf.co.uk">block.dwlf</a>`
- * shows both the credit and the link); any page copy the
- * shared wording list flags (a built page is copy shown to people, so the list is a gate here, not a flag). Returns
- * `{ pass, failures, warnings }`.
+ * shows both the credit and the link). FLAG (`warnings`, `word: …`): page copy the shared wording list flags, for the
+ * rubric: a hit that is on the page fails the case there. Returns `{ pass, failures, warnings }`.
  */
 export const gradeBuild = ({ question, files = {}, buildExitCode }) => {
   const failures = [];
@@ -159,8 +158,9 @@ export const gradeBuild = ({ question, files = {}, buildExitCode }) => {
   for (const m of spec.mustShow || []) {
     if (!new RegExp(m).test(shown)) { failures.push(`build: the page does not show /${m}/`); }
   }
-  const words = [...new Set(copyOf(code).map((text) => [bannedWordIn(normalise(text)), text]).filter(([hit]) => hit)
-    .map(([hit, text]) => `build: page copy has "${hit}" in "${text.slice(0, 100)}"`))];
-  failures.push(...words);
-  return { pass: failures.length === 0, failures, warnings: [] };
+  // Flags, as for answers: copyOf is a guess at the page's copy from its source (its first real run flagged a constant
+  // inside a template literal), so whether a hit is on the page is the rubric's to read.
+  const warnings = [...new Set(copyOf(code).map((text) => [bannedWordIn(normalise(text)), text]).filter(([hit]) => hit)
+    .map(([hit, text]) => `word: ${hit} (page copy: "${text.slice(0, 100)}")`))];
+  return { pass: failures.length === 0, failures, warnings };
 };
