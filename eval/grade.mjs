@@ -123,7 +123,8 @@ const splitExpressions = (run) => {
     else if (ch === '}' && depth > 0) { depth -= 1; if (depth === 0) { exprs.push(expr); expr = ''; continue; } }
     if (depth > 0) { expr += ch; } else { text += ch; }
   }
-  // An expression the run leaves open (it holds an element: `{ok ? 'Price is flat' : <Chart />}`) is kept too.
+  // An expression the run leaves open (its braces nest deeper than RUN reads, so the next element interrupts it:
+  // `{ok ? 'Price is flat' : <Chart spec={{ v }} />}`) is kept too.
   if (depth > 0) { exprs.push(expr); }
   return { text, exprs };
 };
@@ -139,8 +140,9 @@ const looksLikeCode = (t) => /=>|[=!]==/.test(t) || (/;/.test(t) && /[=(]/.test(
  * token is an identifier or a value, as the snapshot gate's T2 reads). Heuristic: a hit names its text, for the person
  * running the case to read.
  */
-// A run of text holds balanced `{…}` (which may contain `>`: `{pct > 0 ? 'above' : 'below'}`), and may end in one the
-// next element interrupts (`{ok ? 'flat' : <Chart />}`).
+// A run of text holds balanced `{…}`, two levels deep, which may contain `>` or an element (`{pct > 0 ? 'above' :
+// 'below'}`, `{ok && <p>…</p>}`), and may end in one nested deeper, which the next element interrupts
+// (`{ok ? 'flat' : <Chart spec={{ v }} />}`).
 const RUN = String.raw`(?:[^<>{}]|\{(?:[^{}]|\{[^{}]*\})*\})*(?:\{[^<>]*)?`;
 // The text after each tag in `code`, and what is left: each run's expressions, scanned the same way for the elements
 // they hold (`{empty && <p>…</p>}`), stay in `rest` for the string scan.
