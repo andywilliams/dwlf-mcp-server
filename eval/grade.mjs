@@ -141,7 +141,11 @@ const looksLikeCode = (t) => /=>|[=!]==/.test(t) || (/;/.test(t) && /[=(]/.test(
  */
 const copyOf = (code) => {
   const texts = [];
-  const rest = code.replace(new RegExp(`(${TAG})([^<>]+)(?=<)`, 'g'), (whole, tag, run) => {
+  // A run of text holds balanced `{…}` (which may contain `>`: `{pct > 0 ? 'above' : 'below'}`), and may end in one
+  // the next element interrupts (`{ok ? 'flat' : <Chart />}`).
+  const RUN = String.raw`(?:[^<>{}]|\{(?:[^{}]|\{[^{}]*\})*\})*(?:\{[^<>]*)?`;
+  const rest = code.replace(new RegExp(`(${TAG})(${RUN})(?=<)`, 'g'), (whole, tag, run) => {
+    if (!run.trim()) { return whole; }
     const { text, exprs } = splitExpressions(run);
     if (looksLikeCode(text)) { return whole; }
     texts.push(text);
