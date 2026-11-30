@@ -8,12 +8,12 @@
     "url": "https://github.com/andywilliams/dwlf-mcp-server",
     "source": "github"
   },
-  "version": "0.77.0",
+  "version": "0.78.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@dwlf/mcp-server",
-      "version": "0.77.0",
+      "version": "0.78.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -21,7 +21,7 @@
       "environmentVariables": [
         {
           "name": "DWLF_API_KEY",
-          "description": "Your DWLF platform API key (dwlf_sk_...); DWLF accounts are invite-only for now. For keyless DWLF Block instead, set DWLF_TOOL_PROFILE=block and DWLF_BLOCK_BACKEND=block-api: this key is then not used.",
+          "description": "Your DWLF platform API key (dwlf_sk_...); DWLF accounts are invite-only for now. For keyless DWLF Block instead, set DWLF_TOOL_PROFILE=block: this key is then not used.",
           "isRequired": true,
           "isSecret": true,
           "format": "string"
@@ -39,7 +39,7 @@
         },
         {
           "name": "DWLF_BLOCK_BACKEND",
-          "description": "For the block profile: block-api uses the Block API (5 tools, works without a key). Unset, block runs on the DWLF platform with DWLF_API_KEY.",
+          "description": "For the block profile: block-api, the default, uses the Block API (5 tools, works without a key).",
           "isRequired": false,
           "format": "string",
           "choices": [

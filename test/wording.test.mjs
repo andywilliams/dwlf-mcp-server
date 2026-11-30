@@ -71,7 +71,7 @@ test('check 7: every Block tool description, parameter description and the Block
   // What a Block agent is actually sent: the built server's tool listing and instructions, over MCP.
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const mcp = new Client({ name: 'wording-gate', version: '0' });
-  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', 'block'],
+  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', 'block', '--block-backend', 'spt'],
     env: { PATH: process.env.PATH || '', DWLF_API_KEY: 'wording-gate' }, stderr: 'ignore' }));
   let listed;
   let instructions;
@@ -105,7 +105,9 @@ test('check 7 on the block-api backend (DWLF-876): its tool descriptions, parame
     instructions = mcp.getInstructions();
   } finally { await mcp.close(); }
   assert.deepEqual(listed.map((t) => t.name).sort(), [...BLOCK_API_TOOLS].sort());
-  const texts = { '(block-api instructions)': instructions };
+  const { PLATFORM_KEY_NOTE } = await import('../dist/profiles.js');
+  // The note a platform-key client's agent is also sent (0.78.0) is held to the same list.
+  const texts = { '(block-api instructions)': instructions, '(platform-key note)': PLATFORM_KEY_NOTE };
   for (const tool of listed) {
     texts[tool.name] = tool.description || '';
     for (const [path, text] of schemaTexts(tool.inputSchema, '')) { texts[`${tool.name} (${path})`] = text; }

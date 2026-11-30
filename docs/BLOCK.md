@@ -3,21 +3,23 @@
 DWLF Block is Bitcoin conditions, not calls: on-chain cost basis, regime, cycle timing and events you can combine
 into your own custom events and alert on. This server's `block` profile gives your agent just the tools for that.
 
-**Two backends, two ways in (status 23 Nov 2026):**
-- **No key (works today):** add `--block-backend block-api` to the args and leave out `env`, e.g.
-  `claude mcp add dwlf -- npx -y @dwlf/mcp-server --profile block --block-backend block-api`. You get 5 tools on the
-  public Block API: conditions, events, on-chain series, the event catalogue and one event explained, recent history
-  only. Block accounts aren't open yet; once they are, a free account's key from https://block.dwlf.co.uk/account/
-  (`DWLF_BLOCK_KEY`) reads the full history.
-- **A DWLF platform key (`dwlf_sk_…`):** the examples below, with 39 tools. DWLF is in private beta: accounts
-  are invite-only, and `dwlf_register_agent` (`POST /v2/agent/register`) answers 403 while sign-up is closed.
-  Replace `dwlf_sk_your_key_here` below.
+**Since 0.78.0 (30 Nov 2026) `--profile block` reads the Block API by default.** No key is needed:
+
+- **No key:** 5 tools on the public Block API: conditions, events, on-chain series, the event catalogue and one event
+  explained, recent history only.
+- **A DWLF Block key (`dwlfk_…`):** set `DWLF_BLOCK_KEY` and the same tools read your plan's view. Block accounts
+  aren't open yet; once they are, a free account's key from https://block.dwlf.co.uk/account/ reads the full history.
+- **A DWLF platform key (`dwlf_sk_…`), for one more release:** add `--block-backend spt` to the args for the previous
+  39 tools on the DWLF platform ([below](#on-the-dwlf-platform-rollback-one-release)). It is the rollback and goes in
+  the next minor release. `--block-backend block-api` is still accepted and changes nothing.
 
 ## Claude Code
 
 ```bash
-claude mcp add dwlf -e DWLF_API_KEY=dwlf_sk_your_key_here -- npx -y @dwlf/mcp-server --profile block
+claude mcp add dwlf -- npx -y @dwlf/mcp-server --profile block
 ```
+
+With a Block key: `claude mcp add dwlf -e DWLF_BLOCK_KEY=dwlfk_your_key_here -- npx -y @dwlf/mcp-server --profile block`.
 
 ## Claude Desktop (`claude_desktop_config.json`)
 
@@ -26,8 +28,7 @@ claude mcp add dwlf -e DWLF_API_KEY=dwlf_sk_your_key_here -- npx -y @dwlf/mcp-se
   "mcpServers": {
     "dwlf": {
       "command": "npx",
-      "args": ["-y", "@dwlf/mcp-server", "--profile", "block"],
-      "env": { "DWLF_API_KEY": "dwlf_sk_your_key_here" }
+      "args": ["-y", "@dwlf/mcp-server", "--profile", "block"]
     }
   }
 }
@@ -40,8 +41,7 @@ claude mcp add dwlf -e DWLF_API_KEY=dwlf_sk_your_key_here -- npx -y @dwlf/mcp-se
   "mcpServers": {
     "dwlf": {
       "command": "npx",
-      "args": ["-y", "@dwlf/mcp-server", "--profile", "block"],
-      "env": { "DWLF_API_KEY": "dwlf_sk_your_key_here" }
+      "args": ["-y", "@dwlf/mcp-server", "--profile", "block"]
     }
   }
 }
@@ -55,20 +55,21 @@ claude mcp add dwlf -e DWLF_API_KEY=dwlf_sk_your_key_here -- npx -y @dwlf/mcp-se
     "dwlf": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@dwlf/mcp-server", "--profile", "block"],
-      "env": { "DWLF_API_KEY": "dwlf_sk_your_key_here" }
+      "args": ["-y", "@dwlf/mcp-server", "--profile", "block"]
     }
   }
 }
 ```
 
+With a Block key, add `"env": { "DWLF_BLOCK_KEY": "dwlfk_your_key_here" }` next to `args`.
+
 ## Three prompts to try
 
 1. "What are Bitcoin's on-chain conditions today?"
-2. "Alert me when price crosses the short-term-holder realised price."
-3. "Make a custom event: price below the short-term-holder realised price AND inside a weekly cycle-low window. When did it last happen?"
+2. "What happened on-chain this month?"
+3. "Build me a page charting the short-term-holder cost basis against price, with this month's events marked."
 
-## On the `block-api` backend (keyless)
+## The five tools
 
 Five tools, each answering with the Block envelope (a `summary`, items with `why`, `chartUrl` and `knowableAt`):
 - `dwlf_get_conditions` (no parameters): where Bitcoin stands now, one reading per condition.
@@ -80,7 +81,20 @@ Five tools, each answering with the Block envelope (a `summary`, items with `why
 
 Without a key each reads recent history only. Items from a paid family come back `locked`, with the plan that reads them.
 
-## What the `block` profile includes (DWLF platform key)
+## On the DWLF platform (rollback, one release)
+
+With a DWLF platform key (`dwlf_sk_…`), `--block-backend spt` gives the previous 39 tools. DWLF is in private beta:
+accounts are invite-only, and `dwlf_register_agent` (`POST /v2/agent/register`) answers 403 while sign-up is closed.
+This backend goes in the next minor release.
+
+```bash
+claude mcp add dwlf -e DWLF_API_KEY=dwlf_sk_your_key_here -- npx -y @dwlf/mcp-server --profile block --block-backend spt
+```
+
+Prompts that need it: "Alert me when price crosses the short-term-holder realised price." and "Make a custom event:
+price below the short-term-holder realised price AND inside a weekly cycle-low window. When did it last happen?"
+
+### What it includes
 
 - **Conditions:** `dwlf_get_conditions` (one call: regime, cost-basis ladder, cycle windows, recent events,
   provenance), `dwlf_describe_onchain_events` (what each `onchain.*` event means, read live from the API's public
@@ -102,7 +116,7 @@ Without a key each reads recent history only. Items from a paid family come back
 `dwlf_get_intelligence` is not in the profile: it is a DWLF retail read, and the API refuses it to a Block account's
 key (403 `NOT_ON_BLOCK`). For Bitcoin, `dwlf_get_conditions` carries the same picture.
 
-## What your plan reads
+### What your plan reads (on the platform)
 
 What a plan reads in full is its families: `GET https://api.dwlf.co.uk/v2/public/block/pricing` lists them (`families`,
 and each plan's `families`) and is the source of truth. Below the plan:
@@ -118,7 +132,7 @@ Your assistant is told to say what is locked and which plan unlocks it, to give 
 `pricingUrl` is the price list for programs), and never to guess a locked value. The profile
 hides tools; the API decides what a plan reads.
 
-The exact list is `BLOCK_TOOLS` in `src/profiles.ts`. Tests fail if any of them stops existing, or if a Block tool's description points to a tool the profile hides.
+The exact list is `BLOCK_TOOLS` in `src/profiles.ts` (the five Block API tools: `BLOCK_API_TOOLS`). Tests fail if any of them stops existing, or if a Block tool's description points to a tool the profile hides.
 
 **Read the answers as conditions.** Nothing here is a recommendation to buy, sell or hold, and nothing is scored as
 a predictor. Each on-chain reading carries `confirmedAt`, the moment it became knowable.

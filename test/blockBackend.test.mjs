@@ -5,13 +5,16 @@ import { createServer } from 'node:http';
 import { resolveBlockBackend, BLOCK_API_TOOLS, BLOCK_TOOLS } from '../dist/profiles.js';
 import { BlockApiClient, BlockApiError } from '../dist/block/client.js';
 
-test('the backend is spt by default; block-api by flag or env; an unknown value or a non-block profile is refused', () => {
-  assert.equal(resolveBlockBackend([], {}, 'block'), 'spt');
+test('block defaults to block-api (0.78.0), every other profile to spt; spt by flag or env is the rollback; an unknown value or a non-block profile is refused', () => {
+  assert.equal(resolveBlockBackend([], {}, 'block'), 'block-api');
+  assert.equal(resolveBlockBackend([], {}, 'full'), 'spt');
+  assert.equal(resolveBlockBackend(['--block-backend', 'spt'], {}, 'block'), 'spt');
+  assert.equal(resolveBlockBackend([], { DWLF_BLOCK_BACKEND: 'SPT' }, 'block'), 'spt');
   assert.equal(resolveBlockBackend(['--block-backend', 'block-api'], {}, 'block'), 'block-api');
   assert.equal(resolveBlockBackend(['--block-backend=BLOCK-API'], {}, 'block'), 'block-api');
   assert.equal(resolveBlockBackend([], { DWLF_BLOCK_BACKEND: 'block-api' }, 'block'), 'block-api');
   assert.equal(resolveBlockBackend(['--block-backend', 'spt'], { DWLF_BLOCK_BACKEND: 'block-api' }, 'block'), 'spt', 'the flag wins');
-  assert.equal(resolveBlockBackend([], { DWLF_BLOCK_BACKEND: '' }, 'block'), 'spt', 'an empty env var is unset');
+  assert.equal(resolveBlockBackend([], { DWLF_BLOCK_BACKEND: '' }, 'block'), 'block-api', 'an empty env var is unset');
   assert.throws(() => resolveBlockBackend(['--block-backend', 'sptt'], {}, 'block'), /Unknown Block backend/);
   assert.throws(() => resolveBlockBackend(['--block-backend'], {}, 'block'), /needs a value/);
   assert.throws(() => resolveBlockBackend([], { DWLF_BLOCK_BACKEND: 'block-api' }, 'full'), /--profile block only/);

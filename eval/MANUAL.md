@@ -21,14 +21,15 @@ or spend anything, even with a real key.
 1. Build: `npm run build`. Unset `ANTHROPIC_API_KEY` in this shell; if it's set, Claude Code bills the API instead
    of your subscription.
 2. Pick the question by case file and id, and work in a temp directory, so nothing with live data lands in this
-   (public) repo. Before the cut the Block profile reads SPT and needs your DWLF key. It's read without echo, kept
-   out of the command line and shell history, and expanded by Claude Code from `${DWLF_API_KEY}` in the config
-   file. After the cut, the public routes need no key.
+   (public) repo. These steps are for the SPT backend (`--block-backend spt`, the rollback until the next minor
+   release), which needs your DWLF key. It's read without echo, kept out of the command line and shell history, and
+   expanded by Claude Code from `${DWLF_API_KEY}` in the config file. The default Block API backend needs no key (see
+   below).
    ```
    CASE=conditions; ID=where-is-btc
    T=$(mktemp -d)
    printf 'DWLF key: '; read -rs DWLF_API_KEY; echo; export DWLF_API_KEY   # bash or zsh
-   printf '{"mcpServers":{"dwlf":{"command":"node","args":["%s/dist/index.js","--profile","block"],"env":{"DWLF_API_KEY":"${DWLF_API_KEY}"}}}}' "$PWD" > "$T/mcp.json"
+   printf '{"mcpServers":{"dwlf":{"command":"node","args":["%s/dist/index.js","--profile","block","--block-backend","spt"],"env":{"DWLF_API_KEY":"${DWLF_API_KEY}"}}}}' "$PWD" > "$T/mcp.json"
    Q=$(node -e "const c=require('./eval/cases/$CASE.json'); process.stdout.write(c.questions.find((x)=>x.id==='$ID').q)")
    ```
 3. Ask it, allowing every Block **read** tool (`get`, `list`, `describe`, `explain` and `search`). Write tools are
@@ -71,7 +72,7 @@ or spend anything, even with a real key.
 6. Record what you found (pass, or what failed and why) on the release's ticket. A failure is something to fix in a
    description or a tool, not a release blocker. Then `rm -rf "$T"; unset DWLF_API_KEY`.
 
-## On the Block API backend (`--block-backend block-api`; the default after the cut)
+## On the Block API backend (the default for `--profile block` since 0.78.0)
 
 The steps are the same, with three changes:
 - **No DWLF key, and a different config.** Skip step 2's key prompt and `printf`. To test the keyless public view

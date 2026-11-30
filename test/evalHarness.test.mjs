@@ -17,7 +17,7 @@ test('the harness lists Block tools and names a missing recording', async () => 
   const dir = mkdtempSync(join(tmpdir(), 'dwlf-eval-'));
   const fixtures = await startFixtureServer({ dir });
   const mcp = new Client({ name: 'eval-test', version: '0' });
-  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', 'block'],
+  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', 'block', '--block-backend', 'spt'],
     env: replayEnv(fixtures.url), stderr: 'ignore' }));
   try {
     const names = (await mcp.listTools()).tools.map((t) => t.name);
@@ -101,7 +101,7 @@ test('an undated fixture is reported stale', async () => {
 test('under replay a tool cannot reach a live host: anything but the fixture origin goes to a closed proxy', async () => {
   const mcp = new Client({ name: 'eval-test', version: '0' });
   // A base URL the harness did not point at the fixtures (as a re-pointed client with its own variable would have).
-  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', 'block'],
+  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', 'block', '--block-backend', 'spt'],
     env: { ...replayEnv('http://127.0.0.1:1'), DWLF_API_URL: 'https://api.dwlf.invalid' }, stderr: 'ignore' }));
   try {
     const r = await mcp.callTool({ name: 'dwlf_get_divergences', arguments: {} });

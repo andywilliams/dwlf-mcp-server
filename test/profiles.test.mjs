@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolveProfile, profiledServer, BLOCK_TOOLS, PROFILE_INSTRUCTIONS, blockApiInstructions, keysPageFor } from '../dist/profiles.js';
+import { resolveProfile, profiledServer, BLOCK_TOOLS, PROFILE_INSTRUCTIONS, PLATFORM_KEY_NOTE, blockApiInstructions, keysPageFor } from '../dist/profiles.js';
 
 const BLOCK_API_INSTRUCTIONS = blockApiInstructions('https://api.block.dwlf.co.uk', false);
 import { registerAll } from '../dist/register.js';
@@ -85,7 +85,7 @@ test('Block has no strategy signals, strategies or backtests; what a Block agent
   const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
   const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
   const mcp = new Client({ name: 'profile-test', version: '0' });
-  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/index.js', import.meta.url)), '--profile', 'block'],
+  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/index.js', import.meta.url)), '--profile', 'block', '--block-backend', 'spt'],
     env: { PATH: process.env.PATH || '', DWLF_API_URL: 'http://127.0.0.1:9', DWLF_API_KEY: 'x' }, stderr: 'ignore' }));
   try {
     const listed = (await mcp.listTools()).tools;
@@ -242,19 +242,27 @@ const listTools = (args, env = {}) => new Promise((resolve, reject) => {
   send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
 });
 
-test('the built server honours --profile block end to end, with its instructions', { timeout: 10_000 }, async () => {
-  const { tools, instructions } = await listTools(['--profile', 'block']);
-  assert.deepEqual(tools.sort(), [...BLOCK_TOOLS].sort());
-  assert.match(instructions, /dwlf_get_conditions/);
+test('the built server honours --profile block end to end: block-api by default (0.78.0), the 39 SPT tools with --block-backend spt', { timeout: 20_000 }, async () => {
+  const { BLOCK_API_TOOLS } = await import('../dist/profiles.js');
+  const byDefault = await listTools(['--profile', 'block'], { DWLF_BLOCK_BACKEND: '', BLOCK_API_URL: '', DWLF_BLOCK_KEY: '', DWLF_API_KEY: '' });
+  assert.deepEqual(byDefault.tools.sort(), [...BLOCK_API_TOOLS].sort());
+  assert.equal(byDefault.instructions, BLOCK_API_INSTRUCTIONS);
+  // A client set up with a platform key before 0.78.0: its agent is told where the 39 tools went.
+  const platform = await listTools(['--profile', 'block'], { DWLF_BLOCK_BACKEND: '', BLOCK_API_URL: '', DWLF_BLOCK_KEY: '', DWLF_API_KEY: 'dwlf_sk_test' });
+  assert.equal(platform.instructions, `${BLOCK_API_INSTRUCTIONS} ${PLATFORM_KEY_NOTE}`);
+  assert.match(PLATFORM_KEY_NOTE, /--block-backend spt/);
+  const rollback = await listTools(['--profile', 'block', '--block-backend', 'spt'], { DWLF_BLOCK_BACKEND: '' });
+  assert.deepEqual(rollback.tools.sort(), [...BLOCK_TOOLS].sort());
+  assert.equal(rollback.instructions, PROFILE_INSTRUCTIONS.block);
 });
 
 test('the built server on block-api names the keys page of BLOCK_API_URL\'s stage, production by default', { timeout: 20_000 }, async () => {
   const args = ['--profile', 'block', '--block-backend', 'block-api'];
-  const staging = await listTools(args, { BLOCK_API_URL: 'https://api.block-staging.dwlf.co.uk', DWLF_BLOCK_KEY: '' });
+  const staging = await listTools(args, { BLOCK_API_URL: 'https://api.block-staging.dwlf.co.uk', DWLF_BLOCK_KEY: '', DWLF_API_KEY: '' });
   assert.match(staging.instructions, /from https:\/\/block-staging\.dwlf\.co\.uk\/account\/, reads the full history/);
-  const prod = await listTools(args, { BLOCK_API_URL: '', DWLF_BLOCK_KEY: '' });
+  const prod = await listTools(args, { BLOCK_API_URL: '', DWLF_BLOCK_KEY: '', DWLF_API_KEY: '' });
   assert.equal(prod.instructions, BLOCK_API_INSTRUCTIONS);
-  const keyed = await listTools(args, { BLOCK_API_URL: '', DWLF_BLOCK_KEY: ' dwlfk_test ' });
+  const keyed = await listTools(args, { BLOCK_API_URL: '', DWLF_BLOCK_KEY: ' dwlfk_test ', DWLF_API_KEY: '' });
   assert.equal(keyed.instructions, blockApiInstructions('https://api.block.dwlf.co.uk', true));
 });
 
