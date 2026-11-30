@@ -225,10 +225,10 @@ test('a long series (DWLF-977, the DWLF-943 follow-up): the newest 366 points, o
   const newest = boundedSeries(body, undefined);
   assert.deepEqual(newest.items[0].values.points, points.slice(-366));
   assert.deepEqual([newest.mcpCut.matched, newest.mcpCut.shown, newest.mcpCut.shownFrom, newest.mcpCut.shownTo], [1000, 366, day(634), day(999)]);
-  // The last point of each month before the run: Jan 2024 … and the partial month the run starts in.
+  // The last point of each month before the run: Jan 2024 to Aug 2025. September 2025's last point is in the run.
   assert.deepEqual(newest.mcpCut.monthEnds[0], ['2024-01-31', 30]);
-  assert.deepEqual(newest.mcpCut.monthEnds.at(-1), points[633]);
-  assert.equal(newest.mcpCut.monthEnds.length, 21, 'Jan 2024 to Sep 2025');
+  assert.deepEqual(newest.mcpCut.monthEnds.at(-1), ['2025-08-31', 608]);
+  assert.equal(newest.mcpCut.monthEnds.length, 20, 'Jan 2024 to Aug 2025');
   assert.deepEqual(seriesCutFailures(newest, [body]), []);
   assert.deepEqual(sentenceFailures(newest.mcpCut.narrow), []);
   assert.match(newest.mcpCut.narrow, /^The newest 366 daily points from 2025-09-26 to 2026-09-26, of 1000, each as served\. .*pass from/);
@@ -246,11 +246,40 @@ test('a long series (DWLF-977, the DWLF-943 follow-up): the newest 366 points, o
     assert.equal(boundedSeries(same, undefined), same);
   }
   // With from, the item's date, summary and rank are said to describe its latest point, not the window.
-  assert.match(later.mcpCut.narrow, /date, summary and rank describe its latest point, not this window/);
+  assert.match(later.mcpCut.narrow, /summary counts every point served, and its date and rank describe its latest point, not this window/);
   // If the API ever served points as objects, the answer is still bounded by count; days and months are unknown.
   const objects = { ...body, items: [{ ...body.items[0], values: { points: points.map(([d, v]) => ({ date: d, value: v })) } }] };
   const cutObjects = boundedSeries(objects, undefined);
   assert.equal(cutObjects.items[0].values.points.length, 366);
   assert.deepEqual([cutObjects.mcpCut.shownFrom, cutObjects.mcpCut.monthEnds], [null, []]);
   assert.match(cutObjects.mcpCut.narrow, /^The newest 366 daily points, of 1000, each as served\./);
+});
+
+test('dwlf_get_series cuts through the tool: the newest 366 by default, and 366 from `from`, which it also sends upstream', async () => {
+  const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+  const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
+  const { join, dirname } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const day = (n) => new Date(Date.UTC(2024, 0, 1 + n)).toISOString().slice(0, 10);
+  const seen = [];
+  const server = createServer((req, res) => {
+    seen.push(req.url);
+    const from = new URL(req.url, 'http://x').searchParams.get('from');
+    const all = Array.from({ length: 400 }, (_, n) => [day(n), n]).filter(([d]) => !from || d >= from);
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ responseVersion: 1, summary: 's', items: [{ id: 'mvrv', values: { points: all } }], definitions: {} }));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const mcp = new Client({ name: 't', version: '0' });
+  try {
+    await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', 'block'],
+      env: { PATH: process.env.PATH || '', BLOCK_API_URL: `http://127.0.0.1:${server.address().port}` }, stderr: 'ignore' }));
+    const read = async (args) => JSON.parse((await mcp.callTool({ name: 'dwlf_get_series', arguments: args })).content[0].text);
+    const newest = await read({ id: 'mvrv' });
+    assert.deepEqual([newest.items[0].values.points[0][0], newest.mcpCut.matched], [day(34), 400]);
+    const early = await read({ id: 'mvrv', from: day(10) });
+    assert.deepEqual([early.items[0].values.points[0][0], early.items[0].values.points.length, early.mcpCut.matched], [day(10), 366, 390]);
+    assert.deepEqual(seen, ['/public/v1/series/mvrv', `/public/v1/series/mvrv?from=${day(10)}`]);
+  } finally { await mcp.close().catch(() => {}); await new Promise((r) => server.close(r)); }
 });

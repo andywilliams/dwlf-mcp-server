@@ -293,10 +293,12 @@ test('seriesCutFailures: a contiguous run of whole points with mcpCut passes; a 
   assert.match(seriesCutFailures(cut([pts[0], pts[2]], { matched: 4, shown: 2 }), [page]).join(), /not a contiguous run/);
   assert.match(seriesCutFailures(cut([pts[2], ['2026-02-02', 5]], { matched: 4, shown: 2 }), [page]).join(), /not a contiguous run/);
   assert.match(seriesCutFailures(cut(pts.slice(2)), [page]).join(), /does not say so in mcpCut/);
-  assert.match(seriesCutFailures(cut(pts.slice(2), { matched: 4, shown: 2, monthEnds: [pts[2]] }), [page]).join(), /monthEnds point/);
+  assert.match(seriesCutFailures(cut(pts.slice(2), { matched: 4, shown: 2, monthEnds: [pts[2]] }), [page]).join(), /monthEnds is not upstream points outside the run/);
   assert.match(seriesCutFailures({ ...cut(pts.slice(2), { matched: 4, shown: 2 }), summary: 'mine' }, [page]).join(), /changed `summary`/);
   const rank = cut(pts.slice(2), { matched: 4, shown: 2 }); rank.items[0].values.rank = { p: 1 };
-  assert.match(seriesCutFailures(rank, [page]).join(), /values\.rank changed/);
+  assert.match(seriesCutFailures(rank, [page]).join(), /values: changed `rank`/);
+  const field = cut(pts.slice(2), { matched: 4, shown: 2 }); field.items[0].from = '2026-02-01';
+  assert.match(seriesCutFailures(field, [page]).join(), /item: changed `from`/);
 });
 
 test('the selection rule is scoped to the catalogue tools and dwlf_get_events: no other passthrough entry may set selects', () => {

@@ -127,10 +127,7 @@ export const containmentFailures = (result, pages) => {
   const failures = [];
   if (!pages.length) { return ['no upstream page to compare with']; }
   if (!result || typeof result !== 'object') { return ['the tool result is not a JSON object']; }
-  for (const [k, v] of Object.entries(pages[0])) {
-    if (k === 'items') { continue; }
-    if (!(k in result)) { failures.push(`dropped \`${k}\``); } else if (!isDeepStrictEqual(result[k], v)) { failures.push(`changed \`${k}\``); }
-  }
+  failures.push(...topLevelFailures(result, pages[0]));
   const got = Array.isArray(result.items) ? result.items : [];
   pages.forEach((page, p) => (page.items || []).forEach((item, i) => {
     const whole = got.some((g) => g && typeof g === 'object' && Object.entries(item).every(([k, v]) => k in g && isDeepStrictEqual(g[k], v)));
@@ -179,51 +176,58 @@ export const selectionFailures = (result, pages) => {
   return failures;
 };
 
+/** Every field of `page` but `items` (and any in `skip`) is in `result`, unchanged. */
+const topLevelFailures = (result, page, skip = []) => Object.entries(page).flatMap(([k, v]) => {
+  if (k === 'items' || skip.includes(k)) { return []; }
+  if (!(k in result)) { return [`dropped \`${k}\``]; }
+  return isDeepStrictEqual(result[k], v) ? [] : [`changed \`${k}\``];
+});
+
+/** Each `marks` entry is one of `outside`, in order (a subsequence). */
+const isSubsequence = (marks, outside) => {
+  let n = 0;
+  for (const p of marks) {
+    while (n < outside.length && !isDeepStrictEqual(outside[n], p)) { n += 1; }
+    if (n === outside.length) { return false; }
+    n += 1;
+  }
+  return true;
+};
+
+/** `run` is a contiguous run of `all` and, when shorter, `cut` says so and its `monthEnds` lie outside the run. */
+const pointsRunFailures = (all, run, cut) => {
+  const at = all.findIndex((p) => isDeepStrictEqual(p, run[0]));
+  const contiguous = run.length === 0 ? all.length === 0 : at >= 0 && isDeepStrictEqual(all.slice(at, at + run.length), run);
+  if (!contiguous) { return ['values.points is not a contiguous run of the upstream points']; }
+  if (run.length === all.length) { return []; }
+  const failures = [];
+  if (!cut || cut.matched !== all.length || cut.shown !== run.length) { failures.push('a cut series does not say so in mcpCut (matched, shown)'); }
+  const outside = [...all.slice(0, at), ...all.slice(at + run.length)];
+  if (!isSubsequence(Array.isArray(cut?.monthEnds) ? cut.monthEnds : [], outside)) { failures.push('monthEnds is not upstream points outside the run, in order'); }
+  return failures;
+};
+
 /**
- * dwlf_get_series' scoped exception (DWLF-977, the DWLF-943 follow-up): a long series is cut to a run of its points, never rewritten.
- * Every top-level field is as served; the one item is the upstream item whole except `values.points`, which is a
- * contiguous run of the upstream points (each whole, in order), and every other `values` field as served. When cut,
- * `mcpCut` says so: `matched` the upstream count, `shown` the run's length, and each `monthEnds` point a whole upstream
- * point outside the run, in order. An uncut answer passes as it is. Extra top-level keys are allowed. Empty = it passes.
+ * dwlf_get_series' scoped exception (DWLF-977, the DWLF-943 follow-up): a long series is cut to a run of its points,
+ * never rewritten. Every top-level field is as served; the one item is the upstream item whole except
+ * `values.points`, a contiguous run of the upstream points (each whole, in order), with every other `values` field as
+ * served. When cut, `mcpCut` says so: `matched` the upstream count, `shown` the run's length, and its `monthEnds` whole
+ * upstream points outside the run, in order. An uncut answer passes as it is. Extra top-level keys are allowed.
  */
 export const seriesCutFailures = (result, pages) => {
   if (pages.length !== 1) { return [`expected one upstream page, got ${pages.length}`]; }
   if (!result || typeof result !== 'object') { return ['the tool result is not a JSON object']; }
   const [page] = pages;
-  const failures = [];
-  for (const [k, v] of Object.entries(page)) {
-    if (k === 'items') { continue; }
-    if (!(k in result)) { failures.push(`dropped \`${k}\``); } else if (!isDeepStrictEqual(result[k], v)) { failures.push(`changed \`${k}\``); }
-  }
+  const failures = topLevelFailures(result, page);
   const up = Array.isArray(page.items) ? page.items : [];
   const got = Array.isArray(result.items) ? result.items : [];
-  if (up.length !== 1 || got.length !== 1) { return [...failures, ...(isDeepStrictEqual(got, up) ? [] : ['items changed (only a one-item series may be cut)'])]; }
+  if (up.length !== 1 || got.length !== 1) { return isDeepStrictEqual(got, up) ? failures : [...failures, 'items changed (only a one-item series may be cut)']; }
   const [u] = up; const [g] = got;
-  for (const [k, v] of Object.entries(u)) {
-    if (k === 'values') { continue; }
-    if (!isDeepStrictEqual(g?.[k], v)) { failures.push(`item field \`${k}\` changed`); }
-  }
-  if (Object.keys(g || {}).some((k) => !(k in u))) { failures.push('the item gained a field'); }
-  const uv = u.values || {}; const gv = g?.values || {};
-  for (const [k, v] of Object.entries(uv)) {
-    if (k === 'points') { continue; }
-    if (!isDeepStrictEqual(gv[k], v)) { failures.push(`values.${k} changed`); }
-  }
-  const all = Array.isArray(uv.points) ? uv.points : [];
-  const run = Array.isArray(gv.points) ? gv.points : [];
-  const at = all.findIndex((p) => isDeepStrictEqual(p, run[0]));
-  const contiguous = run.length === 0 ? all.length === 0 : at >= 0 && isDeepStrictEqual(all.slice(at, at + run.length), run);
-  if (!contiguous) { failures.push('values.points is not a contiguous run of the upstream points'); }
-  if (contiguous && run.length < all.length) {
-    const cut = result.mcpCut;
-    if (!cut || cut.matched !== all.length || cut.shown !== run.length) { failures.push('a cut series does not say so in mcpCut (matched, shown)'); }
-    const outside = [...all.slice(0, at), ...all.slice(at + run.length)];
-    let n = 0;
-    for (const p of Array.isArray(cut?.monthEnds) ? cut.monthEnds : []) {
-      while (n < outside.length && !isDeepStrictEqual(outside[n], p)) { n += 1; }
-      if (n === outside.length) { failures.push(`monthEnds point ${JSON.stringify(p)} is not an upstream point outside the run, in order`); break; }
-      n += 1;
-    }
-  }
+  if (!g || typeof g !== 'object') { return [...failures, 'the item is not an object']; }
+  failures.push(...topLevelFailures(g, u, ['values']).map((f) => `item: ${f}`));
+  if (Object.keys(g).some((k) => !(k in u))) { failures.push('the item gained a field'); }
+  const uv = u.values || {}; const gv = g.values || {};
+  failures.push(...topLevelFailures(gv, uv, ['points']).map((f) => `values: ${f}`));
+  failures.push(...pointsRunFailures(Array.isArray(uv.points) ? uv.points : [], Array.isArray(gv.points) ? gv.points : [], result.mcpCut));
   return failures;
 };
