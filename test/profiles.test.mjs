@@ -210,6 +210,11 @@ test('block-api instructions say whether this connection has a key, so an agent 
   assert.equal(keyed.slice(keyed.indexOf('DWLF Block: ')), BLOCK_API_INSTRUCTIONS.slice(BLOCK_API_INSTRUCTIONS.indexOf('DWLF Block: ')), 'only the first sentence differs');
 });
 
+test('block-api instructions send an agent asked to draw to the build guide of the same stage (Block polish, 30-Nov)', () => {
+  assert.match(BLOCK_API_INSTRUCTIONS, /To draw anything \(a chart, a page, a dashboard of this data\), see https:\/\/block\.dwlf\.co\.uk\/docs\/build\/ first\. /);
+  assert.match(blockApiInstructions('https://api.block-staging.dwlf.co.uk', true), /see https:\/\/block-staging\.dwlf\.co\.uk\/docs\/build\/ first/);
+});
+
 test('block-api instructions name what an item is: an event, a condition or a reading', () => {
   assert.match(BLOCK_API_INSTRUCTIONS, /an event, a condition or a reading/);
 });
