@@ -315,8 +315,9 @@ A reviewer should be able to test a diff against each of these:
      served, plus one added key, `mcpCut` (`matched`, `shown`, the days shown, `monthEnds`: the last served point of
      each month outside the run, and `narrow`). Why: a full history read with a key came back as ~310k characters
      (4,330 daily points), and a series has one item, so a selection of items can't bound it. 366 keeps the keyless
-     365-day view uncut. **Interim:** the Block API's series take no `limit` or `to`; both were asked of WP2 on 30-Nov,
-     and once served the tool passes them through and its cut goes. A test refuses `cutsPoints` on any other tool.
+     365-day view uncut. Since Block API #95 (DWLF-977) series take `to` (inclusive), passed through as given, so
+     `from` and `to` pick any window exactly; the cut stays only as the bound on a read with no window, or one longer
+     than 366 days (the API takes no `limit`, by agreement with WP2). A test refuses `cutsPoints` on any other tool.
      **What these exceptions add up to (30-Nov):** for the Block API tools, invariant 2 reads *as served, or a bounded
      selection of it that says so*: whole items or whole points, every other field as served, and the cut named in one
      added key, `mcpCut`. Each tool's rule (`selectionFailures`, `seriesCutFailures`) checks that for its shape; only

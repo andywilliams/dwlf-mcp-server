@@ -231,7 +231,7 @@ test('a long series (DWLF-977, the DWLF-943 follow-up): the newest 366 points, o
   assert.equal(newest.mcpCut.monthEnds.length, 20, 'Jan 2024 to Aug 2025');
   assert.deepEqual(seriesCutFailures(newest, [body]), []);
   assert.deepEqual(sentenceFailures(newest.mcpCut.narrow), []);
-  assert.match(newest.mcpCut.narrow, /^The newest 366 daily points from 2025-09-26 to 2026-09-26, of 1000, each as served\. .*pass from .* or to and from together\.$/);
+  assert.match(newest.mcpCut.narrow, /^The newest 366 daily points from 2025-09-26 to 2026-09-26, of 1000, each as served\. .*pass from .*, or from and to for an exact window\.$/);
   // With from (the API served points from that day): the first 366, and the month ends after them.
   const later = boundedSeries(body, day(0));
   assert.deepEqual(later.items[0].values.points, points.slice(0, 366));
