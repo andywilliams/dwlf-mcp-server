@@ -1,4 +1,249 @@
 {
  "isError": false,
- "added": {}
+ "added": {
+  "mcpCut": {
+   "matched": 61,
+   "shown": 30,
+   "eventCounts": {
+    "byFamily": {
+     "indicators": {
+      "count": 26,
+      "locked": 0
+     },
+     "levels": {
+      "count": 33,
+      "locked": 33
+     },
+     "cost-basis": {
+      "count": 1,
+      "locked": 0
+     },
+     "cycles": {
+      "count": 1,
+      "locked": 1
+     }
+    },
+    "byType": {
+     "atr.regime.contraction": {
+      "count": 1,
+      "first": "2026-11-01",
+      "last": "2026-11-01"
+     },
+     "cycleFib.levels.formed": {
+      "count": 1,
+      "first": "2026-11-01",
+      "last": "2026-11-01"
+     },
+     "ema.cross.below": {
+      "count": 6,
+      "first": "2026-11-02",
+      "last": "2026-11-05"
+     },
+     "smc.fvg.partialFill": {
+      "count": 5,
+      "first": "2026-11-02",
+      "last": "2026-11-09"
+     },
+     "smc.fvg.retested": {
+      "count": 1,
+      "first": "2026-11-02",
+      "last": "2026-11-02"
+     },
+     "smc.orderBlock.mitigated": {
+      "count": 2,
+      "first": "2026-11-02",
+      "last": "2026-11-10"
+     },
+     "ema.cross.above": {
+      "count": 5,
+      "first": "2026-11-03",
+      "last": "2026-11-04"
+     },
+     "dss.cross.bullish": {
+      "count": 1,
+      "first": "2026-11-04",
+      "last": "2026-11-04"
+     },
+     "dss.exit.oversold": {
+      "count": 1,
+      "first": "2026-11-04",
+      "last": "2026-11-04"
+     },
+     "rsi.midline.bullish": {
+      "count": 1,
+      "first": "2026-11-04",
+      "last": "2026-11-04"
+     },
+     "sma.cross.above": {
+      "count": 2,
+      "first": "2026-11-04",
+      "last": "2026-11-04"
+     },
+     "smc.fvg.filled": {
+      "count": 3,
+      "first": "2026-11-04",
+      "last": "2026-11-09"
+     },
+     "smc.orderBlock.breaker": {
+      "count": 2,
+      "first": "2026-11-04",
+      "last": "2026-11-08"
+     },
+     "smc.orderBlock.formed": {
+      "count": 1,
+      "first": "2026-11-04",
+      "last": "2026-11-04"
+     },
+     "smc.orderBlock.tested": {
+      "count": 1,
+      "first": "2026-11-04",
+      "last": "2026-11-04"
+     },
+     "trendline_breach_bullish": {
+      "count": 1,
+      "first": "2026-11-04",
+      "last": "2026-11-04"
+     },
+     "trendline_break_bullish": {
+      "count": 1,
+      "first": "2026-11-04",
+      "last": "2026-11-04"
+     },
+     "atr.regime.expansion": {
+      "count": 1,
+      "first": "2026-11-05",
+      "last": "2026-11-05"
+     },
+     "cycleFib.retrace.reached.382": {
+      "count": 1,
+      "first": "2026-11-05",
+      "last": "2026-11-05"
+     },
+     "keyLevel.approached": {
+      "count": 1,
+      "first": "2026-11-05",
+      "last": "2026-11-05"
+     },
+     "keyLevel.broken": {
+      "count": 2,
+      "first": "2026-11-05",
+      "last": "2026-11-10"
+     },
+     "keyLevel.rejected": {
+      "count": 2,
+      "first": "2026-11-05",
+      "last": "2026-11-06"
+     },
+     "lower_high": {
+      "count": 1,
+      "first": "2026-11-05",
+      "last": "2026-11-05"
+     },
+     "onchain.sth_realised_price.cross.below": {
+      "count": 1,
+      "first": "2026-11-05",
+      "last": "2026-11-05"
+     },
+     "rsi.midline.bearish": {
+      "count": 1,
+      "first": "2026-11-05",
+      "last": "2026-11-05"
+     },
+     "sma.cross.below": {
+      "count": 3,
+      "first": "2026-11-05",
+      "last": "2026-11-05"
+     },
+     "smc.liquidity.bsl": {
+      "count": 1,
+      "first": "2026-11-05",
+      "last": "2026-11-05"
+     },
+     "swing_high_formed": {
+      "count": 1,
+      "first": "2026-11-05",
+      "last": "2026-11-05"
+     },
+     "keyLevel.tested": {
+      "count": 1,
+      "first": "2026-11-06",
+      "last": "2026-11-06"
+     },
+     "sma.lost": {
+      "count": 1,
+      "first": "2026-11-06",
+      "last": "2026-11-06"
+     },
+     "smc.fvg.formed": {
+      "count": 3,
+      "first": "2026-11-06",
+      "last": "2026-11-09"
+     },
+     "smc.choch.bearish": {
+      "count": 1,
+      "first": "2026-11-08",
+      "last": "2026-11-08"
+     },
+     "dss.cross.bearish": {
+      "count": 1,
+      "first": "2026-11-09",
+      "last": "2026-11-09"
+     },
+     "smc.range.discount": {
+      "count": 1,
+      "first": "2026-11-09",
+      "last": "2026-11-09"
+     },
+     "cycle.low.failed": {
+      "count": 1,
+      "first": "2026-11-10",
+      "last": "2026-11-10"
+     },
+     "keyLevel.flipped": {
+      "count": 1,
+      "first": "2026-11-10",
+      "last": "2026-11-10"
+     },
+     "keyLevel.retested": {
+      "count": 1,
+      "first": "2026-11-10",
+      "last": "2026-11-10"
+     }
+    }
+   },
+   "narrow": "The newest 30 of 61 events, each whole. eventCounts counts all 61. To read the others whole, narrow with types, from or to."
+  }
+ },
+ "selection": [
+  "2026-11-05#keyLevel.broken#31",
+  "2026-11-05#keyLevel.rejected#32",
+  "2026-11-05#lower_high#33",
+  "2026-11-05#onchain.sth_realised_price.cross.below#34",
+  "2026-11-05#rsi.midline.bearish#35",
+  "2026-11-05#sma.cross.below#36",
+  "2026-11-05#sma.cross.below#37",
+  "2026-11-05#sma.cross.below#38",
+  "2026-11-05#smc.fvg.filled#39",
+  "2026-11-05#smc.fvg.partialFill#40",
+  "2026-11-05#smc.liquidity.bsl#41",
+  "2026-11-05#swing_high_formed#42",
+  "2026-11-06#keyLevel.rejected#43",
+  "2026-11-06#keyLevel.tested#44",
+  "2026-11-06#sma.lost#45",
+  "2026-11-06#smc.fvg.formed#46",
+  "2026-11-08#smc.choch.bearish#47",
+  "2026-11-08#smc.fvg.partialFill#48",
+  "2026-11-08#smc.orderBlock.breaker#49",
+  "2026-11-09#dss.cross.bearish#50",
+  "2026-11-09#smc.fvg.filled#51",
+  "2026-11-09#smc.fvg.formed#52",
+  "2026-11-09#smc.fvg.formed#53",
+  "2026-11-09#smc.fvg.partialFill#54",
+  "2026-11-09#smc.range.discount#55",
+  "2026-11-10#cycle.low.failed#56",
+  "2026-11-10#keyLevel.broken#57",
+  "2026-11-10#keyLevel.flipped#58",
+  "2026-11-10#keyLevel.retested#59",
+  "2026-11-10#smc.orderBlock.mitigated#60"
+ ]
 }

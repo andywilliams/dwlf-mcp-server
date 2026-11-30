@@ -266,11 +266,16 @@ test('selectionFailures (DWLF-876 D4): whole items and whole definition entries 
   assert.match(selectionFailures({ ...withMap, items: [], definitions: {}, counts: {} }, [withMap]).join(), /changed `counts`/, 'no other map may be narrowed');
   assert.match(selectionFailures({ ...page, summary: 'mine', items: [] }, [page]).join(), /changed `summary`/);
   assert.match(selectionFailures({ ...page, items: [] }, [page, events]).join(), /page 1 does not appear whole/);
+  // A nested events body may itself be a selection (DWLF-943's cap), held to the same rule: whole items, fields as served.
+  const many = { summary: 'three events', items: [{ id: 'e1' }, { id: 'e2' }, { id: 'e3' }], definitions: { t: 'dt' } };
+  assert.deepEqual(selectionFailures({ ...page, items: [], occurrences: { ...many, items: [many.items[2]], matched: 3 } }, [page, many]), []);
+  assert.match(selectionFailures({ ...page, items: [], occurrences: { ...many, summary: 'one event', items: [many.items[2]] } }, [page, many]).join(), /page 1 does not appear whole/);
+  assert.match(selectionFailures({ ...page, items: [], occurrences: { ...many, items: [{ id: 'e3', v: 1 }] } }, [page, many]).join(), /page 1 does not appear whole/);
 });
 
-test('the selection rule is scoped to the two catalogue tools: no other passthrough entry may set selects', () => {
+test('the selection rule is scoped to the catalogue tools and dwlf_get_events: no other passthrough entry may set selects', () => {
   const registry = JSON.parse(readFileSync(join(root, 'eval', 'passthrough.json'), 'utf8'));
   const selecting = registry.tools.filter((t) => t.selects).map((t) => t.tool).sort();
-  assert.deepEqual(selecting.filter((t) => !['dwlf_describe_onchain_events', 'dwlf_explain_event'].includes(t)), [],
-    'a third tool set selects: amend the charter\'s pass-through item first');
+  assert.deepEqual(selecting.filter((t) => !['dwlf_describe_onchain_events', 'dwlf_explain_event', 'dwlf_get_events'].includes(t)), [],
+    'a fourth tool set selects: amend the charter\'s pass-through item first');
 });

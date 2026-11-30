@@ -72,7 +72,7 @@ claude mcp add dwlf -e DWLF_API_KEY=dwlf_sk_your_key_here -- npx -y @dwlf/mcp-se
 
 Five tools, each answering with the Block envelope (a `summary`, items with `why`, `chartUrl` and `knowableAt`):
 - `dwlf_get_conditions` (no parameters): where Bitcoin stands now, one reading per condition.
-- `dwlf_get_events` (`types` up to 20 ids, `from`, `to`): what happened and when.
+- `dwlf_get_events` (`types` up to 20 ids, `from`, `to`): what happened and when. At most the newest 30 events, each whole; past that, `mcpCut` says how many there were and counts them all by family and type.
 - `dwlf_get_series` (`id`, `from`): one measure over time.
 - `dwlf_describe_onchain_events` (`family`, `search` or `eventType`): find an event type or series; with no
   parameters, each family's counts.

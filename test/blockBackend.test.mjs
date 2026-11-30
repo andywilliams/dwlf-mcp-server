@@ -134,3 +134,34 @@ test('describe caps an answer at 40 whole items and says how many matched', asyn
     assert.equal(Object.keys(out.definitions).length, 40, 'definitions follow the items shown');
   } finally { await mcp.close().catch(() => {}); await new Promise((r) => server.close(r)); }
 });
+
+test('events past the cap (DWLF-943): the newest 30 whole, upstream order, every other field as served, counts over all', async () => {
+  const { boundedEvents, MAX_EVENTS } = await import('../dist/block/tools.js');
+  const { selectionFailures } = await import('../eval/envelope.mjs');
+  const { sentenceFailures } = await import('../eval/snapshot.mjs');
+  // 45 events over 15 days, oldest first as the API lists them; every third one locked.
+  const items = Array.from({ length: 45 }, (_, n) => ({ id: `e${n}`, eventType: n % 2 ? 'onchain.a' : 'onchain.b', family: n % 2 ? 'whales' : 'mining',
+    date: `2026-10-${String(1 + Math.floor(n / 3)).padStart(2, '0')}`, knowableAt: `2026-10-0${1 + (n % 3)}T00:00:00Z`, ...(n % 3 ? {} : { locked: true }) }));
+  const body = { responseVersion: 1, summary: '45 events.', items, definitions: { 'onchain.a': 'da', 'onchain.b': 'db' }, pricingUrl: 'p' };
+  const out = boundedEvents(body);
+  assert.equal(MAX_EVENTS, 30);
+  assert.deepEqual(out.items, items.slice(15), 'the newest 30, whole and in upstream order');
+  assert.deepEqual(Object.keys(out).filter((k) => !(k in body)), ['mcpCut'], 'one added key');
+  assert.deepEqual([out.mcpCut.matched, out.mcpCut.shown], [45, 30]);
+  assert.deepEqual(out.mcpCut.eventCounts.byFamily, { mining: { count: 23, locked: 8 }, whales: { count: 22, locked: 7 } });
+  assert.deepEqual(out.mcpCut.eventCounts.byType['onchain.b'], { count: 23, first: '2026-10-01', last: '2026-10-15' });
+  assert.deepEqual(selectionFailures(out, [body]), [], 'held to the selection rule');
+  assert.deepEqual(sentenceFailures(out.mcpCut.narrow), [], 'the note passes the wording list');
+  assert.equal(body.items.length, 45, 'the upstream body is not changed');
+  // At or under the cap, and anything that isn't an events body, pass through as the same object.
+  const small = { ...body, items: items.slice(0, 30) };
+  assert.equal(boundedEvents(small), small);
+  for (const other of [null, 'text', { summary: 'no items' }]) { assert.equal(boundedEvents(other), other); }
+});
+
+test('the newest wins over upstream order: an out-of-order list keeps the latest dates, and a tie keeps the later item', async () => {
+  const { boundedEvents } = await import('../dist/block/tools.js');
+  const items = Array.from({ length: 31 }, (_, n) => ({ id: `e${n}`, eventType: 't', family: 'f', date: n === 0 ? '2026-12-01' : '2026-10-01' }));
+  const out = boundedEvents({ items });
+  assert.deepEqual(out.items.map((i) => i.id), ['e0', ...items.slice(2).map((i) => i.id)], 'e0 (newest) kept; e1 (the earliest of the tie) cut');
+});
