@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolveProfile, profiledServer, BLOCK_TOOLS, PROFILE_INSTRUCTIONS, blockApiInstructions, keysPageFor } from '../dist/profiles.js';
+import { resolveProfile, profiledServer, BLOCK_TOOLS, PROFILE_INSTRUCTIONS, PLATFORM_KEY_NOTE, blockApiInstructions, keysPageFor } from '../dist/profiles.js';
 
 const BLOCK_API_INSTRUCTIONS = blockApiInstructions('https://api.block.dwlf.co.uk', false);
 import { registerAll } from '../dist/register.js';
@@ -15,6 +15,9 @@ const fakeServer = () => {
   const resources = [];
   return { tools, resources, server: { tool: (name) => { tools.push(name); }, resource: (name) => { resources.push(name); } } };
 };
+
+// Call vocabulary a Block agent is never sent (DWLF-835, invariant 5), on either backend.
+const CALL_VOCAB = /\b(?:backtests?|strategy\.(?:entry|exit|stop)\b|strategyId|stop[- ]?loss|stopLoss|take[- ]?profit|takeProfit|SL\/TP|entry[- ]freshness|fresher entries|trigger has fired|planned Trade|think twice|entering here|entry timing|riskPerTrade\w*|sl_below\w*)/i;
 
 test('profile resolution: flag beats env, default full, unknown is an error (never a silent full)', () => {
   assert.equal(resolveProfile([], {}), 'full');
@@ -85,11 +88,10 @@ test('Block has no strategy signals, strategies or backtests; what a Block agent
   const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
   const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
   const mcp = new Client({ name: 'profile-test', version: '0' });
-  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/index.js', import.meta.url)), '--profile', 'block'],
+  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/index.js', import.meta.url)), '--profile', 'block', '--block-backend', 'spt'],
     env: { PATH: process.env.PATH || '', DWLF_API_URL: 'http://127.0.0.1:9', DWLF_API_KEY: 'x' }, stderr: 'ignore' }));
   try {
     const listed = (await mcp.listTools()).tools;
-    const CALL_VOCAB = /\b(?:backtests?|strategy\.(?:entry|exit|stop)\b|strategyId|stop[- ]?loss|stopLoss|take[- ]?profit|takeProfit|SL\/TP|entry[- ]freshness|fresher entries|trigger has fired|planned Trade|think twice|entering here|entry timing|riskPerTrade\w*|sl_below\w*)/i;
     const offenders = [];
     for (const t of listed) {
       const sent = `${t.description}\n${JSON.stringify(t.inputSchema)}`;
@@ -117,6 +119,22 @@ test('Block has no strategy signals, strategies or backtests; what a Block agent
     assert.notEqual(gate.isError, true, text(gate));
     const listing = JSON.parse(text(await mcp.callTool({ name: 'dwlf_describe_strategy_nodes', arguments: {} })));
     assert.ok(listing.nodes.length > 0 && listing.nodes.every((n) => ['condition', 'logic'].includes(n.category)), JSON.stringify(listing.nodes.map((n) => n.category)));
+  } finally {
+    await mcp.close();
+  }
+});
+
+test('the default block listing (block-api, 0.78.0), its instructions and the platform-key note never speak call vocabulary', async () => {
+  const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+  const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
+  const mcp = new Client({ name: 'profile-test-default', version: '0' });
+  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/index.js', import.meta.url)), '--profile', 'block'],
+    env: { PATH: process.env.PATH || '', BLOCK_API_URL: 'http://127.0.0.1:9', DWLF_API_KEY: 'x' }, stderr: 'ignore' }));
+  try {
+    const listed = (await mcp.listTools()).tools;
+    const sent = [mcp.getInstructions(), PLATFORM_KEY_NOTE, ...listed.map((t) => `${t.description}\n${JSON.stringify(t.inputSchema)}`)];
+    assert.ok(mcp.getInstructions().includes(PLATFORM_KEY_NOTE), 'the default backend, with a platform key');
+    assert.deepEqual(sent.map((t) => t.match(CALL_VOCAB)?.[0]).filter(Boolean), []);
   } finally {
     await mcp.close();
   }
@@ -242,19 +260,27 @@ const listTools = (args, env = {}) => new Promise((resolve, reject) => {
   send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
 });
 
-test('the built server honours --profile block end to end, with its instructions', { timeout: 10_000 }, async () => {
-  const { tools, instructions } = await listTools(['--profile', 'block']);
-  assert.deepEqual(tools.sort(), [...BLOCK_TOOLS].sort());
-  assert.match(instructions, /dwlf_get_conditions/);
+test('the built server honours --profile block end to end: block-api by default (0.78.0), the 39 SPT tools with --block-backend spt', { timeout: 20_000 }, async () => {
+  const { BLOCK_API_TOOLS } = await import('../dist/profiles.js');
+  const byDefault = await listTools(['--profile', 'block'], { DWLF_BLOCK_BACKEND: '', BLOCK_API_URL: '', DWLF_BLOCK_KEY: '', DWLF_API_KEY: '' });
+  assert.deepEqual(byDefault.tools.sort(), [...BLOCK_API_TOOLS].sort());
+  assert.equal(byDefault.instructions, BLOCK_API_INSTRUCTIONS);
+  // A client set up with a platform key before 0.78.0: its agent is told where the 39 tools went.
+  const platform = await listTools(['--profile', 'block'], { DWLF_BLOCK_BACKEND: '', BLOCK_API_URL: '', DWLF_BLOCK_KEY: '', DWLF_API_KEY: 'dwlf_sk_test' });
+  assert.equal(platform.instructions, `${BLOCK_API_INSTRUCTIONS} ${PLATFORM_KEY_NOTE}`);
+  assert.match(PLATFORM_KEY_NOTE, /--block-backend spt/);
+  const rollback = await listTools(['--profile', 'block', '--block-backend', 'spt'], { DWLF_BLOCK_BACKEND: '' });
+  assert.deepEqual(rollback.tools.sort(), [...BLOCK_TOOLS].sort());
+  assert.equal(rollback.instructions, PROFILE_INSTRUCTIONS.block);
 });
 
 test('the built server on block-api names the keys page of BLOCK_API_URL\'s stage, production by default', { timeout: 20_000 }, async () => {
   const args = ['--profile', 'block', '--block-backend', 'block-api'];
-  const staging = await listTools(args, { BLOCK_API_URL: 'https://api.block-staging.dwlf.co.uk', DWLF_BLOCK_KEY: '' });
+  const staging = await listTools(args, { BLOCK_API_URL: 'https://api.block-staging.dwlf.co.uk', DWLF_BLOCK_KEY: '', DWLF_API_KEY: '' });
   assert.match(staging.instructions, /from https:\/\/block-staging\.dwlf\.co\.uk\/account\/, reads the full history/);
-  const prod = await listTools(args, { BLOCK_API_URL: '', DWLF_BLOCK_KEY: '' });
+  const prod = await listTools(args, { BLOCK_API_URL: '', DWLF_BLOCK_KEY: '', DWLF_API_KEY: '' });
   assert.equal(prod.instructions, BLOCK_API_INSTRUCTIONS);
-  const keyed = await listTools(args, { BLOCK_API_URL: '', DWLF_BLOCK_KEY: ' dwlfk_test ' });
+  const keyed = await listTools(args, { BLOCK_API_URL: '', DWLF_BLOCK_KEY: ' dwlfk_test ', DWLF_API_KEY: '' });
   assert.equal(keyed.instructions, blockApiInstructions('https://api.block.dwlf.co.uk', true));
 });
 

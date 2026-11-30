@@ -23,6 +23,9 @@ tool bodies are `client.get/post/... ` + `JSON.stringify(data)`)*. Its real prod
 schema *(inferred from: multi-paragraph ⚠️ descriptions in `src/tools/evaluations.ts:14,49`,
 `src/tools/market-data.ts:162-209`)*.
 
+*Since 0.78.0 `--profile block` reads the Block API by default (see* Tool profiles*); this section's SPT-only wording
+is rewritten when `spt` is removed (design D8).*
+
 **Not for:**
 - **Market/trading computation** — indicator math, event detection, cycle FSMs, strategy evaluation.
   Those live in `dwlf-indicators` and `dwlf-scheduled-jobs` *(inferred from: no indicator/compute
@@ -100,12 +103,17 @@ schema *(inferred from: multi-paragraph ⚠️ descriptions in `src/tools/evalua
   what a call can do. It is never a permission boundary, because every call carries the same key to the same
   backend checks. An unknown profile is a startup error, never a silent `full` *(inferred from: `src/profiles.ts`,
   `test/profiles.test.mjs`)*.
-  ⚠️ **Two backends until the Block cut (DWLF-876, `docs/design/block-repoint.md`, 19-Nov):** `block` runs on SPT
-  `/v2` (the default today, 39 tools) or, with `DWLF_BLOCK_BACKEND=block-api`, on the Block API with the launch
-  set only. Each launch-set tool is registered once per backend under the same `dwlf_*` name, never branched
-  inside a shared handler, and `full` never sees the Block versions. An unknown backend is a startup error. The
-  cut release makes `block-api` the default and removes the 35 SPT-only tools; it rewrites *Purpose*, *Not for*,
-  invariants 1, 5 and 8 and the stdio decision's Block clause (design D8; 3 and 6 are scoped now). On `block-api` the profile is
+  ⚠️ **Two backends for one more release (DWLF-876, `docs/design/block-repoint.md`, 19-Nov; default flipped in
+  0.78.0, 30-Nov):** `block` runs on the Block API with the launch set (the default) or, with
+  `--block-backend spt` / `DWLF_BLOCK_BACKEND=spt`, on SPT `/v2` with 39 tools: the rollback, documented as temporary
+  in `docs/BLOCK.md`. Each launch-set tool is registered once per backend under the same `dwlf_*` name, never branched
+  inside a shared handler, and `full` never sees the Block versions. An unknown backend is a startup error, and
+  `full` still defaults to `spt` (its only backend). The next minor release removes `spt` and the 35 SPT-only tools;
+  it rewrites *Purpose*, *Not for*, invariants 1, 5 and 8 and the stdio decision's Block clause (design D8; 3 and 6
+  are scoped now). **`spt` stays accepted after that removal:** `docs/BLOCK.md` and the README tell platform members
+  to set it, so a config holding it starts on `block-api` with a start-up warning, never an exit. A client on
+  `block-api` that holds `DWLF_API_KEY` is told, in its instructions (`PLATFORM_KEY_NOTE`) as well as on stderr, where
+  the 39 tools went. On `block-api` the profile is
   still not a permission boundary: the Block API decides what a caller's plan reads.
 - **`dwlf_describe_onchain_events` answers from the LIVE API** (DWLF-646): one read of `GET /v2/events/explain`, whose
   `typeSummaries` carries a line per type (cached 15 min), and `GET /v2/events/{type}/explain` for one type in full. Engine
@@ -124,8 +132,8 @@ schema *(inferred from: multi-paragraph ⚠️ descriptions in `src/tools/evalua
 - **Profile names are a published contract** (server.json `choices`, the client configs in `docs/BLOCK.md`): a name
   is never removed. A retired or split profile stays as an alias (`PROFILE_ALIASES`) *(inferred from:
   `src/profiles.ts`)*. Since 23-Nov the backend value **`block-api`** is published too (README, `docs/BLOCK.md`,
-  `server.json`) and is accepted for good, a no-op once it is the default; only `spt` is temporary, so no published
-  surface names it as a value to set (unset means the platform until the cut).
+  `server.json`) and is accepted for good, a no-op since it became the default (0.78.0); only `spt` is temporary, so
+  only `docs/BLOCK.md` and the README name it, as the one-release rollback, and `server.json` never does.
 - **Hypothetical figures:** every tool whose answer can carry a simulated figure ends its description with
   `HYPOTHETICAL_NOTE` (`src/caveats.ts`, listed in `HYPOTHETICAL_TOOLS`); `test/caveats.test.mjs` fails a new tool that
   describes win rates, P&L or replays without being listed (retail readiness audit, 23-Nov).
@@ -157,7 +165,7 @@ schema *(inferred from: multi-paragraph ⚠️ descriptions in `src/tools/evalua
   `DWLF_API_URL`), contract = HTTP + `Authorization: ApiKey <DWLF_API_KEY>`, response shapes consumed
   as-is *(inferred from: `src/client.ts` `baseURL`/headers, 30 s timeout)*.
 - **The Block API** (`https://api.block.dwlf.co.uk`, override `BLOCK_API_URL`), **only when `--profile block` runs
-  on the `block-api` backend** (`DWLF_BLOCK_BACKEND`, off by default until the cut; DWLF-876,
+  on the `block-api` backend** (`DWLF_BLOCK_BACKEND`, the default for `block` since 0.78.0; DWLF-876,
   `docs/design/block-repoint.md`). Keyless reads go to `/public/v1/*`. With `DWLF_BLOCK_KEY` (a personal `dwlfk_` key,
   once keys ship) it reads `/v1/*` with `Bearer`. Responses are the Block envelope, passed through (D4; an events answer past 30 items is a selection of it, check 2). The instructions
   say whether the connection has a key (so an agent never infers it from a summary) and name the site pages of the same

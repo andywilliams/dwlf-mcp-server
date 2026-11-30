@@ -24,7 +24,7 @@ The cut is a separate PR and a separate tap: it flips the default, removes the 3
 
 **D1 · Dark until the cut: an opt-in backend.**
 - `DWLF_BLOCK_BACKEND=block-api` (or `--block-backend block-api`) makes `--profile block` use the Block API. The
-  default stays `spt` until the cut release flips it.
+  default stays `spt` until the cut release flips it (0.78.0, 30-Nov: see §3 item 4).
 - An unknown value is a startup error, never a silent fallback, as an unknown profile already is.
 - *Why:* each step can merge and even publish without changing what today's Block users get, and the release gate
   can record and pin the new backend before anyone depends on it.
@@ -188,3 +188,13 @@ the Block launch set. `BLOCK_TOOLS` stays as the `spt` rollback's list for that 
    - version 0.69.0.
 
    The account tool follows the keys release.
+
+   📌 *Amended 30-Nov (0.78.0, Block polish; Jenna's MCP bundle item 4):* the cut is split in two. **0.78.0 flips the
+   default** to `block-api` and updates `docs/BLOCK.md`, the README and `server.json`; `spt` stays as D1's one-release
+   rollback (`--block-backend spt`), with the 35 tools behind it. **The next minor release** removes `spt`, the 35
+   tools and `BLOCK_TOOLS`, and rewrites the D8 charter lines. The keys-release wait: keys work on the API and the MCP
+   (`DWLF_BLOCK_KEY`), and with production accounts not yet open no paying Block user exists to drop, so the flip
+   loses no one a plan's view; a `--profile block` client with only `DWLF_API_KEY` is told at start-up how to get the
+   39 tools back, in its instructions as well as on stderr. **When `spt` is removed it stays accepted** (it is published
+   in `docs/BLOCK.md` and the README as the rollback): a config holding it starts on `block-api` with a warning, never
+   an exit, as `block-api` itself is accepted for good. Andy accepts the flip with its tap.

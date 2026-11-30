@@ -95,10 +95,10 @@ export const PROFILE_INSTRUCTIONS: Record<ProfileName, string | null> = {
 };
 
 /**
- * The Block profile's backend (DWLF-876, docs/design/block-repoint.md D1): `spt` (today's default, SPT /v2) or
- * `block-api` (the Block API, the launch set only). The cut release flips the default. `block-api` is published (the
- * README's keyless set-up) and is accepted for good; `spt` stays one minor release after the cut as the
- * rollback, then goes.
+ * The Block profile's backend (DWLF-876, docs/design/block-repoint.md D1): `block-api` (the Block API, the launch set
+ * only; the default since 0.78.0) or `spt` (SPT /v2, the 39 tools), kept for one minor release as the rollback, then
+ * removed. `block-api` is published (the README's keyless set-up) and is accepted for good; `spt` is never published as
+ * a value to set except as that rollback.
  */
 export type BlockBackend = 'spt' | 'block-api';
 
@@ -156,8 +156,20 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
   'states and conditions; never turn them into buy, sell or hold recommendations. Nothing here is scored as a predictor.';
 
 /**
- * The backend named by `--block-backend X` / `--block-backend=X`, else `DWLF_BLOCK_BACKEND`, else `spt`. Throws on an
- * unknown value, and on a non-default backend for any profile but `block` (it would otherwise be silently ignored).
+ * Added to the block-api instructions when the stdio server also holds a DWLF platform key (`DWLF_API_KEY`): since
+ * 0.78.0 `--profile block` defaults to block-api, so a client set up for the platform's 39 Block tools now gets the five
+ * Block API tools, and its agent is told why and how to get the others back for the rollback release. Worded within the
+ * shared banned-terms list.
+ */
+export const PLATFORM_KEY_NOTE =
+  'This connection was also given a DWLF platform key (DWLF_API_KEY), which these tools do not use. If your human set ' +
+  `it up for the DWLF platform's ${BLOCK_TOOLS.size} Block tools (custom events, alerts), tell them that since version ` +
+  '0.78.0 those need --block-backend spt in the server\'s arguments, kept for one more release.';
+
+/**
+ * The backend named by `--block-backend X` / `--block-backend=X`, else `DWLF_BLOCK_BACKEND`, else the profile's
+ * default: `block-api` for `block`, `spt` for every other profile. Throws on an unknown value, and on `block-api` for
+ * any profile but `block` (it would otherwise be silently ignored).
  */
 export function resolveBlockBackend(argv: readonly string[], env: Record<string, string | undefined>, profile: ProfileName): BlockBackend {
   let named: string | undefined;
@@ -168,7 +180,7 @@ export function resolveBlockBackend(argv: readonly string[], env: Record<string,
     } else if (argv[i].startsWith('--block-backend=')) named = argv[i].slice('--block-backend='.length);
   }
   const fromEnv = env.DWLF_BLOCK_BACKEND?.trim() ? env.DWLF_BLOCK_BACKEND : undefined;
-  const raw = (named ?? fromEnv ?? 'spt').trim().toLowerCase();
+  const raw = (named ?? fromEnv ?? (profile === 'block' ? 'block-api' : 'spt')).trim().toLowerCase();
   if (raw !== 'spt' && raw !== 'block-api') throw new Error(`Unknown Block backend "${raw}". Use one of: spt, block-api.`);
   if (raw === 'block-api' && profile !== 'block') throw new Error('The block-api backend applies to --profile block only.');
   return raw;
