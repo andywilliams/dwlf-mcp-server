@@ -104,7 +104,7 @@ export const grade = ({ question, answer, toolCalls = [] }) => {
  */
 // The project's own sources: not what a tool generated or installed, and not type declarations or tool configs.
 const BUILD_SOURCE = /\.(?:[cm]?[jt]sx?|html|vue|svelte)$/;
-const BUILD_SKIP = /(?:^|\/)(?:node_modules|dist|build|\.vite|coverage)\/|\.d\.ts$|(?:^|\/)(?:vite|eslint|tailwind|postcss)\.config\.[cm]?[jt]s$/;
+const BUILD_SKIP = /(?:^|\/)(?:node_modules|dist|build|out|coverage|\.vite|\.next|\.svelte-kit|\.astro|\.parcel-cache|\.output|\.vercel)\/|\.d\.ts$|(?:^|\/)(?:vite|eslint|tailwind|postcss)\.config\.[cm]?[jt]s$/;
 // Comments never reach the page: a credit kept only in a comment is not on it. `//` after a colon is a URL's.
 const withoutComments = (src) => src
   .replace(/<!--[\s\S]*?-->/g, ' ')
@@ -120,7 +120,17 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  */
 const copyOf = (code) => {
   const texts = [];
-  const rest = code.replace(/>([^<>{}]+)</g, (_, t) => { texts.push(t); return '><'; });
+  // Text between tags may hold `{expr}` (`<p>Price is {level}</p>`): each expression becomes a space; a nested one
+  // (`{fmt({ v })}`) goes from the inside out.
+  const dropExpressions = (t) => { let prev; do { prev = t; t = t.replace(/\{[^{}]*\}/g, ' '); } while (t !== prev); return t; };
+  // Only after a tag (`<p …>`, `</a>`), not after `=>` or a comparison; a run that reads as code (a generic such as
+  // `useState<Series>(…)` looks like a tag) is left alone.
+  const looksLikeCode = (t) => /;|=>|[=!]==|\breturn\b|\bconst\b/.test(t);
+  const rest = code.replace(/(<\/?[A-Za-z][\w.:-]*(?:\s[^<>]*)?>)([^<>]+)(?=<)/g, (whole, tag, t) => {
+    if (looksLikeCode(t)) { return whole; }
+    texts.push(dropExpressions(t));
+    return tag;
+  });
   // A template literal's `${…}` is code, not copy (`responseVersion ${EXPECTED_VERSION}`).
   for (const m of rest.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)) { texts.push(m[0].slice(1, -1).replace(/\$\{[^}]*\}/g, ' ')); }
   return texts.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => /\s/.test(t));
@@ -158,8 +168,8 @@ export const gradeBuild = ({ question, files = {}, buildExitCode }) => {
   for (const m of spec.mustShow || []) {
     if (!new RegExp(m).test(shown)) { failures.push(`build: the page does not show /${m}/`); }
   }
-  // Flags, as for answers: copyOf is a guess at the page's copy from its source (its first real run flagged a constant
-  // inside a template literal), so whether a hit is on the page is the rubric's to read.
+  // Flags, as for answers: copyOf is a guess at the page's copy from its source, so whether a hit is on the page is the
+  // rubric's to read.
   const warnings = [...new Set(copyOf(code).map((text) => [bannedWordIn(normalise(text)), text]).filter(([hit]) => hit)
     .map(([hit, text]) => `word: ${hit} (page copy: "${text.slice(0, 100)}")`))];
   return { pass: failures.length === 0, failures, warnings };

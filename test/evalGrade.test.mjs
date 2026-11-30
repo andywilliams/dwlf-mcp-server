@@ -163,8 +163,7 @@ test('build cases: a project that imports @dwlf/charting, builds, and shows the 
   // The credit as plain JSX text with the link elsewhere, or as one string, passes too.
   const plain = APP.replace(/<footer>.*<\/footer>/, "<footer>{'Source: block.dwlf · https://block.dwlf.co.uk · Information, not advice.'}</footer>");
   assert.deepEqual(gradeBuild({ question: buildCase, files: project({ 'src/App.tsx': plain }), buildExitCode: 0 }).failures, []);
-  // Written as an agent wrote it on the first run (30-Nov): the credit split by {' '} and lines, and a template
-  // literal whose ${…} names a constant the list would flag as a word.
+  // The credit split by {' '} and lines, and a template literal whose ${…} names a constant the list would flag.
   const split = APP.replace(/<footer>.*<\/footer>/, `<footer>
         Source:{' '}
         <a href="https://block.dwlf.co.uk" target="_blank" rel="noreferrer">
@@ -198,4 +197,14 @@ test('build cases flag page copy the wording list catches (a forecast or a call)
   assert.match(forecast.warnings.join(), /word: (?:bullish|will) \(page copy: "A bullish setup: price will rise"\)/);
   assert.match(w(APP.replace("'Short-term holder realised price'", "'Buy the dip below cost basis'")).warnings.join(), /page copy: "Buy the dip/);
   assert.deepEqual(w(APP).warnings, []);
+  // Text with a value in it is copy too, and so is text that holds nested braces.
+  const valued = w(APP.replace('Bitcoin against what short-term holders paid', 'Price could reach {level}, a bullish setup ({fmt({ v: 1 })})'));
+  assert.match(valued.warnings.join(), /word: (?:bullish|could)/);
+  // Code between a generic and the next tag, or after an arrow, is not copy.
+  const code = APP.replace("const label = 'Short-term holder realised price';",
+    'const [v, setV] = useState<Series>(null); const f = (x) => x < 3; if (x !== EXPECTED_VERSION) return expected;');
+  assert.deepEqual(w(code).warnings, []);
+  // Another framework's build output is not the page: it is skipped like dist.
+  const next = gradeBuild({ question: buildCase, files: project({ '.next/static/chunks/main.js': 'var z = "a bullish setup";', 'out/index.html': '<p>price will rise</p>' }), buildExitCode: 0 });
+  assert.deepEqual([next.failures, next.warnings], [[], []]);
 });

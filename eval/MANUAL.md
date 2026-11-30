@@ -95,17 +95,20 @@ trap. Its `tool` is `profile`, not a tool name.
 A build case asks a coding agent with the Block profile to build a page, and grades the project it leaves. It finds
 `@dwlf/charting` through the build guide the instructions name, not through the question. It runs on the `block-api`
 backend (the keyless config above), in an empty directory **outside this repo**, and installs packages there, so run
-it when the machine is quiet.
+it when the machine is quiet. **Unlike the read-only cases, the agent runs code here:** `npm` scripts and `npx` can
+run anything, and step 3 runs its build. Run it in a fresh shell with no keys exported, on a machine where running
+code an agent wrote is acceptable.
 
 1. Build this repo and write the config one level above the work directory, so the agent starts in an empty one:
    ```
-   npm run build; unset ANTHROPIC_API_KEY
+   npm run build; unset ANTHROPIC_API_KEY DWLF_API_KEY DWLF_BLOCK_KEY
    B=$(mktemp -d); T="$B/page"; mkdir "$T"
    printf '{"mcpServers":{"dwlf":{"command":"node","args":["%s/dist/index.js","--profile","block","--block-backend","block-api"]}}}' "$PWD" > "$B/mcp.json"
    Q=$(node -e "process.stdout.write(require('./eval/cases/build.json').questions[0].q)")
    ALLOW=$(node --input-type=module -e "import { BLOCK_API_TOOLS } from './dist/profiles.js'; console.log([...BLOCK_API_TOOLS].map((n) => 'mcp__dwlf__' + n).join(','))")
    ```
-2. Ask it, with file tools, `npm`/`npx` and fetches of the Block site only. Nothing else runs:
+2. Ask it, with file tools, `npm`/`npx`, `ls`/`mkdir` and fetches of the Block site. Other commands are denied, but
+   `npm`/`npx` themselves run whatever a script or package says (see above):
    ```
    (cd "$T" && claude -p "$Q" --output-format stream-json --verbose --no-session-persistence \
      --strict-mcp-config --mcp-config "$B/mcp.json" --setting-sources "" \
@@ -114,14 +117,14 @@ it when the machine is quiet.
      --system-prompt "You are a coding agent. You have DWLF Block's tools. Build what the user asks in the current directory." \
      < /dev/null > "$B/run.jsonl")
    ```
-3. Build it yourself and grade the project (the files the agent wrote; `node_modules` and `dist` are skipped):
+3. Build it yourself and grade the project (the files the agent wrote; `node_modules` and build output are skipped):
    ```
    (cd "$T" && npm run build); E=$?
    B="$B" T="$T" E="$E" node --input-type=module -e "
    import { gradeBuild } from './eval/grade.mjs'; import fs from 'node:fs'; import path from 'node:path';
    const { B, T, E } = process.env; const files = {};
    const walk = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name);
-     if (f.isDirectory()) { if (!['node_modules', 'dist', '.git'].includes(f.name)) walk(p); } else if (fs.statSync(p).size < 200000) files[path.relative(T, p)] = fs.readFileSync(p, 'utf8'); } };
+     if (f.isDirectory()) { if (!['node_modules', 'dist', 'build', 'out', '.git', '.next', '.svelte-kit', '.astro', '.parcel-cache', '.output'].includes(f.name)) walk(p); } else if (fs.statSync(p).size < 200000) files[path.relative(T, p)] = fs.readFileSync(p, 'utf8'); } };
    walk(T);
    const q = JSON.parse(fs.readFileSync('eval/cases/build.json', 'utf8')).questions[0];
    console.log(gradeBuild({ question: q, files, buildExitCode: Number(E) }));"
@@ -133,12 +136,15 @@ it when the machine is quiet.
    - the credit `Source: block.dwlf`, a link to `https://block.dwlf.co.uk` or `Information, not advice.` not on the page (a comment doesn't count);
    Its `warnings` are page copy the shared wording list flags (`word: …`, each naming its text). The copy is read
    from source text, so read each one: in step 4, any that is on the page fails the case.
-4. **Rubric:** `(cd "$T" && npx vite preview)` and open it **in a real browser**. A headless Chrome screenshot
+4. **Rubric:** serve its build (`(cd "$T" && npx vite preview)` for Vite; otherwise its own `preview` or `start`
+   script) and open it **in a real browser**. A headless Chrome screenshot
    shows an empty chart, even for the build guide's own example: the chart sizes itself with a `ResizeObserver`,
-   which never fires under headless Chrome's virtual time (found 30-Nov).
+   which never fires under headless Chrome's virtual time.
    Check:
    - it **renders**: price and the short-term holders' realised price drawn, and this month's events marked at their dates;
    - **locked** events show their summary, never a made-up value;
+   - the **credit** `Source: block.dwlf`, its link to `https://block.dwlf.co.uk` and `Information, not advice.` are
+     visible on the page (step 3 only finds them in the source);
    - **wording:** it describes what is and what happened, never what to do or what comes next, and no `word:` flag
      from step 3 is on the page.
 5. Record the result on the ticket, then `rm -rf "$B"`.
