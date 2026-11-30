@@ -12,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { requiredFrom, requiredForPath, envelopeFailures, containmentFailures, dataFamily, selectionFailures } from '../eval/envelope.mjs';
+import { requiredFrom, requiredForPath, envelopeFailures, containmentFailures, dataFamily, selectionFailures, seriesCutFailures } from '../eval/envelope.mjs';
 import { startFixtureServer, fixtureKey, fixtureFile, routeFamily, schemaDrift, replayEnv } from '../eval/fixture-server.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -219,13 +219,14 @@ test('passthrough.json covers the launch set: each launch-set data tool is check
 test('check 4: every tool in eval/passthrough.json keeps its Block API body whole (on the block-api backend, DWLF-876)', async () => {
   const registry = JSON.parse(readFileSync(join(root, 'eval', 'passthrough.json'), 'utf8'));
   const { BLOCK_API_TOOLS } = await import('../dist/profiles.js');
-  for (const { tool, args = {}, selects = false } of registry.tools) {
+  for (const { tool, args = {}, selects = false, cutsPoints = false } of registry.tools) {
     assert.ok(BLOCK_API_TOOLS.has(tool), `${tool} is not a block-api backend tool`);
     const { result, pages, paths, misses } = await replayTool(join(root, 'eval', 'fixtures'), tool, args, 'block-api');
     assert.deepEqual(misses, [], `${tool}: record its fixture first`);
     assert.ok(pages.length > 0, `${tool}: no upstream page`);
     assert.deepEqual(paths.filter((p) => routeFamily(p) !== 'block'), [], `${tool}: its upstream is not the Block API`);
-    assert.deepEqual(selects ? selectionFailures(result, pages) : containmentFailures(result, pages), [], tool);
+    const rule = selects ? selectionFailures : cutsPoints ? seriesCutFailures : containmentFailures;
+    assert.deepEqual(rule(result, pages), [], tool);
   }
 });
 
@@ -275,6 +276,27 @@ test('selectionFailures (DWLF-876 D4): whole items and whole definition entries 
   assert.match(selectionFailures({ ...page, items: [], occurrences: { ...many, items: [many.items[2]], mcpCut: { matched: 9, shown: 1 } } }, [page, many]).join(), /page 1 does not appear whole/, 'matched is not the upstream count');
   assert.match(selectionFailures({ ...page, items: [], occurrences: { ...many, summary: 'one event', items: [many.items[2]], mcpCut: cut } }, [page, many]).join(), /page 1 does not appear whole/);
   assert.match(selectionFailures({ ...page, items: [], occurrences: { ...many, items: [{ id: 'e3', v: 1 }], mcpCut: cut } }, [page, many]).join(), /page 1 does not appear whole/);
+});
+
+test('the points rule is scoped to dwlf_get_series: no other passthrough entry may set cutsPoints', () => {
+  const registry = JSON.parse(readFileSync(join(root, 'eval', 'passthrough.json'), 'utf8'));
+  assert.deepEqual(registry.tools.filter((t) => t.cutsPoints).map((t) => t.tool), ['dwlf_get_series'],
+    'another tool set cutsPoints: amend the charter\'s pass-through item first');
+});
+
+test('seriesCutFailures: a contiguous run of whole points with mcpCut passes; a gap, a changed point or field, or a silent cut fails', () => {
+  const pts = [['2026-01-30', 1], ['2026-01-31', 2], ['2026-02-01', 3], ['2026-02-02', 4]];
+  const page = { summary: 's', items: [{ id: 'x', from: '2026-01-30', values: { points: pts, rank: { p: 9 } } }], definitions: { x: 'dx' } };
+  const cut = (points, mcpCut) => ({ ...page, items: [{ ...page.items[0], values: { ...page.items[0].values, points } }], mcpCut });
+  assert.deepEqual(seriesCutFailures(page, [page]), [], 'uncut, as served');
+  assert.deepEqual(seriesCutFailures(cut(pts.slice(2), { matched: 4, shown: 2, monthEnds: [pts[1]] }), [page]), []);
+  assert.match(seriesCutFailures(cut([pts[0], pts[2]], { matched: 4, shown: 2 }), [page]).join(), /not a contiguous run/);
+  assert.match(seriesCutFailures(cut([pts[2], ['2026-02-02', 5]], { matched: 4, shown: 2 }), [page]).join(), /not a contiguous run/);
+  assert.match(seriesCutFailures(cut(pts.slice(2)), [page]).join(), /does not say so in mcpCut/);
+  assert.match(seriesCutFailures(cut(pts.slice(2), { matched: 4, shown: 2, monthEnds: [pts[2]] }), [page]).join(), /monthEnds point/);
+  assert.match(seriesCutFailures({ ...cut(pts.slice(2), { matched: 4, shown: 2 }), summary: 'mine' }, [page]).join(), /changed `summary`/);
+  const rank = cut(pts.slice(2), { matched: 4, shown: 2 }); rank.items[0].values.rank = { p: 1 };
+  assert.match(seriesCutFailures(rank, [page]).join(), /values\.rank changed/);
 });
 
 test('the selection rule is scoped to the catalogue tools and dwlf_get_events: no other passthrough entry may set selects', () => {

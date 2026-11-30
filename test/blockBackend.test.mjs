@@ -211,3 +211,46 @@ test('dwlf_explain_event caps its occurrences the same way, under occurrences.mc
     assert.match(out.occurrences.mcpCut.narrow, /narrow with from or to\.$/);
   } finally { await mcp.close().catch(() => {}); await new Promise((r) => server.close(r)); }
 });
+
+test('a long series (DWLF-977, the DWLF-943 follow-up): the newest 366 points, or 366 from `from`, each as served, with month ends of the rest', async () => {
+  const { boundedSeries, MAX_POINTS } = await import('../dist/block/tools.js');
+  const { seriesCutFailures } = await import('../eval/envelope.mjs');
+  const { sentenceFailures } = await import('../eval/snapshot.mjs');
+  // 1,000 daily points from 2024-01-01.
+  const day = (n) => new Date(Date.UTC(2024, 0, 1 + n)).toISOString().slice(0, 10);
+  const points = Array.from({ length: 1000 }, (_, n) => [day(n), n]);
+  const body = { responseVersion: 1, summary: 'One series.', items: [{ id: 'mvrv', seriesId: 'mvrv', from: day(0), historyFrom: null,
+    values: { points, rank: { percentile: 40 } } }], definitions: { mvrv: 'd' }, pricingUrl: 'p' };
+  assert.equal(MAX_POINTS, 366);
+  const newest = boundedSeries(body, undefined);
+  assert.deepEqual(newest.items[0].values.points, points.slice(-366));
+  assert.deepEqual([newest.mcpCut.matched, newest.mcpCut.shown, newest.mcpCut.shownFrom, newest.mcpCut.shownTo], [1000, 366, day(634), day(999)]);
+  // The last point of each month before the run: Jan 2024 … and the partial month the run starts in.
+  assert.deepEqual(newest.mcpCut.monthEnds[0], ['2024-01-31', 30]);
+  assert.deepEqual(newest.mcpCut.monthEnds.at(-1), points[633]);
+  assert.equal(newest.mcpCut.monthEnds.length, 21, 'Jan 2024 to Sep 2025');
+  assert.deepEqual(seriesCutFailures(newest, [body]), []);
+  assert.deepEqual(sentenceFailures(newest.mcpCut.narrow), []);
+  assert.match(newest.mcpCut.narrow, /^The newest 366 daily points from 2025-09-26 to 2026-09-26, of 1000, each as served\. .*pass from/);
+  // With from (the API served points from that day): the first 366, and the month ends after them.
+  const later = boundedSeries(body, day(0));
+  assert.deepEqual(later.items[0].values.points, points.slice(0, 366));
+  assert.deepEqual(later.mcpCut.monthEnds[0], ['2025-01-31', 396]);
+  assert.deepEqual(seriesCutFailures(later, [body]), []);
+  assert.match(later.mcpCut.narrow, /^The 366 daily points from 2024-01-01 to 2024-12-31, of 1000 from 2024-01-01/);
+  assert.deepEqual(sentenceFailures(later.mcpCut.narrow), []);
+  assert.equal(body.items[0].values.points.length, 1000, 'the upstream body is not changed');
+  // At or under the cap, a locked item (no points), and anything that isn't a one-item series pass through as is.
+  const year = { ...body, items: [{ ...body.items[0], values: { points: points.slice(0, 366) } }] };
+  for (const same of [year, { ...body, items: [{ id: 'x', locked: true }] }, { ...body, items: [body.items[0], body.items[0]] }, null, 'x']) {
+    assert.equal(boundedSeries(same, undefined), same);
+  }
+  // With from, the item's date, summary and rank are said to describe its latest point, not the window.
+  assert.match(later.mcpCut.narrow, /date, summary and rank describe its latest point, not this window/);
+  // If the API ever served points as objects, the answer is still bounded by count; days and months are unknown.
+  const objects = { ...body, items: [{ ...body.items[0], values: { points: points.map(([d, v]) => ({ date: d, value: v })) } }] };
+  const cutObjects = boundedSeries(objects, undefined);
+  assert.equal(cutObjects.items[0].values.points.length, 366);
+  assert.deepEqual([cutObjects.mcpCut.shownFrom, cutObjects.mcpCut.monthEnds], [null, []]);
+  assert.match(cutObjects.mcpCut.narrow, /^The newest 366 daily points, of 1000, each as served\./);
+});
