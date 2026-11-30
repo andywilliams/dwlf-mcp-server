@@ -75,7 +75,7 @@ With a Block key, add `"env": { "DWLF_BLOCK_KEY": "dwlfk_your_key_here" }` next 
 Five tools, each answering with the Block envelope (a `summary`, items with `why`, `chartUrl` and `knowableAt`):
 - `dwlf_get_conditions` (no parameters): where Bitcoin stands now, one reading per condition.
 - `dwlf_get_events` (`types` up to 20 ids, `from`, `to`): what happened and when. At most the newest 30 events, each whole; past that, `mcpCut` says how many there were and counts them all by family and type.
-- `dwlf_get_series` (`id`, `from`): one measure over time.
+- `dwlf_get_series` (`id`, `from`): one measure over time. At most 366 daily points, each as served: the newest, or the 366 from `from`; past that, `mcpCut` gives how many there were and the last point of every other month.
 - `dwlf_describe_onchain_events` (`family`, `search` or `eventType`): find an event type or series; with no
   parameters, each family's counts.
 - `dwlf_explain_event` (`eventType`, `from`, `to`): one event type in full, with its occurrences.

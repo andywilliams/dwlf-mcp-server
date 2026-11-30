@@ -167,7 +167,7 @@ is rewritten when `spt` is removed (design D8).*
 - **The Block API** (`https://api.block.dwlf.co.uk`, override `BLOCK_API_URL`), **only when `--profile block` runs
   on the `block-api` backend** (`DWLF_BLOCK_BACKEND`, the default for `block` since 0.78.0; DWLF-876,
   `docs/design/block-repoint.md`). Keyless reads go to `/public/v1/*`. With `DWLF_BLOCK_KEY` (a personal `dwlfk_` key,
-  once keys ship) it reads `/v1/*` with `Bearer`. Responses are the Block envelope, passed through (D4; an events answer past 30 items is a selection of it, check 2). The instructions
+  once keys ship) it reads `/v1/*` with `Bearer`. Responses are the Block envelope, passed through (D4), or a bounded selection of it that says so in `mcpCut` (check 2: an events answer past 30 items, a series past 366 points). The instructions
   say whether the connection has a key (so an agent never infers it from a summary) and name the site pages of the same
   base (`blockSiteFor`: `https://api.<site>` on a DWLF Block site gives `https://<site>`, anything else production's,
   where real accounts are made): the keys page `/account/`, help `/support`, the terms `/legal/#terms` and the build
@@ -308,6 +308,20 @@ A reviewer should be able to test a diff against each of these:
      counting is: computing the Block API should own, so non-MCP callers get it too. WP2 offered `limit` with `total`
      and counts on `/v1/events`; once served, the tool passes those through and its tally goes. A test refuses
      `selects` on any other tool; a fourth needs this item amended.
+     📌 *Amended 30-Nov (DWLF-977, the DWLF-943 follow-up):* **`dwlf_get_series`** has a **points** rule of its own
+     (`seriesCutFailures`, `cutsPoints: true`): its one item is the upstream item whole except `values.points`, which
+     past 366 points is cut to a contiguous run of served points, each whole and in order: the newest, or with `from`
+     the 366 from that day. Every other field (the item's `from`, `historyFrom`, `values.rank`, the envelope) is as
+     served, plus one added key, `mcpCut` (`matched`, `shown`, the days shown, `monthEnds`: the last served point of
+     each month outside the run, and `narrow`). Why: a full history read with a key came back as ~310k characters
+     (4,330 daily points), and a series has one item, so a selection of items can't bound it. 366 keeps the keyless
+     365-day view uncut. **Interim:** the Block API's series take no `limit` or `to`; both were asked of WP2 on 30-Nov,
+     and once served the tool passes them through and its cut goes. A test refuses `cutsPoints` on any other tool.
+     **What these exceptions add up to (30-Nov):** for the Block API tools, invariant 2 reads *as served, or a bounded
+     selection of it that says so*: whole items or whole points, every other field as served, and the cut named in one
+     added key, `mcpCut`. Each tool's rule (`selectionFailures`, `seriesCutFailures`) checks that for its shape; only
+     `dwlf_get_conditions` is plain containment. The recordings are keyless and short, so the cut paths are held by
+     unit tests (a full keyed history is ~310k characters in a public repo), not by replay.
   3. `knowableAt` is checked by value (DWLF-853, live 16-Nov): an item's is when its reading became knowable (on
      conditions never the request time); the envelope's is the latest item's. Dates in answers are graded by each case's own facts
      and by the judge.
