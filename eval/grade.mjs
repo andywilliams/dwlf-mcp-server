@@ -139,18 +139,26 @@ const looksLikeCode = (t) => /=>|[=!]==/.test(t) || (/;/.test(t) && /[=(]/.test(
  * token is an identifier or a value, as the snapshot gate's T2 reads). Heuristic: a hit names its text, for the person
  * running the case to read.
  */
-const copyOf = (code) => {
+// A run of text holds balanced `{…}` (which may contain `>`: `{pct > 0 ? 'above' : 'below'}`), and may end in one the
+// next element interrupts (`{ok ? 'flat' : <Chart />}`).
+const RUN = String.raw`(?:[^<>{}]|\{(?:[^{}]|\{[^{}]*\})*\})*(?:\{[^<>]*)?`;
+// The text after each tag in `code`, and what is left: each run's expressions, scanned the same way for the elements
+// they hold (`{empty && <p>…</p>}`), stay in `rest` for the string scan.
+const scanText = (code) => {
   const texts = [];
-  // A run of text holds balanced `{…}` (which may contain `>`: `{pct > 0 ? 'above' : 'below'}`), and may end in one
-  // the next element interrupts (`{ok ? 'flat' : <Chart />}`).
-  const RUN = String.raw`(?:[^<>{}]|\{(?:[^{}]|\{[^{}]*\})*\})*(?:\{[^<>]*)?`;
   const rest = code.replace(new RegExp(`(${TAG})(${RUN})(?=<)`, 'g'), (whole, tag, run) => {
     if (!run.trim()) { return whole; }
     const { text, exprs } = splitExpressions(run);
     if (looksLikeCode(text)) { return whole; }
     texts.push(text);
-    return `${tag} ${exprs.join(' ')}`;
+    const inner = exprs.map(scanText);
+    texts.push(...inner.flatMap((i) => i.texts));
+    return `${tag} ${inner.map((i) => i.rest).join(' ')}`;
   });
+  return { texts, rest };
+};
+const copyOf = (code) => {
+  const { texts, rest } = scanText(code);
   for (const m of rest.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)) { texts.push(m[0].slice(1, -1).replace(/\$\{[^}]*\}/g, ' ')); }
   return texts.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => /\s/.test(t));
 };

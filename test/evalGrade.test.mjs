@@ -211,6 +211,8 @@ test('build cases flag page copy the wording list catches (a forecast or a call)
     ['<p>Price is below what holders paid; a bullish setup</p>', 'bullish'],
     ["<p>{loading ? 'Price will rise' : <b>x</b>}</p>", 'will'],
     ["<p>Price is {pct > 0 ? 'above' : 'below'} what holders paid, a bullish setup</p>", 'bullish'],
+    ['<div>{empty && <p>Price will rise soon</p>}</div>', 'will'],
+    ["<div>{ok && <p>{up ? 'a bullish setup' : 'flat'}</p>}</div>", 'bullish'],
   ]) {
     const r = w(APP.replace('<h1>Bitcoin against what short-term holders paid</h1>', copy));
     assert.ok(r.warnings.some((x) => x.startsWith(`word: ${word}`)), `${copy} -> ${r.warnings.join('; ')}`);
