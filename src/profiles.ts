@@ -131,8 +131,8 @@ export const keysPageFor = (apiBase: string): string => `${blockSiteFor(apiBase)
 /**
  * Server instructions for `--profile block` on the `block-api` backend, read against the Block API at `apiBase`, with
  * or without a key (`signedIn`): they say which, so an agent never infers it, and name that stage's keys, support,
- * terms and build-guide pages (`blockSiteFor`; the build guide, Block polish 30-Nov: so an agent asked to draw finds
- * @dwlf/charting and the credit rule). Both arguments are required, so no caller can name pages that don't match the API
+ * terms and build-guide pages (`blockSiteFor`; the build guide, Block polish 30-Nov: so an agent asked to draw
+ * finds `@dwlf/charting` and the credit rule). Both arguments are required, so no caller can name pages that don't match the API
  * it reads. Worded within the shared banned-terms list.
  */
 export const blockApiInstructions = (apiBase: string, signedIn: boolean): string =>
