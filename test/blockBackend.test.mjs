@@ -231,7 +231,7 @@ test('a long series (DWLF-977, the DWLF-943 follow-up): the newest 366 points, o
   assert.equal(newest.mcpCut.monthEnds.length, 20, 'Jan 2024 to Aug 2025');
   assert.deepEqual(seriesCutFailures(newest, [body]), []);
   assert.deepEqual(sentenceFailures(newest.mcpCut.narrow), []);
-  assert.match(newest.mcpCut.narrow, /^The newest 366 daily points from 2025-09-26 to 2026-09-26, of 1000, each as served\. .*pass from/);
+  assert.match(newest.mcpCut.narrow, /^The newest 366 daily points from 2025-09-26 to 2026-09-26, of 1000, each as served\. .*pass from .* or to and from together\.$/);
   // With from (the API served points from that day): the first 366, and the month ends after them.
   const later = boundedSeries(body, day(0));
   assert.deepEqual(later.items[0].values.points, points.slice(0, 366));
@@ -265,7 +265,8 @@ test('dwlf_get_series cuts through the tool: the newest 366 by default, and 366 
   const server = createServer((req, res) => {
     seen.push(req.url);
     const from = new URL(req.url, 'http://x').searchParams.get('from');
-    const all = Array.from({ length: 400 }, (_, n) => [day(n), n]).filter(([d]) => !from || d >= from);
+    const to = new URL(req.url, 'http://x').searchParams.get('to');
+    const all = Array.from({ length: 400 }, (_, n) => [day(n), n]).filter(([d]) => (!from || d >= from) && (!to || d <= to));
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ responseVersion: 1, summary: 's', items: [{ id: 'mvrv', values: { points: all } }], definitions: {} }));
   });
@@ -280,6 +281,12 @@ test('dwlf_get_series cuts through the tool: the newest 366 by default, and 366 
     assert.deepEqual([newest.items[0].values.points[0][0], newest.mcpCut.matched], [day(34), 400]);
     const early = await read({ id: 'mvrv', from: day(10) });
     assert.deepEqual([early.items[0].values.points[0][0], early.items[0].values.points.length, early.mcpCut.matched], [day(10), 366, 390]);
-    assert.deepEqual(seen, ['/public/v1/series/mvrv', `/public/v1/series/mvrv?from=${day(10)}`]);
+    // to (DWLF-977, Block API #95) is sent as given; a window up to it past the cap keeps its newest 366, one within it whole.
+    const upTo = await read({ id: 'mvrv', to: day(380) });
+    assert.deepEqual([upTo.items[0].values.points.at(-1)[0], upTo.items[0].values.points.length, upTo.mcpCut.matched], [day(380), 366, 381]);
+    const window = await read({ id: 'mvrv', from: day(100), to: day(130) });
+    assert.deepEqual([window.items[0].values.points.length, window.mcpCut], [31, undefined]);
+    assert.deepEqual(seen, ['/public/v1/series/mvrv', `/public/v1/series/mvrv?from=${day(10)}`, `/public/v1/series/mvrv?to=${day(380)}`,
+      `/public/v1/series/mvrv?from=${day(100)}&to=${day(130)}`]);
   } finally { await mcp.close().catch(() => {}); await new Promise((r) => server.close(r)); }
 });
