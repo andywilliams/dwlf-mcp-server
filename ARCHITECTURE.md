@@ -133,7 +133,7 @@ is rewritten when `spt` is removed (design D8).*
   is never removed. A retired or split profile stays as an alias (`PROFILE_ALIASES`) *(inferred from:
   `src/profiles.ts`)*. Since 23-Nov the backend value **`block-api`** is published too (README, `docs/BLOCK.md`,
   `server.json`) and is accepted for good, a no-op since it became the default (0.78.0); only `spt` is temporary, so
-  only `docs/BLOCK.md` names it, as the one-release rollback, and `server.json` never does.
+  only `docs/BLOCK.md` and the README name it, as the one-release rollback, and `server.json` never does.
 - **Hypothetical figures:** every tool whose answer can carry a simulated figure ends its description with
   `HYPOTHETICAL_NOTE` (`src/caveats.ts`, listed in `HYPOTHETICAL_TOOLS`); `test/caveats.test.mjs` fails a new tool that
   describes win rates, P&L or replays without being listed (retail readiness audit, 23-Nov).

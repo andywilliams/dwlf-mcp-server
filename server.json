@@ -39,7 +39,7 @@
         },
         {
           "name": "DWLF_BLOCK_BACKEND",
-          "description": "For the block profile: block-api, the default, uses the Block API (5 tools, works without a key).",
+          "description": "Leave unset: the block profile reads the Block API (5 tools, works without a key) by default since 0.78.0. block-api names that default; it applies to the block profile only.",
           "isRequired": false,
           "format": "string",
           "choices": [

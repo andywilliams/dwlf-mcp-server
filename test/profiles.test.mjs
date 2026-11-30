@@ -16,6 +16,9 @@ const fakeServer = () => {
   return { tools, resources, server: { tool: (name) => { tools.push(name); }, resource: (name) => { resources.push(name); } } };
 };
 
+// Call vocabulary a Block agent is never sent (DWLF-835, invariant 5), on either backend.
+const CALL_VOCAB = /\b(?:backtests?|strategy\.(?:entry|exit|stop)\b|strategyId|stop[- ]?loss|stopLoss|take[- ]?profit|takeProfit|SL\/TP|entry[- ]freshness|fresher entries|trigger has fired|planned Trade|think twice|entering here|entry timing|riskPerTrade\w*|sl_below\w*)/i;
+
 test('profile resolution: flag beats env, default full, unknown is an error (never a silent full)', () => {
   assert.equal(resolveProfile([], {}), 'full');
   assert.equal(resolveProfile([], { DWLF_TOOL_PROFILE: 'Block' }), 'block');
@@ -89,7 +92,6 @@ test('Block has no strategy signals, strategies or backtests; what a Block agent
     env: { PATH: process.env.PATH || '', DWLF_API_URL: 'http://127.0.0.1:9', DWLF_API_KEY: 'x' }, stderr: 'ignore' }));
   try {
     const listed = (await mcp.listTools()).tools;
-    const CALL_VOCAB = /\b(?:backtests?|strategy\.(?:entry|exit|stop)\b|strategyId|stop[- ]?loss|stopLoss|take[- ]?profit|takeProfit|SL\/TP|entry[- ]freshness|fresher entries|trigger has fired|planned Trade|think twice|entering here|entry timing|riskPerTrade\w*|sl_below\w*)/i;
     const offenders = [];
     for (const t of listed) {
       const sent = `${t.description}\n${JSON.stringify(t.inputSchema)}`;
@@ -117,6 +119,22 @@ test('Block has no strategy signals, strategies or backtests; what a Block agent
     assert.notEqual(gate.isError, true, text(gate));
     const listing = JSON.parse(text(await mcp.callTool({ name: 'dwlf_describe_strategy_nodes', arguments: {} })));
     assert.ok(listing.nodes.length > 0 && listing.nodes.every((n) => ['condition', 'logic'].includes(n.category)), JSON.stringify(listing.nodes.map((n) => n.category)));
+  } finally {
+    await mcp.close();
+  }
+});
+
+test('the default block listing (block-api, 0.78.0), its instructions and the platform-key note never speak call vocabulary', async () => {
+  const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+  const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
+  const mcp = new Client({ name: 'profile-test-default', version: '0' });
+  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/index.js', import.meta.url)), '--profile', 'block'],
+    env: { PATH: process.env.PATH || '', BLOCK_API_URL: 'http://127.0.0.1:9', DWLF_API_KEY: 'x' }, stderr: 'ignore' }));
+  try {
+    const listed = (await mcp.listTools()).tools;
+    const sent = [mcp.getInstructions(), PLATFORM_KEY_NOTE, ...listed.map((t) => `${t.description}\n${JSON.stringify(t.inputSchema)}`)];
+    assert.ok(mcp.getInstructions().includes(PLATFORM_KEY_NOTE), 'the default backend, with a platform key');
+    assert.deepEqual(sent.map((t) => t.match(CALL_VOCAB)?.[0]).filter(Boolean), []);
   } finally {
     await mcp.close();
   }

@@ -5,7 +5,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerForProfile } from './register.js';
 import { blockApiBase, blockApiKeyFromEnv } from './block/client.js';
-import { resolveProfile, resolveBlockBackend, PROFILE_INSTRUCTIONS, PLATFORM_KEY_NOTE, blockApiInstructions, type ProfileName, type BlockBackend } from './profiles.js';
+import { resolveProfile, resolveBlockBackend, BLOCK_TOOLS, PROFILE_INSTRUCTIONS, PLATFORM_KEY_NOTE, blockApiInstructions, type ProfileName, type BlockBackend } from './profiles.js';
 
 // package.json sits one level above dist/ in both a clone and the published tarball.
 const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
@@ -34,7 +34,7 @@ if (backend === 'block-api' && platformKey) {
   // Since 0.78.0 `--profile block` defaults to block-api: a client set up with only a DWLF key is told how to get the old
   // tools back for the rollback release.
   console.error('Note: DWLF_API_KEY is not used on the block-api backend, the default for --profile block since 0.78.0 ' +
-    '(set DWLF_BLOCK_KEY for a Block API key). For the previous 39 tools on the DWLF platform, add --block-backend spt ' +
+    `(set DWLF_BLOCK_KEY for a Block API key). For the previous ${BLOCK_TOOLS.size} tools on the DWLF platform, add --block-backend spt ` +
     '(kept for one release).');
 }
 registerForProfile(server, profile, backend);

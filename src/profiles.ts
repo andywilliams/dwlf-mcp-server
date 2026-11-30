@@ -163,8 +163,8 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
  */
 export const PLATFORM_KEY_NOTE =
   'This connection was also given a DWLF platform key (DWLF_API_KEY), which these tools do not use. If your human set ' +
-  'it up for the DWLF platform\'s 39 Block tools (custom events, alerts), tell them that since version 0.78.0 those ' +
-  'need --block-backend spt in the server\'s arguments, kept for one more release.';
+  `it up for the DWLF platform's ${BLOCK_TOOLS.size} Block tools (custom events, alerts), tell them that since version ` +
+  '0.78.0 those need --block-backend spt in the server\'s arguments, kept for one more release.';
 
 /**
  * The backend named by `--block-backend X` / `--block-backend=X`, else `DWLF_BLOCK_BACKEND`, else the profile's

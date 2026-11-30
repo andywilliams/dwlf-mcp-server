@@ -1,7 +1,8 @@
 # DWLF Block: connect your agent
 
-DWLF Block is Bitcoin conditions, not calls: on-chain cost basis, regime, cycle timing and events you can combine
-into your own custom events and alert on. This server's `block` profile gives your agent just the tools for that.
+DWLF Block is Bitcoin conditions, not calls: on-chain cost basis, regime, cycle timing and events. This server's
+`block` profile gives your agent the Block API's tools for them. Custom events and alerts are on the DWLF platform
+backend, for one more release ([below](#on-the-dwlf-platform-rollback-one-release)).
 
 **Since 0.78.0 (30 Nov 2026) `--profile block` reads the Block API by default.** No key is needed:
 
