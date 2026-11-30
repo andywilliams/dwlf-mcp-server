@@ -29,14 +29,17 @@ const gh = (...args) => execFileSync('gh', ['api', ...args], { maxBuffer: 1 << 2
 const headOf = (repo) => gh(`repos/${repo}/commits/main`, '--jq', '.sha').toString().trim();
 const raw = (repo, path, commit) => gh(`repos/${repo}/contents/${path}?ref=${commit}`, '-H', 'Accept: application/vnd.github.raw');
 
-// The port's source as of dwlf-block-api 92ce69b: one JSON import and `name: string` / `): string | null` annotations.
+// The port's source shape toEsm handles: one JSON import, typed parameters (`text: string`, `rules: RegExp[]`) and
+// `): string | null` return types. Anything else fails the sync: the leftover check names the common TypeScript
+// constructs, and any other left in the output stops the generated module's import in sync() before anything is written.
 const JSON_IMPORT = "import list from './wording-banned.json';";
 /** dwlf-block-api's bannedWords.ts as plain ESM. Throws on anything but the shape it was written for. */
 export const toEsm = (ts, { repo, commit, path }) => {
   if (!ts.includes(JSON_IMPORT)) { throw new Error(`${path}: the JSON import changed; update toEsm before syncing`); }
   const js = ts
     .replace(JSON_IMPORT, "import { readFileSync } from 'node:fs';\n\nconst list = JSON.parse(readFileSync(new URL('./wording-banned.json', import.meta.url), 'utf8'));")
-    .replace(/\((\w+): string\)/g, '($1)')
+    // typed parameters in any position ("(rules: RegExp[], text: string)"), then return types
+    .replace(/(\w+): (?:string|number|boolean|RegExp)(?:\[\])?(?=\s*[,)])/g, '$1')
     .replace(/\): string(?: \| null)? \{/g, ') {');
   const leftover = js.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*\*)/.test(l)).join('\n')
     .match(/:\s*(?:string|number|boolean|RegExp|null)\b|\binterface\b|\btype\s+\w+\s*=|\bas\s+\w+|<[A-Z]\w*>/);

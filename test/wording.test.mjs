@@ -28,6 +28,27 @@ test('the port flags what the list bans and lets its allowed phrases through', (
   assert.equal(bannedWordIn('It returns the level.'), 'returns');
   assert.equal(bannedWordIn('Supply in profit is 61%; never turn it into buy, sell or hold recommendations.'), null);
   assert.equal(bannedWordIn('See https://block.dwlf.co.uk/chart/smc.bos.bullish/ for the chart.'), null);
+  // list /2: a take-profit is checked before the allowed metric name is stripped (block-site #103)
+  assert.equal(bannedWordIn('Take your realised profit.'), 'take your realised profit');
+  assert.equal(bannedWordIn('STH realised profit was 1.2 BTC on 28 Nov 2026.'), null);
+});
+
+test('the vendored port reads every step the list declares (a step block-site adds before dwlf-block-api ports it fails here)', () => {
+  const list = JSON.parse(readFileSync(new URL('wording-banned.json', wording), 'utf8'));
+  const port = readFileSync(new URL('bannedWords.mjs', wording), 'utf8');
+  assert.equal(list.schema, 'block.wording-banned/2');
+  for (const step of list.steps) {
+    assert.match(port, new RegExp(`\\blist\\.${step}\\b`), `the list declares step ${step}, which the vendored port does not read: re-sync once dwlf-block-api ports it`);
+  }
+});
+
+test('toEsm strips typed parameters in any position and refuses TypeScript it does not know', async () => {
+  const { toEsm } = await import('../scripts/wording-sync.mjs');
+  const head = "import list from './wording-banned.json';\n";
+  const src = { repo: 'r', commit: 'c', path: 'p.ts' };
+  const out = toEsm(`${head}function firstHit(rules: RegExp[], text: string): string | null {\n  return null;\n}\n`, src);
+  assert.match(out, /function firstHit\(rules, text\) \{/);
+  assert.throws(() => toEsm(`${head}const x = y as Thing;\n`, src), /TypeScript left after the transform/);
 });
 
 /**
