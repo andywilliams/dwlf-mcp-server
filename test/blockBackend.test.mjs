@@ -143,7 +143,7 @@ test('events past the cap (DWLF-943): the newest 30 whole, upstream order, every
   const items = Array.from({ length: 45 }, (_, n) => ({ id: `e${n}`, eventType: n % 2 ? 'onchain.a' : 'onchain.b', family: n % 2 ? 'whales' : 'mining',
     date: `2026-10-${String(1 + Math.floor(n / 3)).padStart(2, '0')}`, knowableAt: `2026-10-0${1 + (n % 3)}T00:00:00Z`, ...(n % 3 ? {} : { locked: true }) }));
   const body = { responseVersion: 1, summary: '45 events.', items, definitions: { 'onchain.a': 'da', 'onchain.b': 'db' }, pricingUrl: 'p' };
-  const out = boundedEvents(body);
+  const out = boundedEvents(body, 'types, from or to');
   assert.equal(MAX_EVENTS, 30);
   assert.deepEqual(out.items, items.slice(15), 'the newest 30, whole and in upstream order');
   assert.deepEqual(Object.keys(out).filter((k) => !(k in body)), ['mcpCut'], 'one added key');
@@ -152,16 +152,59 @@ test('events past the cap (DWLF-943): the newest 30 whole, upstream order, every
   assert.deepEqual(out.mcpCut.eventCounts.byType['onchain.b'], { count: 23, first: '2026-10-01', last: '2026-10-15' });
   assert.deepEqual(selectionFailures(out, [body]), [], 'held to the selection rule');
   assert.deepEqual(sentenceFailures(out.mcpCut.narrow), [], 'the note passes the wording list');
+  // Three a day: the newest 30 are items 15..44, so 2026-10-06 (items 15..17) is the oldest day kept, in full.
+  assert.deepEqual([out.mcpCut.oldestShown, out.mcpCut.oldestShownComplete], ['2026-10-06', true]);
+  assert.match(out.mcpCut.narrow, /^The newest 30 of 45 events, each whole, back to 2026-10-06\. .* narrow with types, from or to\.$/);
+  // Drop the newest: the 30 are items 14..43, and 2026-10-05 (items 12..14) is kept only in part.
+  const partial = boundedEvents({ ...body, items: items.slice(0, 44) }, 'from or to');
+  assert.deepEqual([partial.mcpCut.oldestShown, partial.mcpCut.oldestShownComplete], ['2026-10-05', false]);
+  assert.match(partial.mcpCut.narrow, /back to 2026-10-05 \(that day only in part\)\..* narrow with from or to\.$/);
   assert.equal(body.items.length, 45, 'the upstream body is not changed');
   // At or under the cap, and anything that isn't an events body, pass through as the same object.
   const small = { ...body, items: items.slice(0, 30) };
-  assert.equal(boundedEvents(small), small);
-  for (const other of [null, 'text', { summary: 'no items' }]) { assert.equal(boundedEvents(other), other); }
+  assert.equal(boundedEvents(small, 'from or to'), small);
+  for (const other of [null, 'text', { summary: 'no items' }]) { assert.equal(boundedEvents(other, 'from or to'), other); }
 });
 
 test('the newest wins over upstream order: an out-of-order list keeps the latest dates, and a tie keeps the later item', async () => {
   const { boundedEvents } = await import('../dist/block/tools.js');
   const items = Array.from({ length: 31 }, (_, n) => ({ id: `e${n}`, eventType: 't', family: 'f', date: n === 0 ? '2026-12-01' : '2026-10-01' }));
-  const out = boundedEvents({ items });
+  const out = boundedEvents({ items }, 'from or to');
   assert.deepEqual(out.items.map((i) => i.id), ['e0', ...items.slice(2).map((i) => i.id)], 'e0 (newest) kept; e1 (the earliest of the tie) cut');
+  // An item with no date (or a date that is not a string) counts as oldest, so it is the one cut.
+  const undated = [...items.slice(1), { id: 'nodate', knowableAt: '2030-01-01T00:00:00Z' }, { id: 'numdate', date: 20301231 }];
+  const cut = boundedEvents({ items: undated }, 'from or to');
+  assert.deepEqual(cut.items.map((i) => i.id).filter((id) => /date/.test(id)), []);
+  assert.equal(cut.items.length, 30);
+});
+
+test('dwlf_explain_event caps its occurrences the same way, under occurrences.mcpCut, narrowed by from or to only', async () => {
+  const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+  const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
+  const { join, dirname } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const type = { id: 'onchain.x', kind: 'eventType', family: 'mining', name: 'X' };
+  const catalogue = { responseVersion: 1, summary: 'c', items: [type], definitions: { 'onchain.x': 'dx' } };
+  const events = { responseVersion: 1, summary: '31 events.', definitions: { 'onchain.x': 'dx' },
+    items: Array.from({ length: 31 }, (_, n) => ({ id: `e${n}`, eventType: 'onchain.x', family: 'mining', date: `2026-10-${String(1 + n).padStart(2, '0')}` })) };
+  const server = createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(req.url.startsWith('/public/v1/catalogue') ? catalogue : events));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const mcp = new Client({ name: 't', version: '0' });
+  try {
+    await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', 'block'],
+      env: { PATH: process.env.PATH || '', DWLF_BLOCK_BACKEND: 'block-api', BLOCK_API_URL: `http://127.0.0.1:${server.address().port}` }, stderr: 'ignore' }));
+    const { tools } = await mcp.listTools();
+    const explain = tools.find((t) => t.name === 'dwlf_explain_event');
+    assert.match(explain.description, /`occurrences\.mcpCut`/);
+    assert.doesNotMatch(explain.description, /`types`/, 'it has no types parameter to narrow with');
+    const out = JSON.parse((await mcp.callTool({ name: 'dwlf_explain_event', arguments: { eventType: 'onchain.x' } })).content[0].text);
+    assert.equal(out.occurrences.items.length, 30);
+    assert.equal(out.occurrences.items[0].id, 'e1', 'the oldest one is cut');
+    assert.equal(out.occurrences.mcpCut.matched, 31);
+    assert.match(out.occurrences.mcpCut.narrow, /narrow with from or to\.$/);
+  } finally { await mcp.close().catch(() => {}); await new Promise((r) => server.close(r)); }
 });

@@ -290,9 +290,9 @@ A reviewer should be able to test a diff against each of these:
      `definitions`, which are narrowed to whole upstream entries, and any nested body appears whole. The 355 KB
      catalogue can't be handed over whole.
      📌 *Amended 30-Nov (DWLF-943):* **`dwlf_get_events`** joins them, and a nested body may itself be a selection by
-     the same rule (`dwlf_explain_event`'s `occurrences`). An events answer past 30 items is cut to the newest 30, whole
+     the same rule (`dwlf_explain_event`'s `occurrences`), only when it carries `mcpCut` saying so. An events answer past 30 items is cut to the newest 30, whole
      and in upstream order, with `definitions` and every other field as served, plus one added key, `mcpCut`
-     (`matched`, `shown`, `eventCounts`: tallies by family and type of fields the items carry, and `narrow`), named for
+     (`matched`, `shown`, `eventCounts`: tallies by family and type of fields the items carry, `oldestShown` and whether that day is whole, and `narrow`), named for
      this layer so nothing the Block API adds later is overwritten. Why: the Block API's events have no limit, and a
      month read with a key came back as ~200k characters (the keyless 30 days ~117k), past what an agent reads in one
      tool result; the signed-in eval drilled 16 calls for one question. **The counting is interim**, as D4's catalogue

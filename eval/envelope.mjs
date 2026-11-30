@@ -166,9 +166,14 @@ export const selectionFailures = (result, pages) => {
   (Array.isArray(result.items) ? result.items : []).forEach((item, i) => {
     if (!upstreamItems.some((u) => isDeepStrictEqual(u, item))) { failures.push(`items[${i}] (${item?.id ?? '?'}) is not an upstream item, whole`); }
   });
-  // A nested body appears whole, or (an events body past the cap, DWLF-943) as a selection of it by this same rule.
+  // A nested body appears whole, or, only when it was cut (an events body past the cap, DWLF-943), as a selection of it
+  // by this same rule that says so: fewer items than upstream, as many as its `mcpCut.shown`, and `mcpCut.matched` the
+  // upstream count.
+  const cutFrom = (v, page) => Array.isArray(page?.items) && isMap(v) && Array.isArray(v.items) && isMap(v.mcpCut)
+    && v.items.length < page.items.length && v.items.length === v.mcpCut.shown && v.mcpCut.matched === page.items.length
+    && !selectionFailures(v, [page]).length;
   pages.slice(1).forEach((page, p) => {
-    const kept = (v) => isDeepStrictEqual(v, page) || (Array.isArray(page?.items) && isMap(v) && !selectionFailures(v, [page]).length);
+    const kept = (v) => isDeepStrictEqual(v, page) || cutFrom(v, page);
     if (!Object.values(result).some(kept)) { failures.push(`page ${p + 1} does not appear whole in the result`); }
   });
   return failures;

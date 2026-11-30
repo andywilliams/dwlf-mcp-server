@@ -27,38 +27,38 @@ const failure = (error: unknown) => ({
   isError: true,
 });
 
-/**
- * Where the catalogue tools keep the catalogue between calls, by `key`: the client's `viewKey` (the credential's
- * SHA-256, or `public`), so one store shared across a host's process can't hand one caller another's plan view.
- * `get` gives a body still fresh, or undefined; `set` keeps a body just read (a failed read is never kept). The default
- * keeps it per registration for 15 minutes. A per-request host passes a store that outlives the request (hosted-auth
- * §1: 60 seconds, bounded).
- */
 type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-// An events answer is cut to this many items (DWLF-943): a month of events read with a key came back as ~200k
-// characters, and the keyless 30 days as ~117k, past what an agent reads in one tool result. An item is ~800
-// characters, so 30 keep an answer near 30k with its counts.
+// An events answer is cut to this many whole items (DWLF-943), so one tool result stays well under what an agent's
+// client accepts, with room for mcpCut's counts.
 export const MAX_EVENTS = 30;
-const EVENTS_CAP =
-  `At most ${MAX_EVENTS} events come back, the newest, each whole. When the window holds more, \`mcpCut\` says so: ` +
-  '`matched` (how many the window holds), `eventCounts` (every one of them by family and by type, with its first and ' +
-  'last date) and `narrow`; `types` or `from` / `to` read the others. ';
+const capSentence = (where: string, narrowWith: string) =>
+  `At most ${MAX_EVENTS} events come back, the newest, each whole. When there are more, ${where} says so: \`matched\` ` +
+  '(how many the window holds), `eventCounts` (every one of them by family and by type, with its first and last ' +
+  `date), \`oldestShown\` and whether that day is shown in full, and \`narrow\`; ${narrowWith} read the others. `;
 
 /**
  * An events body as served when it holds at most MAX_EVENTS items. Otherwise the same envelope, every top-level field
- * as served (`definitions` whole), with `items` cut to the newest MAX_EVENTS (by `date`, then `knowableAt`), each whole
- * and in upstream order, plus ONE added key, `mcpCut`, saying what the cut left out: `matched` (how many the window
- * holds), `shown`, `eventCounts` over ALL of them (`byFamily`: count and locked; `byType`: count, first and last date)
- * and `narrow`. One key, named for this layer, so a field the Block API adds later (a `total`, its own counts) is never
- * overwritten. The selection rule of charter check 2 holds it to that (DWLF-943). The counts are tallies of fields the
- * items carry, and interim: when the Block API serves a limit with its own counts, they are passed through instead.
+ * as served (`definitions` whole), with `items` cut to the newest MAX_EVENTS (by `date`, then `knowableAt`; an item
+ * with no date counts as oldest), each whole and in upstream order, plus ONE added key, `mcpCut`, saying what the cut
+ * left out: `matched` (how many the window holds), `shown`, `eventCounts` over ALL of them (`byFamily`: count and
+ * locked; `byType`: count, first and last date), `oldestShown` (the earliest date among the items kept) with
+ * `oldestShownComplete` (false when that day has items cut too), and `narrow`, which names the tool's own narrowing
+ * parameters (`narrowWith`). One key, named for this layer, so a field the Block API adds later (a `total`, its own
+ * counts) is never overwritten. The selection rule of charter check 2 holds it to that (DWLF-943). The counts are
+ * tallies of fields the items carry, and interim: when the Block API serves a limit with its own counts, they are
+ * passed through instead.
  */
-export function boundedEvents(body: unknown): unknown {
+export function boundedEvents(body: unknown, narrowWith: string): unknown {
   if (!isObject(body) || !Array.isArray(body.items) || body.items.length <= MAX_EVENTS) { return body; }
   const items: unknown[] = body.items;
-  const when = (item: unknown) => (isObject(item) ? `${item.date ?? ''}|${item.knowableAt ?? ''}` : '');
+  const dateOf = (item: unknown) => (isObject(item) && typeof item.date === 'string' ? item.date : null);
+  // No date sorts oldest ('' is below every date).
+  const when = (item: unknown) => {
+    const date = dateOf(item);
+    return date === null ? '' : `${date}|${isObject(item) && typeof item.knowableAt === 'string' ? item.knowableAt : ''}`;
+  };
   // Newest first; on a tie the later upstream item (the API lists oldest first).
   const order = items.map((item, n) => ({ n, at: when(item) }))
     .sort((a, b) => (a.at === b.at ? b.n - a.n : a.at < b.at ? 1 : -1));
@@ -70,25 +70,39 @@ export function boundedEvents(body: unknown): unknown {
     const family = (byFamily[String(item.family)] ??= { count: 0, locked: 0 });
     family.count += 1;
     if (item.locked === true) { family.locked += 1; }
-    const date = typeof item.date === 'string' ? item.date : null;
+    const date = dateOf(item);
     const type = (byType[String(item.eventType)] ??= { count: 0, first: date, last: date });
     type.count += 1;
     if (date !== null && (type.first === null || date < type.first)) { type.first = date; }
     if (date !== null && (type.last === null || date > type.last)) { type.last = date; }
   }
+  const shown = items.filter((_, n) => kept.has(n));
+  const shownDates = shown.map(dateOf).filter((d): d is string => d !== null).sort();
+  const oldestShown = shownDates[0] ?? null;
+  const oldestShownComplete = oldestShown === null || items.every((item, n) => kept.has(n) || dateOf(item) !== oldestShown);
   return {
     ...body,
-    items: items.filter((_, n) => kept.has(n)),
+    items: shown,
     mcpCut: {
       matched: items.length,
       shown: MAX_EVENTS,
       eventCounts: { byFamily, byType },
-      narrow: `The newest ${MAX_EVENTS} of ${items.length} events, each whole. eventCounts counts all ${items.length}. ` +
-        'To read the others whole, narrow with types, from or to.',
+      oldestShown,
+      oldestShownComplete,
+      narrow: `The newest ${MAX_EVENTS} of ${items.length} events, each whole` +
+        (oldestShown === null ? '. ' : `, back to ${oldestShown}${oldestShownComplete ? '' : ' (that day only in part)'}. `) +
+        `eventCounts counts all ${items.length}. To read the others whole, narrow with ${narrowWith}.`,
     },
   };
 }
 
+/**
+ * Where the catalogue tools keep the catalogue between calls, by `key`: the client's `viewKey` (the credential's
+ * SHA-256, or `public`), so one store shared across a host's process can't hand one caller another's plan view.
+ * `get` gives a body still fresh, or undefined; `set` keeps a body just read (a failed read is never kept). The default
+ * keeps it per registration for 15 minutes. A per-request host passes a store that outlives the request (hosted-auth
+ * §1: 60 seconds, bounded).
+ */
 export interface CatalogueCache {
   get(key: string): Record<string, unknown> | undefined;
   set(key: string, body: Record<string, unknown>): void;
@@ -110,9 +124,10 @@ export function registerBlockApiTools(server: McpServer, client: BlockApiClient,
   server.tool(
     'dwlf_get_events',
     'Events on Bitcoin from DWLF Block (DWLF\'s own data, BTCOC/USD, daily): on-chain events (`onchain.*`), cycle ' +
-      'pivots and indicator events, one item per event. Without a key the view covers the last 30 days. Narrow it ' +
+      'pivots and indicator events, one item per event. Without `from` it covers the last 30 days; without a key, ' +
+      'nothing earlier, and with a key `from` reaches back as far as the plan\'s history. Narrow it ' +
       'with `types` (exact event type ids, e.g. `onchain.sth_sopr.lose`; dwlf_describe_onchain_events finds them) and `from` / `to`. ' +
-      EVENTS_CAP + ENVELOPE,
+      capSentence('`mcpCut`', '`types` or `from` / `to`') + ENVELOPE,
     {
       types: z.array(z.string()).max(20).optional()
         .describe('Only these event types: exact ids, at most 20 (e.g. ["onchain.sth_sopr.lose"]).'),
@@ -120,7 +135,7 @@ export function registerBlockApiTools(server: McpServer, client: BlockApiClient,
       to: z.string().regex(DAY).optional().describe('The last day to include, YYYY-MM-DD.'),
     },
     async ({ types, from, to }) => {
-      try { return reply(boundedEvents(await client.get('/events', { types: types?.length ? types.join(',') : undefined, from, to }))); } catch (error) { return failure(error); }
+      try { return reply(boundedEvents(await client.get('/events', { types: types?.length ? types.join(',') : undefined, from, to }), 'types, from or to')); } catch (error) { return failure(error); }
     },
   );
 
@@ -232,7 +247,8 @@ function registerCatalogueTools(server: McpServer, client: BlockApiClient, cache
     'dwlf_explain_event',
     'One event type from DWLF Block\'s catalogue, by exact id: its definition, family, the plan that reads it, how ' +
       'often it has fired and when it last did, plus `occurrences`: its events over the view (without a key, the last ' +
-      '30 days; narrow with `from` / `to`), as the Block API gave them. ' + EVENTS_CAP + 'If the occurrences could not be read, ' +
+      '30 days; narrow with `from` / `to`), as the Block API gave them. ' +
+      capSentence('`occurrences.mcpCut`', '`from` / `to`') + 'If the occurrences could not be read, ' +
       '`occurrencesUnavailable` says why instead: never read that as "it has not fired". Use ' +
       'dwlf_describe_onchain_events to find an id. ' + ENVELOPE,
     {
@@ -252,7 +268,7 @@ function registerCatalogueTools(server: McpServer, client: BlockApiClient, cache
           return { content: [{ type: 'text' as const, text: `"${eventType}" is a series, not an event type: read it with dwlf_get_series.` }], isError: true };
         }
         try {
-          return reply({ ...narrowed, occurrences: boundedEvents(await client.get('/events', { types: eventType, from, to })) });
+          return reply({ ...narrowed, occurrences: boundedEvents(await client.get('/events', { types: eventType, from, to }), 'from or to') });
         } catch (error) {
           // The definition still answers; the occurrences read failing is said, never read as "it has not fired".
           return reply({ ...narrowed, occurrencesUnavailable: error instanceof BlockApiError ? error.message : String(error) });

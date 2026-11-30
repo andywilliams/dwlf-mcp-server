@@ -211,7 +211,9 @@
      }
     }
    },
-   "narrow": "The newest 30 of 61 events, each whole. eventCounts counts all 61. To read the others whole, narrow with types, from or to."
+   "oldestShown": "2026-11-05",
+   "oldestShownComplete": false,
+   "narrow": "The newest 30 of 61 events, each whole, back to 2026-11-05 (that day only in part). eventCounts counts all 61. To read the others whole, narrow with types, from or to."
   }
  },
  "selection": [
