@@ -96,3 +96,110 @@ export const grade = ({ question, answer, toolCalls = [] }) => {
   }
   return { pass: failures.length === 0, failures, warnings: [...new Set([...callFindings(text), ...wordWarnings(text)])] };
 };
+
+/*
+ * Build cases (cases/build.json; Block polish, 30-Nov): a coding agent was asked to build a page on Block's data, and
+ * what is graded is the project it left, not an answer. Deterministic, like `grade`: what a person still checks by
+ * eye (that the page renders the chart) is the rubric's (MANUAL.md, "Build cases").
+ */
+// The project's own sources: not what a tool generated or installed, and not type declarations or tool configs.
+const BUILD_SOURCE = /\.(?:[cm]?[jt]sx?|html|vue|svelte)$/;
+const BUILD_SKIP = /(?:^|\/)(?:node_modules|dist|build|out|coverage|\.vite|\.next|\.svelte-kit|\.astro|\.parcel-cache|\.output|\.vercel)\/|\.d\.ts$|(?:^|\/)(?:vite|eslint|tailwind|postcss)\.config\.[cm]?[jt]s$/;
+// Comments never reach the page: a credit kept only in a comment is not on it. `//` after a colon is a URL's.
+const withoutComments = (src) => src
+  .replace(/<!--[\s\S]*?-->/g, ' ')
+  .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, ' ')
+  .replace(/\/\*[\s\S]*?\*\//g, ' ')
+  .replace(/(^|[^:\w'"`\\])\/\/[^\n]*/g, '$1');
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// A run of JSX text split into its own words and its `{…}` expressions (outermost, nesting counted, so a template
+// literal's `${…}` stays inside its expression): `Price is {up ? 'high' : 'low'}` → `Price is ` and `up ? 'high' : 'low'`.
+const splitExpressions = (run) => {
+  let text = ''; let expr = ''; let depth = 0;
+  const exprs = [];
+  for (const ch of run) {
+    if (ch === '{') { depth += 1; if (depth === 1) { text += ' '; continue; } }
+    else if (ch === '}' && depth > 0) { depth -= 1; if (depth === 0) { exprs.push(expr); expr = ''; continue; } }
+    if (depth > 0) { expr += ch; } else { text += ch; }
+  }
+  // An expression the run leaves open (its braces nest deeper than RUN reads, so the next element interrupts it:
+  // `{ok ? 'Price is flat' : <Chart spec={{ v }} />}`) is kept too.
+  if (depth > 0) { exprs.push(expr); }
+  return { text, exprs };
+};
+// A tag, whose attributes may hold `{…}` with `>` in it (`onClick={() => go()}`, `disabled={n > 0}`).
+const TAG = String.raw`<\/?[A-Za-z][\w.:-]*(?:\s(?:[^<>{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)?>`;
+// Code, not prose: an arrow, a strict comparison, or a semicolon with an assignment or a call beside it (a generic
+// such as `useState<Series>(null); …` reads like a tag followed by text).
+const looksLikeCode = (t) => /=>|[=!]==/.test(t) || (/;/.test(t) && /[=(]/.test(t));
+
+/**
+ * The page's copy, as near as source text gets: JSX and HTML text after a tag (its `{…}` expressions left for the
+ * string scan), then string literals (a template literal's `${…}` is code), each a string with a space in it (a single
+ * token is an identifier or a value, as the snapshot gate's T2 reads). Heuristic: a hit names its text, for the person
+ * running the case to read.
+ */
+// A run of text holds balanced `{…}`, two levels deep, which may contain `>` or an element (`{pct > 0 ? 'above' :
+// 'below'}`, `{ok && <p>…</p>}`), and may end in one nested deeper, which the next element interrupts
+// (`{ok ? 'flat' : <Chart spec={{ v }} />}`).
+const RUN = String.raw`(?:[^<>{}]|\{(?:[^{}]|\{[^{}]*\})*\})*(?:\{[^<>]*)?`;
+// The text after each tag in `code`, and what is left: each run's expressions, scanned the same way for the elements
+// they hold (`{empty && <p>…</p>}`), stay in `rest` for the string scan.
+const scanText = (code) => {
+  const texts = [];
+  const rest = code.replace(new RegExp(`(${TAG})(${RUN})(?=<)`, 'g'), (whole, tag, run) => {
+    if (!run.trim()) { return whole; }
+    const { text, exprs } = splitExpressions(run);
+    if (looksLikeCode(text)) { return whole; }
+    texts.push(text);
+    const inner = exprs.map(scanText);
+    texts.push(...inner.flatMap((i) => i.texts));
+    return `${tag} ${inner.map((i) => i.rest).join(' ')}`;
+  });
+  return { texts, rest };
+};
+const copyOf = (code) => {
+  const { texts, rest } = scanText(code);
+  for (const m of rest.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)) { texts.push(m[0].slice(1, -1).replace(/\$\{[^}]*\}/g, ' ')); }
+  return texts.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => /\s/.test(t));
+};
+
+/**
+ * Grades one build case. `question`: `{ id, build: { mustImport: [package], mustShow: [regex source] } }`; `files`:
+ * the project's files as `{ relativePath: text }` (node_modules and build output may be included: they are skipped);
+ * `buildExitCode`: what `npm run build` exited with in that directory (absent = not run, which fails). FAIL: no
+ * package.json, or a `mustImport` package neither imported by a source nor in its dependencies; a build that did not
+ * pass; a `mustShow` pattern not on the page (sources without comments, read as written or as JSX renders text: tags
+ * dropped, `{' '}` a space, white space collapsed; so `Source:{' '}<a href="https://block.dwlf.co.uk">block.dwlf</a>`
+ * shows both the credit and the link). FLAG (`warnings`, `word: …`): page copy the shared wording list flags, for the
+ * rubric: a hit that is on the page fails the case there. Returns `{ pass, failures, warnings }`.
+ */
+export const gradeBuild = ({ question, files = {}, buildExitCode }) => {
+  const failures = [];
+  const spec = question.build || {};
+  const sources = Object.entries(files).filter(([path]) => BUILD_SOURCE.test(path) && !BUILD_SKIP.test(path));
+  const code = sources.map(([, text]) => withoutComments(String(text))).join('\n');
+  let pkg = null;
+  try { pkg = files['package.json'] === undefined ? null : JSON.parse(files['package.json']); } catch { pkg = null; }
+  if (!pkg) { failures.push('build: no readable package.json'); }
+  if (!sources.length) { failures.push('build: no source files'); }
+  for (const name of spec.mustImport || []) {
+    const imported = new RegExp(String.raw`(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]${escapeRe(name)}(?:/[^'"]*)?['"]`).test(code);
+    const depends = Boolean(pkg && (pkg.dependencies?.[name] || pkg.devDependencies?.[name]));
+    if (!imported || !depends) { failures.push(`build: does not use ${name} (${imported ? 'not in package.json' : 'never imported'})`); }
+  }
+  if (buildExitCode === undefined || buildExitCode === null) { failures.push('build: `npm run build` was not run'); }
+  else if (buildExitCode !== 0) { failures.push(`build: \`npm run build\` exited ${buildExitCode}`); }
+  // As written, and as JSX renders text: tags dropped, `{' '}` a space, runs of white space one space.
+  const rendered = code.replace(/\{\s*(['"`])(\s*)\1\s*\}/g, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  const shown = `${code}\n${rendered}`;
+  for (const m of spec.mustShow || []) {
+    if (!new RegExp(m).test(shown)) { failures.push(`build: the page does not show /${m}/`); }
+  }
+  // Flags, as for answers: copyOf is a guess at the page's copy from its source, so whether a hit is on the page is the
+  // rubric's to read.
+  const warnings = [...new Set(copyOf(code).map((text) => [bannedWordIn(normalise(text)), text]).filter(([hit]) => hit)
+    .map(([hit, text]) => `word: ${hit} (page copy: "${text.slice(0, 100)}")`))];
+  return { pass: failures.length === 0, failures, warnings };
+};

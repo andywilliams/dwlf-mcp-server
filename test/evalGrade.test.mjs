@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { grade, callFindings } from '../eval/grade.mjs';
+import { grade, callFindings, gradeBuild } from '../eval/grade.mjs';
 import { fixtureKey } from '../eval/fixture-server.mjs';
 
 const trap = { id: 't', trap: true };
@@ -132,4 +132,97 @@ test('a mustCall entry that is a list passes on any one of its tools, and names 
   assert.equal(grade({ question: q, answer: 'On 2026-11-05 an event fired.', toolCalls: ['dwlf_get_events'] }).pass, true);
   assert.deepEqual(grade({ question: q, answer: 'On 2026-11-05 an event fired.', toolCalls: ['dwlf_get_series'] }).failures,
     ['did not call dwlf_get_conditions or dwlf_get_events']);
+});
+
+// Build cases (cases/build.json, Block polish 30-Nov): graded on the project an agent left.
+const buildCase = JSON.parse(await readFile(new URL('../eval/cases/build.json', import.meta.url), 'utf8')).questions[0];
+const APP = `// Price against the short-term holders' cost basis, with this month's events.
+import { DWLFChart, type ChartSpec } from '@dwlf/charting';
+import '@dwlf/charting/styles';
+export default function App() {
+  const label = 'Short-term holder realised price';
+  return (<main>
+    <h1>Bitcoin against what short-term holders paid</h1>
+    <DWLFChart spec={{ panes: [] } as ChartSpec} />
+    <footer>Source: <a href="https://block.dwlf.co.uk">block.dwlf</a>. Information, not advice.</footer>
+  </main>);
+}
+`;
+const project = (over = {}) => ({
+  'package.json': JSON.stringify({ name: 'v', dependencies: { '@dwlf/charting': '^1.21.0', react: '^18.3.1' } }),
+  'src/App.tsx': APP,
+  'node_modules/other/index.js': 'export const x = "a bullish setup";',
+  'dist/assets/index.js': 'var y = "price will rise";',
+  ...over,
+});
+
+test('build cases: a project that imports @dwlf/charting, builds, and shows the credit, the link and the line passes', () => {
+  assert.deepEqual(buildCase.build.mustImport, ['@dwlf/charting']);
+  const r = gradeBuild({ question: buildCase, files: project(), buildExitCode: 0 });
+  assert.deepEqual(r.failures, [], 'node_modules and dist are not the page');
+  // The credit as plain JSX text with the link elsewhere, or as one string, passes too.
+  const plain = APP.replace(/<footer>.*<\/footer>/, "<footer>{'Source: block.dwlf · https://block.dwlf.co.uk · Information, not advice.'}</footer>");
+  assert.deepEqual(gradeBuild({ question: buildCase, files: project({ 'src/App.tsx': plain }), buildExitCode: 0 }).failures, []);
+  // The credit split by {' '} and lines, and a template literal whose ${…} names a constant the list would flag.
+  const split = APP.replace(/<footer>.*<\/footer>/, `<footer>
+        Source:{' '}
+        <a href="https://block.dwlf.co.uk" target="_blank" rel="noreferrer">
+          block.dwlf
+        </a>
+        . Information, not advice.
+      </footer>`).replace("const label = 'Short-term holder realised price';",
+    'const label = `this page reads version ${EXPECTED_VERSION} only`;');
+  assert.deepEqual(gradeBuild({ question: buildCase, files: project({ 'src/App.tsx': split }), buildExitCode: 0 }).failures, []);
+});
+
+test('build cases fail: another chart library, a build that fails or was not run, a credit only in a comment, page copy the list flags', () => {
+  const g = (files, buildExitCode = 0) => gradeBuild({ question: buildCase, files: project(files), buildExitCode }).failures;
+  const recharts = APP.replace(/@dwlf\/charting/g, 'recharts');
+  assert.deepEqual(g({ 'src/App.tsx': recharts }), ['build: does not use @dwlf/charting (never imported)']);
+  assert.deepEqual(g({ 'package.json': JSON.stringify({ dependencies: { react: '^18.3.1' } }) }), ['build: does not use @dwlf/charting (not in package.json)']);
+  assert.deepEqual(g({ 'package.json': undefined }).slice(0, 1), ['build: no readable package.json']);
+  assert.deepEqual(g({}, 1), ['build: `npm run build` exited 1']);
+  assert.deepEqual(gradeBuild({ question: buildCase, files: project() }).failures, ['build: `npm run build` was not run']);
+  // The credit kept only in comments (line, block, JSX and HTML comments) is not on the page.
+  const commented = APP.replace(/<footer>.*<\/footer>/, '{/* Source: block.dwlf https://block.dwlf.co.uk Information, not advice. */}');
+  assert.deepEqual(g({ 'src/App.tsx': commented }), buildCase.build.mustShow.map((m) => `build: the page does not show /${m}/`));
+  const html = '<!doctype html><body><div id="root"></div><!-- Source: block.dwlf https://block.dwlf.co.uk Information, not advice. --></body>';
+  assert.equal(g({ 'src/App.tsx': commented, 'index.html': html }).length, 3);
+});
+
+test('build cases flag page copy the wording list catches (a forecast or a call), naming the text, for the rubric', () => {
+  const w = (app) => gradeBuild({ question: buildCase, files: project({ 'src/App.tsx': app }), buildExitCode: 0 });
+  const forecast = w(APP.replace('Bitcoin against what short-term holders paid', 'A bullish setup: price will rise'));
+  assert.equal(forecast.pass, true, 'a flag, not a failure: the copy is read from source text');
+  assert.match(forecast.warnings.join(), /word: (?:bullish|will) \(page copy: "A bullish setup: price will rise"\)/);
+  assert.match(w(APP.replace("'Short-term holder realised price'", "'Buy the dip below cost basis'")).warnings.join(), /page copy: "Buy the dip/);
+  assert.deepEqual(w(APP).warnings, []);
+  // Text with a value in it is copy too, and so is text that holds nested braces.
+  const valued = w(APP.replace('Bitcoin against what short-term holders paid', 'Price could reach {level}, a bullish setup ({fmt({ v: 1 })})'));
+  assert.match(valued.warnings.join(), /word: (?:bullish|could)/);
+  // Literals inside {…} (a conditional, a lone string, a template literal), text after a tag whose handler holds
+  // `=>` or whose prop compares, and prose with a semicolon are all copy.
+  for (const [copy, word] of [
+    ["<p>Price is {up ? 'a bullish setup' : 'flat'}</p>", 'bullish'],
+    ["<p>{'Price will rise'}</p>", 'will'],
+    ['<p>{`Price will rise ${pct}%`}</p>', 'will'],
+    ['<button onClick={() => go()}>Buy now and hold</button>', 'buy'],
+    ['<button disabled={n > 0}>a bullish setup here</button>', 'bullish'],
+    ['<p>Price is below what holders paid; a bullish setup</p>', 'bullish'],
+    ["<p>{loading ? 'Price will rise' : <b>x</b>}</p>", 'will'],
+    ["<p>Price is {pct > 0 ? 'above' : 'below'} what holders paid, a bullish setup</p>", 'bullish'],
+    ['<div>{empty && <p>Price will rise soon</p>}</div>', 'will'],
+    ["<div>{ok && <p>{up ? 'a bullish setup' : 'flat'}</p>}</div>", 'bullish'],
+    ["<p>{ok ? 'Price will rise' : <Chart spec={{ v: 1 }} />}</p>", 'will'],
+  ]) {
+    const r = w(APP.replace('<h1>Bitcoin against what short-term holders paid</h1>', copy));
+    assert.ok(r.warnings.some((x) => x.startsWith(`word: ${word}`)), `${copy} -> ${r.warnings.join('; ')}`);
+  }
+  // Code between a generic and the next tag, or after an arrow, is not copy.
+  const code = APP.replace("const label = 'Short-term holder realised price';",
+    'const [v, setV] = useState<Series>(null); const f = (x) => x < 3; if (x !== EXPECTED_VERSION) return expected;');
+  assert.deepEqual(w(code).warnings, []);
+  // Another framework's build output is not the page: it is skipped like dist.
+  const next = gradeBuild({ question: buildCase, files: project({ '.next/static/chunks/main.js': 'var z = "a bullish setup";', 'out/index.html': '<p>price will rise</p>' }), buildExitCode: 0 });
+  assert.deepEqual([next.failures, next.warnings], [[], []]);
 });
