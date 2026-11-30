@@ -246,7 +246,7 @@ test('a long series (DWLF-977, the DWLF-943 follow-up): the newest 366 points, o
     assert.equal(boundedSeries(same, undefined), same);
   }
   // With from, the item's date, summary and rank are said to describe its latest point, not the window.
-  assert.match(later.mcpCut.narrow, /summary counts every point served, and its date and rank describe its latest point, not this window/);
+  assert.match(later.mcpCut.narrow, /summary counts every point served, its date is the last day served and its rank the latest day's, not this window's/);
   // If the API ever served points as objects, the answer is still bounded by count; days and months are unknown.
   const objects = { ...body, items: [{ ...body.items[0], values: { points: points.map(([d, v]) => ({ date: d, value: v })) } }] };
   const cutObjects = boundedSeries(objects, undefined);
