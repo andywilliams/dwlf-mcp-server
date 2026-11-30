@@ -123,6 +123,8 @@ const splitExpressions = (run) => {
     else if (ch === '}' && depth > 0) { depth -= 1; if (depth === 0) { exprs.push(expr); expr = ''; continue; } }
     if (depth > 0) { expr += ch; } else { text += ch; }
   }
+  // An expression the run leaves open (it holds an element: `{ok ? 'Price is flat' : <Chart />}`) is kept too.
+  if (depth > 0) { exprs.push(expr); }
   return { text, exprs };
 };
 // A tag, whose attributes may hold `{…}` with `>` in it (`onClick={() => go()}`, `disabled={n > 0}`).
