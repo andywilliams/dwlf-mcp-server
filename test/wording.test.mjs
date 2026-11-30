@@ -33,6 +33,12 @@ test('the port flags what the list bans and lets its allowed phrases through', (
   assert.equal(bannedWordIn('STH realised profit was 1.2 BTC on 28 Nov 2026.'), null);
 });
 
+test('the list declares the steps the vendored port runs (a new step upstream fails here until the port is re-synced)', () => {
+  const list = JSON.parse(readFileSync(new URL('wording-banned.json', wording), 'utf8'));
+  assert.equal(list.schema, 'block.wording-banned/2');
+  assert.deepEqual(list.steps, ['urlsIgnored', 'patternsBeforeAllow', 'allowPhrases', 'banned', 'patterns']);
+});
+
 test('toEsm strips typed parameters in any position and refuses TypeScript it does not know', async () => {
   const { toEsm } = await import('../scripts/wording-sync.mjs');
   const head = "import list from './wording-banned.json';\n";
