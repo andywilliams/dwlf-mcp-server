@@ -140,10 +140,11 @@ export const containmentFailures = (result, pages) => {
 };
 
 /**
- * The catalogue tools' scoped exception (DWLF-876 D4): a SELECTION of the first page, never a rewrite. Its top-level
- * fields are unchanged except `items` (each one whole, equal to an upstream item) and keyed maps the tool narrowed
- * (each kept entry equal to the upstream entry: `definitions`). Every later page (a nested body, e.g.
- * dwlf_explain_event's `occurrences`) appears whole as one top-level value. Extra keys are allowed. Empty = it passes.
+ * The selecting tools' scoped exception (DWLF-876 D4; dwlf_get_events since DWLF-943): a SELECTION of the first page,
+ * never a rewrite. Its top-level fields are unchanged except `items` (each one whole, equal to an upstream item) and
+ * keyed maps the tool narrowed (each kept entry equal to the upstream entry: `definitions`). Every later page (a nested
+ * body, e.g. dwlf_explain_event's `occurrences`) appears as one top-level value, whole or a selection of it by this
+ * same rule. Extra keys are allowed. Empty = it passes.
  */
 export const selectionFailures = (result, pages) => {
   if (!pages.length) { return ['no upstream page to compare with']; }
@@ -165,8 +166,15 @@ export const selectionFailures = (result, pages) => {
   (Array.isArray(result.items) ? result.items : []).forEach((item, i) => {
     if (!upstreamItems.some((u) => isDeepStrictEqual(u, item))) { failures.push(`items[${i}] (${item?.id ?? '?'}) is not an upstream item, whole`); }
   });
+  // A nested body appears whole, or, only when it was cut (an events body past the cap, DWLF-943), as a selection of it
+  // by this same rule that says so: fewer items than upstream, as many as its `mcpCut.shown`, and `mcpCut.matched` the
+  // upstream count.
+  const cutFrom = (v, page) => Array.isArray(page?.items) && isMap(v) && Array.isArray(v.items) && isMap(v.mcpCut)
+    && v.items.length < page.items.length && v.items.length === v.mcpCut.shown && v.mcpCut.matched === page.items.length
+    && !selectionFailures(v, [page]).length;
   pages.slice(1).forEach((page, p) => {
-    if (!Object.values(result).some((v) => isDeepStrictEqual(v, page))) { failures.push(`page ${p + 1} does not appear whole in the result`); }
+    const kept = (v) => isDeepStrictEqual(v, page) || cutFrom(v, page);
+    if (!Object.values(result).some(kept)) { failures.push(`page ${p + 1} does not appear whole in the result`); }
   });
   return failures;
 };

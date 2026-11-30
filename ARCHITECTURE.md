@@ -159,7 +159,7 @@ schema *(inferred from: multi-paragraph ⚠️ descriptions in `src/tools/evalua
 - **The Block API** (`https://api.block.dwlf.co.uk`, override `BLOCK_API_URL`), **only when `--profile block` runs
   on the `block-api` backend** (`DWLF_BLOCK_BACKEND`, off by default until the cut; DWLF-876,
   `docs/design/block-repoint.md`). Keyless reads go to `/public/v1/*`. With `DWLF_BLOCK_KEY` (a personal `dwlfk_` key,
-  once keys ship) it reads `/v1/*` with `Bearer`. Responses are the Block envelope, passed through (D4). The instructions
+  once keys ship) it reads `/v1/*` with `Bearer`. Responses are the Block envelope, passed through (D4; an events answer past 30 items is a selection of it, check 2). The instructions
   say whether the connection has a key (so an agent never infers it from a summary) and name the site pages of the same
   base (`blockSiteFor`: `https://api.<site>` on a DWLF Block site gives `https://<site>`, anything else production's,
   where real accounts are made): the keys page `/account/`, help `/support` and the terms `/legal/#terms`. They are
@@ -288,7 +288,17 @@ A reviewer should be able to test a diff against each of these:
      `dwlf_explain_event`, are held to a **selection** rule instead (`eval/envelope.mjs` `selectionFailures`,
      `selects: true` in `eval/passthrough.json`). Their top-level fields stay as served, except `items` and
      `definitions`, which are narrowed to whole upstream entries, and any nested body appears whole. The 355 KB
-     catalogue can't be handed over whole. A test refuses `selects` on any other tool; a third needs this item amended.
+     catalogue can't be handed over whole.
+     📌 *Amended 30-Nov (DWLF-943):* **`dwlf_get_events`** joins them, and a nested body may itself be a selection by
+     the same rule (`dwlf_explain_event`'s `occurrences`), only when it carries `mcpCut` saying so. An events answer past 30 items is cut to the newest 30, whole
+     and in upstream order, with `definitions` and every other field as served, plus one added key, `mcpCut`
+     (`matched`, `shown`, `eventCounts`: tallies by family and type of fields the items carry, `oldestShown` and whether that day is whole, and `narrow`), named for
+     this layer so nothing the Block API adds later is overwritten. Why: the Block API's events have no limit, and a
+     month read with a key came back as ~200k characters (the keyless 30 days ~117k), past what an agent reads in one
+     tool result; the signed-in eval drilled 16 calls for one question. **The counting is interim**, as D4's catalogue
+     counting is: computing the Block API should own, so non-MCP callers get it too. WP2 offered `limit` with `total`
+     and counts on `/v1/events`; once served, the tool passes those through and its tally goes. A test refuses
+     `selects` on any other tool; a fourth needs this item amended.
   3. `knowableAt` is checked by value (DWLF-853, live 16-Nov): an item's is when its reading became knowable (on
      conditions never the request time); the envelope's is the latest item's. Dates in answers are graded by each case's own facts
      and by the judge.

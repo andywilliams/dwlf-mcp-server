@@ -76,7 +76,8 @@ the Block launch set. `BLOCK_TOOLS` stays as the `spt` rollback's list for that 
   Free view (a 200 with a locked item).
 - *Events with a key:* the Free view clamps to 30 days, but a plan view may return a long history in one cursorless
   answer. The tool tells the agent to pass `from`. Asked of WP2 (DWLF-878): a default window or a limit on
-  `/v1/events`. Events is one page: the Block API has
+  `/v1/events`. *Superseded 30-Nov (DWLF-943, charter check 2 amended):* past 30 items the tool gives the newest 30,
+  whole, with `mcpCut` (interim counts, until the Block API serves its own); `/v1/events` now defaults to the last 30 days. Events is one page: the Block API has
   no cursor, and no tool merges pages (WP4's open question stays open until custom events return). Parameters map
   one to one: `types` (comma-separated, at most 20), `from`/`to`, a series `id` and `from`.
 - **The catalogue tools** keep the scoped exception the charter already gives them, narrowed: `/catalogue` is
