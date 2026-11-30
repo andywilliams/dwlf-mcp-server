@@ -113,25 +113,38 @@ const withoutComments = (src) => src
   .replace(/(^|[^:\w'"`\\])\/\/[^\n]*/g, '$1');
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// A run of JSX text split into its own words and its `{…}` expressions (outermost, nesting counted, so a template
+// literal's `${…}` stays inside its expression): `Price is {up ? 'high' : 'low'}` → `Price is ` and `up ? 'high' : 'low'`.
+const splitExpressions = (run) => {
+  let text = ''; let expr = ''; let depth = 0;
+  const exprs = [];
+  for (const ch of run) {
+    if (ch === '{') { depth += 1; if (depth === 1) { text += ' '; continue; } }
+    else if (ch === '}' && depth > 0) { depth -= 1; if (depth === 0) { exprs.push(expr); expr = ''; continue; } }
+    if (depth > 0) { expr += ch; } else { text += ch; }
+  }
+  return { text, exprs };
+};
+// A tag, whose attributes may hold `{…}` with `>` in it (`onClick={() => go()}`, `disabled={n > 0}`).
+const TAG = String.raw`<\/?[A-Za-z][\w.:-]*(?:\s(?:[^<>{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)?>`;
+// Code, not prose: an arrow, a strict comparison, or a semicolon with an assignment or a call beside it (a generic
+// such as `useState<Series>(null); …` reads like a tag followed by text).
+const looksLikeCode = (t) => /=>|[=!]==/.test(t) || (/;/.test(t) && /[=(]/.test(t));
+
 /**
- * The page's copy, as near as source text gets: JSX and HTML text between tags, then string literals, each a string
- * with a space in it (a single token is an identifier or a value, as the snapshot gate's T2 reads). Heuristic: a hit
- * names its text, for the person running the case to read.
+ * The page's copy, as near as source text gets: JSX and HTML text after a tag (its `{…}` expressions left for the
+ * string scan), then string literals (a template literal's `${…}` is code), each a string with a space in it (a single
+ * token is an identifier or a value, as the snapshot gate's T2 reads). Heuristic: a hit names its text, for the person
+ * running the case to read.
  */
 const copyOf = (code) => {
   const texts = [];
-  // Text between tags may hold `{expr}` (`<p>Price is {level}</p>`): each expression becomes a space; a nested one
-  // (`{fmt({ v })}`) goes from the inside out.
-  const dropExpressions = (t) => { let prev; do { prev = t; t = t.replace(/\{[^{}]*\}/g, ' '); } while (t !== prev); return t; };
-  // Only after a tag (`<p …>`, `</a>`), not after `=>` or a comparison; a run that reads as code (a generic such as
-  // `useState<Series>(…)` looks like a tag) is left alone.
-  const looksLikeCode = (t) => /;|=>|[=!]==|\breturn\b|\bconst\b/.test(t);
-  const rest = code.replace(/(<\/?[A-Za-z][\w.:-]*(?:\s[^<>]*)?>)([^<>]+)(?=<)/g, (whole, tag, t) => {
-    if (looksLikeCode(t)) { return whole; }
-    texts.push(dropExpressions(t));
-    return tag;
+  const rest = code.replace(new RegExp(`(${TAG})([^<>]+)(?=<)`, 'g'), (whole, tag, run) => {
+    const { text, exprs } = splitExpressions(run);
+    if (looksLikeCode(text)) { return whole; }
+    texts.push(text);
+    return `${tag} ${exprs.join(' ')}`;
   });
-  // A template literal's `${…}` is code, not copy (`responseVersion ${EXPECTED_VERSION}`).
   for (const m of rest.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)) { texts.push(m[0].slice(1, -1).replace(/\$\{[^}]*\}/g, ' ')); }
   return texts.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => /\s/.test(t));
 };

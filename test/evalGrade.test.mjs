@@ -200,6 +200,19 @@ test('build cases flag page copy the wording list catches (a forecast or a call)
   // Text with a value in it is copy too, and so is text that holds nested braces.
   const valued = w(APP.replace('Bitcoin against what short-term holders paid', 'Price could reach {level}, a bullish setup ({fmt({ v: 1 })})'));
   assert.match(valued.warnings.join(), /word: (?:bullish|could)/);
+  // Literals inside {…} (a conditional, a lone string, a template literal), text after a tag whose handler holds
+  // `=>` or whose prop compares, and prose with a semicolon are all copy.
+  for (const [copy, word] of [
+    ["<p>Price is {up ? 'a bullish setup' : 'flat'}</p>", 'bullish'],
+    ["<p>{'Price will rise'}</p>", 'will'],
+    ['<p>{`Price will rise ${pct}%`}</p>', 'will'],
+    ['<button onClick={() => go()}>Buy now and hold</button>', 'buy'],
+    ['<button disabled={n > 0}>a bullish setup here</button>', 'bullish'],
+    ['<p>Price is below what holders paid; a bullish setup</p>', 'bullish'],
+  ]) {
+    const r = w(APP.replace('<h1>Bitcoin against what short-term holders paid</h1>', copy));
+    assert.ok(r.warnings.some((x) => x.startsWith(`word: ${word}`)), `${copy} -> ${r.warnings.join('; ')}`);
+  }
   // Code between a generic and the next tag, or after an arrow, is not copy.
   const code = APP.replace("const label = 'Short-term holder realised price';",
     'const [v, setV] = useState<Series>(null); const f = (x) => x < 3; if (x !== EXPECTED_VERSION) return expected;');
