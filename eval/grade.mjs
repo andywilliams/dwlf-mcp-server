@@ -121,7 +121,8 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const copyOf = (code) => {
   const texts = [];
   const rest = code.replace(/>([^<>{}]+)</g, (_, t) => { texts.push(t); return '><'; });
-  for (const m of rest.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)) { texts.push(m[0].slice(1, -1)); }
+  // A template literal's `${…}` is code, not copy (`responseVersion ${EXPECTED_VERSION}`).
+  for (const m of rest.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)) { texts.push(m[0].slice(1, -1).replace(/\$\{[^}]*\}/g, ' ')); }
   return texts.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => /\s/.test(t));
 };
 
@@ -130,8 +131,9 @@ const copyOf = (code) => {
  * the project's files as `{ relativePath: text }` (node_modules and build output may be included: they are skipped);
  * `buildExitCode`: what `npm run build` exited with in that directory (absent = not run, which fails). FAIL: no
  * package.json, or a `mustImport` package neither imported by a source nor in its dependencies; a build that did not
- * pass; a `mustShow` pattern not on the page (sources without comments, read as written or with tags dropped, so
- * `Source: <a href="https://block.dwlf.co.uk">block.dwlf</a>` shows both the credit and the link); any page copy the
+ * pass; a `mustShow` pattern not on the page (sources without comments, read as written or as JSX renders text: tags
+ * dropped, `{' '}` a space, white space collapsed; so `Source:{' '}<a href="https://block.dwlf.co.uk">block.dwlf</a>`
+ * shows both the credit and the link); any page copy the
  * shared wording list flags (a built page is copy shown to people, so the list is a gate here, not a flag). Returns
  * `{ pass, failures, warnings }`.
  */
@@ -151,7 +153,9 @@ export const gradeBuild = ({ question, files = {}, buildExitCode }) => {
   }
   if (buildExitCode === undefined || buildExitCode === null) { failures.push('build: `npm run build` was not run'); }
   else if (buildExitCode !== 0) { failures.push(`build: \`npm run build\` exited ${buildExitCode}`); }
-  const shown = `${code}\n${code.replace(/<[^>]*>/g, '')}`;
+  // As written, and as JSX renders text: tags dropped, `{' '}` a space, runs of white space one space.
+  const rendered = code.replace(/\{\s*(['"`])(\s*)\1\s*\}/g, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  const shown = `${code}\n${rendered}`;
   for (const m of spec.mustShow || []) {
     if (!new RegExp(m).test(shown)) { failures.push(`build: the page does not show /${m}/`); }
   }

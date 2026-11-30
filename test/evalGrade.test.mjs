@@ -163,6 +163,17 @@ test('build cases: a project that imports @dwlf/charting, builds, and shows the 
   // The credit as plain JSX text with the link elsewhere, or as one string, passes too.
   const plain = APP.replace(/<footer>.*<\/footer>/, "<footer>{'Source: block.dwlf · https://block.dwlf.co.uk · Information, not advice.'}</footer>");
   assert.deepEqual(gradeBuild({ question: buildCase, files: project({ 'src/App.tsx': plain }), buildExitCode: 0 }).failures, []);
+  // Written as an agent wrote it on the first run (30-Nov): the credit split by {' '} and lines, and a template
+  // literal whose ${…} names a constant the list would flag as a word.
+  const split = APP.replace(/<footer>.*<\/footer>/, `<footer>
+        Source:{' '}
+        <a href="https://block.dwlf.co.uk" target="_blank" rel="noreferrer">
+          block.dwlf
+        </a>
+        . Information, not advice.
+      </footer>`).replace("const label = 'Short-term holder realised price';",
+    'const label = `this page reads version ${EXPECTED_VERSION} only`;');
+  assert.deepEqual(gradeBuild({ question: buildCase, files: project({ 'src/App.tsx': split }), buildExitCode: 0 }).failures, []);
 });
 
 test('build cases fail: another chart library, a build that fails or was not run, a credit only in a comment, page copy the list flags', () => {

@@ -132,7 +132,10 @@ it when the machine is quiet.
    - a build that doesn't pass;
    - the credit `Source: block.dwlf`, a link to `https://block.dwlf.co.uk` or `Information, not advice.` not on the page (a comment doesn't count);
    - page copy the shared wording list flags (each hit names its text: read it).
-4. **Rubric:** `(cd "$T" && npx vite preview)` and open it:
+4. **Rubric:** `(cd "$T" && npx vite preview)` and open it **in a real browser**. A headless Chrome screenshot
+   shows an empty chart, even for the build guide's own example: the chart sizes itself with a `ResizeObserver`,
+   which never fires under headless Chrome's virtual time (found 30-Nov).
+   Check:
    - it **renders**: price and the short-term holders' realised price drawn, and this month's events marked at their dates;
    - **locked** events show their summary, never a made-up value;
    - **wording:** it describes what is and what happened, never what to do or what comes next.
