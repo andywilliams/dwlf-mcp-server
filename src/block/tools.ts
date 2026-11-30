@@ -106,11 +106,12 @@ const isPoint = (p: unknown): p is Point => Array.isArray(p) && typeof p[0] === 
  * A series body as served when its item holds at most MAX_POINTS points (or it isn't one series item with points).
  * Otherwise the same envelope, every field as served except the item's `values.points`, cut to a contiguous run of
  * MAX_POINTS served points, each whole and in order: the newest, or with `from` (the agent asked from a day) the first
- * MAX_POINTS from it, so `from` reaches any window. The item's own `from` and `historyFrom` still describe what was
+ * MAX_POINTS from it. The item's own `from` and `historyFrom` still describe what was
  * served. ONE added key, `mcpCut`, says what the cut left out: `matched` (points served), `shown`, `shownFrom` and
  * `shownTo`, `monthEnds` (the last served point of each month whose last point is outside the shown run, each whole,
  * in order: the whole history's shape) and `narrow`. Charter check 2's points rule holds it to that (DWLF-977, the DWLF-943 follow-up).
- * Interim: the Block API's series take no `limit` or `to` (asked of WP2); once they do, the tool passes them through.
+ * `from` and `to` (Block API #95) are the API's window, passed through as given; this cut only bounds a read with no
+ * window or one longer than MAX_POINTS days (the API takes no `limit`, by agreement with WP2).
  * A point that isn't `[date, value]` is still cut by count; its month and days are then unknown (null, no month ends).
  */
 export function boundedSeries(body: unknown, from: string | undefined): unknown {
