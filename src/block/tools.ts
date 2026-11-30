@@ -246,8 +246,9 @@ function registerCatalogueTools(server: McpServer, client: BlockApiClient, cache
   server.tool(
     'dwlf_explain_event',
     'One event type from DWLF Block\'s catalogue, by exact id: its definition, family, the plan that reads it, how ' +
-      'often it has fired and when it last did, plus `occurrences`: its events over the view (without a key, the last ' +
-      '30 days; narrow with `from` / `to`), as the Block API gave them. ' +
+      'often it has fired and when it last did, plus `occurrences`: its events over the view (without `from`, the last ' +
+      '30 days; without a key, nothing earlier, and with a key `from` reaches back as far as the plan\'s history; ' +
+      'narrow with `from` / `to`), as the Block API gave them. ' +
       capSentence('`occurrences.mcpCut`', '`from` / `to`') + 'If the occurrences could not be read, ' +
       '`occurrencesUnavailable` says why instead: never read that as "it has not fired". Use ' +
       'dwlf_describe_onchain_events to find an id. ' + ENVELOPE,
