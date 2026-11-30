@@ -113,7 +113,9 @@ export const PRODUCTION_BLOCK_SITE = 'https://block.dwlf.co.uk';
  * The DWLF Block site of the stage a Block API base URL belongs to: `https://api.<site>` → `https://<site>` for a DWLF
  * Block site (`block.dwlf.co.uk`, `block-staging.dwlf.co.uk`, …), so a staging view sends a person to staging's pages.
  * Anything else (a loopback stand-in, another host) gets production's, where real accounts are made. Built here only
- * because the success envelope names no keys, support or terms page (DWLF-899 asks the Block API to).
+ * because the success envelope names no keys, support or terms page (DWLF-899 asks the Block API to) and no build
+ * guide (the Block polish backlog asks WP2 for `{renderer, docs}` in responses); once it does, the instructions point
+ * to those fields instead.
  */
 export function blockSiteFor(apiBase: string): string {
   try {
@@ -128,8 +130,9 @@ export const keysPageFor = (apiBase: string): string => `${blockSiteFor(apiBase)
 
 /**
  * Server instructions for `--profile block` on the `block-api` backend, read against the Block API at `apiBase`, with
- * or without a key (`signedIn`): they say which, so an agent never infers it, and name that stage's keys, support
- * and terms pages (`blockSiteFor`). Both arguments are required, so no caller can name pages that don't match the API
+ * or without a key (`signedIn`): they say which, so an agent never infers it, and name that stage's keys, support,
+ * terms and build-guide pages (`blockSiteFor`; the build guide, Block polish 30-Nov: so an agent asked to draw finds
+ * @dwlf/charting and the credit rule). Both arguments are required, so no caller can name pages that don't match the API
  * it reads. Worded within the shared banned-terms list.
  */
 export const blockApiInstructions = (apiBase: string, signedIn: boolean): string =>
@@ -148,6 +151,7 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
   'summary you have read offers a free account, its API key, from ' +
   `${keysPageFor(apiBase)}, reads the full history. Help: ${blockSiteFor(apiBase)}/support; the terms: ` +
   `${blockSiteFor(apiBase)}/legal/#terms (an error's \`supportUrl\` and \`termsUrl\` name the same pages). ` +
+  `To draw anything (a chart, a page, a dashboard of this data), see ${blockSiteFor(apiBase)}/docs/build/ first. ` +
   'Call each item an event, a condition or a reading. Describe ' +
   'states and conditions; never turn them into buy, sell or hold recommendations. Nothing here is scored as a predictor.';
 

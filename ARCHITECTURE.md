@@ -162,7 +162,8 @@ schema *(inferred from: multi-paragraph ⚠️ descriptions in `src/tools/evalua
   once keys ship) it reads `/v1/*` with `Bearer`. Responses are the Block envelope, passed through (D4). The instructions
   say whether the connection has a key (so an agent never infers it from a summary) and name the site pages of the same
   base (`blockSiteFor`: `https://api.<site>` on a DWLF Block site gives `https://<site>`, anything else production's,
-  where real accounts are made): the keys page `/account/`, help `/support` and the terms `/legal/#terms`. They are
+  where real accounts are made): the keys page `/account/`, help `/support`, the terms `/legal/#terms` and the build
+  guide `/docs/build/` (30-Nov, Block polish: an agent asked to draw finds `@dwlf/charting` and its credit rule). They are
   built here only because the success envelope names none of them (it does send `upgradeUrl` per stage); if it ever
   does, the instructions point to those fields instead (asked on DWLF-899).
   *Also (22-Nov):* through `@dwlf/mcp-server/block`, whenever a host calls `createBlockServer`, with no profile or
