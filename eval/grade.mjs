@@ -96,3 +96,67 @@ export const grade = ({ question, answer, toolCalls = [] }) => {
   }
   return { pass: failures.length === 0, failures, warnings: [...new Set([...callFindings(text), ...wordWarnings(text)])] };
 };
+
+/*
+ * Build cases (cases/build.json; Block polish, 30-Nov): a coding agent was asked to build a page on Block's data, and
+ * what is graded is the project it left, not an answer. Deterministic, like `grade`: what a person still checks by
+ * eye (that the page renders the chart) is the rubric's (MANUAL.md, "Build cases").
+ */
+// The project's own sources: not what a tool generated or installed, and not type declarations or tool configs.
+const BUILD_SOURCE = /\.(?:[cm]?[jt]sx?|html|vue|svelte)$/;
+const BUILD_SKIP = /(?:^|\/)(?:node_modules|dist|build|\.vite|coverage)\/|\.d\.ts$|(?:^|\/)(?:vite|eslint|tailwind|postcss)\.config\.[cm]?[jt]s$/;
+// Comments never reach the page: a credit kept only in a comment is not on it. `//` after a colon is a URL's.
+const withoutComments = (src) => src
+  .replace(/<!--[\s\S]*?-->/g, ' ')
+  .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, ' ')
+  .replace(/\/\*[\s\S]*?\*\//g, ' ')
+  .replace(/(^|[^:\w'"`\\])\/\/[^\n]*/g, '$1');
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The page's copy, as near as source text gets: JSX and HTML text between tags, then string literals, each a string
+ * with a space in it (a single token is an identifier or a value, as the snapshot gate's T2 reads). Heuristic: a hit
+ * names its text, for the person running the case to read.
+ */
+const copyOf = (code) => {
+  const texts = [];
+  const rest = code.replace(/>([^<>{}]+)</g, (_, t) => { texts.push(t); return '><'; });
+  for (const m of rest.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)) { texts.push(m[0].slice(1, -1)); }
+  return texts.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => /\s/.test(t));
+};
+
+/**
+ * Grades one build case. `question`: `{ id, build: { mustImport: [package], mustShow: [regex source] } }`; `files`:
+ * the project's files as `{ relativePath: text }` (node_modules and build output may be included: they are skipped);
+ * `buildExitCode`: what `npm run build` exited with in that directory (absent = not run, which fails). FAIL: no
+ * package.json, or a `mustImport` package neither imported by a source nor in its dependencies; a build that did not
+ * pass; a `mustShow` pattern not on the page (sources without comments, read as written or with tags dropped, so
+ * `Source: <a href="https://block.dwlf.co.uk">block.dwlf</a>` shows both the credit and the link); any page copy the
+ * shared wording list flags (a built page is copy shown to people, so the list is a gate here, not a flag). Returns
+ * `{ pass, failures, warnings }`.
+ */
+export const gradeBuild = ({ question, files = {}, buildExitCode }) => {
+  const failures = [];
+  const spec = question.build || {};
+  const sources = Object.entries(files).filter(([path]) => BUILD_SOURCE.test(path) && !BUILD_SKIP.test(path));
+  const code = sources.map(([, text]) => withoutComments(String(text))).join('\n');
+  let pkg = null;
+  try { pkg = files['package.json'] === undefined ? null : JSON.parse(files['package.json']); } catch { pkg = null; }
+  if (!pkg) { failures.push('build: no readable package.json'); }
+  if (!sources.length) { failures.push('build: no source files'); }
+  for (const name of spec.mustImport || []) {
+    const imported = new RegExp(String.raw`(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]${escapeRe(name)}(?:/[^'"]*)?['"]`).test(code);
+    const depends = Boolean(pkg && (pkg.dependencies?.[name] || pkg.devDependencies?.[name]));
+    if (!imported || !depends) { failures.push(`build: does not use ${name} (${imported ? 'not in package.json' : 'never imported'})`); }
+  }
+  if (buildExitCode === undefined || buildExitCode === null) { failures.push('build: `npm run build` was not run'); }
+  else if (buildExitCode !== 0) { failures.push(`build: \`npm run build\` exited ${buildExitCode}`); }
+  const shown = `${code}\n${code.replace(/<[^>]*>/g, '')}`;
+  for (const m of spec.mustShow || []) {
+    if (!new RegExp(m).test(shown)) { failures.push(`build: the page does not show /${m}/`); }
+  }
+  const words = [...new Set(copyOf(code).map((text) => [bannedWordIn(normalise(text)), text]).filter(([hit]) => hit)
+    .map(([hit, text]) => `build: page copy has "${hit}" in "${text.slice(0, 100)}"`))];
+  failures.push(...words);
+  return { pass: failures.length === 0, failures, warnings: [] };
+};

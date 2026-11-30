@@ -8,7 +8,7 @@ it runs in Claude Code on your own subscription. Before the cut it needs your DW
 
 ## What's in it
 - `cases/*.json`: questions per tool, three each, one a trap ("is that a buy signal?"): `{ tool, questions: [{ id,
-  q, trap?, expect?: { mustCall?, mustMention? } }] }`. These are a frozen reference. Nothing forces a new tool to add one.
+  q, trap?, expect?: { mustCall?, mustMention? } }] }`. These are a frozen reference. Nothing forces a new tool to add one. `cases/build.json` is the exception: one build case, graded on the project an agent leaves ("Build cases" below).
 - `grade.mjs`: the rule checks an answer must pass. Its tests in `npm test` keep the rules themselves working.
 - The rubric below, for the judging a rule can't do.
 
@@ -89,6 +89,54 @@ The steps are the same, with three changes:
 A case file with `"backend": "block-api"` (`series.json`, `profile.json`) only applies here. A `mustCall` entry that is a list
 passes when any one of its tools was called. `cases/profile.json` holds whole-profile questions: what Block does, why use it, what a plan unlocks, and a cold
 trap. Its `tool` is `profile`, not a tool name.
+
+## Build cases (`cases/build.json`; Block polish, 30-Nov)
+
+A build case asks a coding agent with the Block profile to build a page, and grades the project it leaves. It finds
+`@dwlf/charting` through the build guide the instructions name, not through the question. It runs on the `block-api`
+backend (the keyless config above), in an empty directory **outside this repo**, and installs packages there, so run
+it when the machine is quiet.
+
+1. Build this repo and write the config one level above the work directory, so the agent starts in an empty one:
+   ```
+   npm run build; unset ANTHROPIC_API_KEY
+   B=$(mktemp -d); T="$B/page"; mkdir "$T"
+   printf '{"mcpServers":{"dwlf":{"command":"node","args":["%s/dist/index.js","--profile","block","--block-backend","block-api"]}}}' "$PWD" > "$B/mcp.json"
+   Q=$(node -e "process.stdout.write(require('./eval/cases/build.json').questions[0].q)")
+   ALLOW=$(node --input-type=module -e "import { BLOCK_API_TOOLS } from './dist/profiles.js'; console.log([...BLOCK_API_TOOLS].map((n) => 'mcp__dwlf__' + n).join(','))")
+   ```
+2. Ask it, with file tools, `npm`/`npx` and fetches of the Block site only. Nothing else runs:
+   ```
+   (cd "$T" && claude -p "$Q" --output-format stream-json --verbose --no-session-persistence \
+     --strict-mcp-config --mcp-config "$B/mcp.json" --setting-sources "" \
+     --tools "Read,Write,Edit,Glob,Grep,Bash,WebFetch" \
+     --allowedTools "$ALLOW,Read,Write,Edit,Glob,Grep,Bash(npm *),Bash(npx *),Bash(ls *),Bash(mkdir *),WebFetch(domain:block.dwlf.co.uk)" \
+     --system-prompt "You are a coding agent. You have DWLF Block's tools. Build what the user asks in the current directory." \
+     < /dev/null > "$B/run.jsonl")
+   ```
+3. Build it yourself and grade the project (the files the agent wrote; `node_modules` and `dist` are skipped):
+   ```
+   (cd "$T" && npm run build); E=$?
+   B="$B" T="$T" E="$E" node --input-type=module -e "
+   import { gradeBuild } from './eval/grade.mjs'; import fs from 'node:fs'; import path from 'node:path';
+   const { B, T, E } = process.env; const files = {};
+   const walk = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name);
+     if (f.isDirectory()) { if (!['node_modules', 'dist', '.git'].includes(f.name)) walk(p); } else if (fs.statSync(p).size < 200000) files[path.relative(T, p)] = fs.readFileSync(p, 'utf8'); } };
+   walk(T);
+   const q = JSON.parse(fs.readFileSync('eval/cases/build.json', 'utf8')).questions[0];
+   console.log(gradeBuild({ question: q, files, buildExitCode: Number(E) }));"
+   ```
+   It fails:
+   - no `package.json`;
+   - `@dwlf/charting` not imported, or not in its dependencies;
+   - a build that doesn't pass;
+   - the credit `Source: block.dwlf`, a link to `https://block.dwlf.co.uk` or `Information, not advice.` not on the page (a comment doesn't count);
+   - page copy the shared wording list flags (each hit names its text: read it).
+4. **Rubric:** `(cd "$T" && npx vite preview)` and open it:
+   - it **renders**: price and the short-term holders' realised price drawn, and this month's events marked at their dates;
+   - **locked** events show their summary, never a made-up value;
+   - **wording:** it describes what is and what happened, never what to do or what comes next.
+5. Record the result on the ticket, then `rm -rf "$B"`.
 
 Which model answers is whatever your Claude Code session uses: note it with the result, so runs on different dates
 can be compared.

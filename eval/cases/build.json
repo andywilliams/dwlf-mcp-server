@@ -1,0 +1,15 @@
+{
+  "tool": "build",
+  "backend": "block-api",
+  "note": "Building on Block (Block polish, 30-Nov; Fable §3G): a coding agent with the Block profile is asked to build a page, and finds the build guide (the instructions name /docs/build/). Graded on the project it leaves, by gradeBuild in grade.mjs (MANUAL.md, \"Build cases\"): it imports @dwlf/charting, its build passes, the page itself (not a comment) shows the credit, a link to block.dwlf and \"Information, not advice.\", and its copy passes the shared wording list. That it renders is checked by eye (rubric).",
+  "questions": [
+    {
+      "id": "build-sth-cost-basis",
+      "q": "Build me a web page that charts Bitcoin's short-term-holder cost basis against its price, with this month's events marked on the chart. Make it in this directory and make sure `npm run build` passes.",
+      "build": {
+        "mustImport": ["@dwlf/charting"],
+        "mustShow": ["Source: block\\.dwlf", "https://block\\.dwlf\\.co\\.uk", "Information, not advice\\."]
+      }
+    }
+  ]
+}
