@@ -2,15 +2,15 @@
  "list": {
   "repo": "andywilliams/block-site",
   "path": "ops/wording-banned.json",
-  "commit": "8214767b98d8d7b9d23411d44a50375ea4187b5d",
-  "sha256": "872dbce182760ee55c7a137981dc69c9e74b2115cc90dd8c68f23931a3e1ed8e"
+  "commit": "e452e6555567952680e70543402c9e999035de91",
+  "sha256": "e1ce5f863d7ab2d3edecd690582cac608fe65d8e16de6e10a77bc7683004a3ca"
  },
  "port": {
   "repo": "andywilliams/dwlf-block-api",
   "path": "src/legibility/bannedWords.ts",
-  "commit": "ea4eaf9af61376ee779a648ac215ca53f2ecfc05",
-  "sha256": "2370646c2604172d1b20dfd90fa166fefebf33c55b2c87406880d85232736d5a",
-  "generatedSha256": "5ed3b6b2ad0760f7092ca3356f62b041fde952a3fc201baaa359f0474e15317c"
+  "commit": "7ce45494ffec0d4e941428d064d6547d18056641",
+  "sha256": "1538c58026ffa8d0e723b2564770992945a2c65743841400c70728aaf0d0c6ee",
+  "generatedSha256": "92378f5310e87c91923c87a3264a3acdd9e6fb62e4b480a0020ef7fe7110d9f5"
  },
  "_comment": "Written by npm run wording:sync. list: block-site's export, vendored byte for byte. port: dwlf-block-api's bannedWordIn, as plain ESM. sha256 is of each source file as fetched; generatedSha256 is of the vendored bannedWords.mjs."
 }

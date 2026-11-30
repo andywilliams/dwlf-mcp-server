@@ -1,8 +1,21 @@
 {
- "schema": "block.wording-banned/1",
+ "schema": "block.wording-banned/2",
  "source": "block-site wording.py",
  "rule": "Informational only: describe what is and what happened, never what to do or what comes next.",
  "flags": "i",
+ "steps": [
+  "urlsIgnored",
+  "patternsBeforeAllow",
+  "allowPhrases",
+  "banned",
+  "patterns"
+ ],
+ "patternsBeforeAllow": [
+  {
+   "pattern": "\\b(?:tak(?:e|es|ing)|lock(?:s|ing)?(?:(?:\\s+|-)in)?|book(?:s|ing)?|bank(?:s|ing)?|secur(?:e|es|ing)|cash(?:es|ing)?(?:\\s+|-)in|pocket|harvest|capture|grab|collect|claim|reali[sz]e|(?:consider(?:s|ing)?|try|start|begin|think(?:s|ing)?\\s+about)\\s+reali[sz]ing)(?:\\s+|-)(?:\\w+(?:-\\w+)*\\s+){0,3}?profits?\\b",
+   "why": "trading instruction (take-profit)"
+  }
+ ],
  "banned": "\\b(buy|sell|bull\\w*|bear\\w*|expect\\w*|likely|setup|target\\w*|should|will|predict\\w*|signal\\w*|opportunit\\w*)\\b",
  "patterns": [
   {
@@ -22,7 +35,7 @@
    "why": "profit (outside named metrics)"
   },
   {
-   "pattern": "\\b(moon\\w*|pump\\w*|dump\\w*|rally|rallies|crash\\w*|breakout|bottom(ed|ing)?|top(ped|ping)?\\s+out|the\\s+top|cycle\\s+(top|low)|peak(ed|ing)?)\\b",
+   "pattern": "\\b(moon\\w*|pump\\w*|dump\\w*|rally|rallies|crash\\w*|breakout|bottom(ed|ing)?|top(ped|ping)?\\s+out|the\\s+top|peak(ed|ing)?)\\b",
    "why": "call on direction"
   },
   {
@@ -66,7 +79,7 @@
    "why": "trading word (entry/exit)"
   },
   {
-   "pattern": "\\b(the\\s+)?bottom\\s+is\\s+in\\b|\\btop\\s+is\\s+in\\b",
+   "pattern": "\\b(bottom|top|low|high)'?s?\\s+(is|may\\s+be|might\\s+be|could\\s+be|has\\s+been)\\s+([a-z]+\\s+)?in\\b|\\b(bottom|top|low|high)'s\\s+in\\b|\\bis\\s+the\\s+([\\w-]+\\s+){0,3}(bottom|top|low|high)\\s+in\\b",
    "why": "call on direction"
   },
   {
@@ -84,11 +97,11 @@
   "selling at a loss",
   "not an? forecast",
   "paper profit",
-  "realis(?:e|es|ed|ing) a profit",
+  "reali[sz](?:es|ed|ing) a profit",
   "profit ratio",
   "supply in profit",
   "profit taking",
-  "realized profit",
+  "(?<!take )reali[sz]ed profit",
   "peak regret",
   "in profit",
   "spent output profit ratio",
@@ -96,7 +109,7 @@
   "not (?:an? )?recommendations?",
   "nothing here is an offer, a recommendation or personal advice",
   "gate\\[entry\\]",
-  "confirmed (daily |weekly )?cycle lows?"
+  "\\bbearer\\b"
  ],
  "urlsIgnored": "https?://\\S+",
  "disclaimer": "Conditions, not calls"

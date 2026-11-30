@@ -36,7 +36,8 @@ export const toEsm = (ts, { repo, commit, path }) => {
   if (!ts.includes(JSON_IMPORT)) { throw new Error(`${path}: the JSON import changed; update toEsm before syncing`); }
   const js = ts
     .replace(JSON_IMPORT, "import { readFileSync } from 'node:fs';\n\nconst list = JSON.parse(readFileSync(new URL('./wording-banned.json', import.meta.url), 'utf8'));")
-    .replace(/\((\w+): string\)/g, '($1)')
+    // typed parameters in any position ("(rules: RegExp[], text: string)"), then return types
+    .replace(/(\w+): (?:string|number|boolean|RegExp)(?:\[\])?(?=\s*[,)])/g, '$1')
     .replace(/\): string(?: \| null)? \{/g, ') {');
   const leftover = js.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*\*)/.test(l)).join('\n')
     .match(/:\s*(?:string|number|boolean|RegExp|null)\b|\binterface\b|\btype\s+\w+\s*=|\bas\s+\w+|<[A-Z]\w*>/);
