@@ -29,7 +29,8 @@ const gh = (...args) => execFileSync('gh', ['api', ...args], { maxBuffer: 1 << 2
 const headOf = (repo) => gh(`repos/${repo}/commits/main`, '--jq', '.sha').toString().trim();
 const raw = (repo, path, commit) => gh(`repos/${repo}/contents/${path}?ref=${commit}`, '-H', 'Accept: application/vnd.github.raw');
 
-// The port's source as of dwlf-block-api 92ce69b: one JSON import and `name: string` / `): string | null` annotations.
+// The port's source shape toEsm handles: one JSON import, typed parameters (`text: string`, `rules: RegExp[]`) and
+// `): string | null` return types. Anything else is refused by the leftover check, so a new shape fails the sync.
 const JSON_IMPORT = "import list from './wording-banned.json';";
 /** dwlf-block-api's bannedWords.ts as plain ESM. Throws on anything but the shape it was written for. */
 export const toEsm = (ts, { repo, commit, path }) => {
