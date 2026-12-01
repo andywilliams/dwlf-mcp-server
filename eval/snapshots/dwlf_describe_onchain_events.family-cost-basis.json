@@ -17,22 +17,10 @@
     "onchain.sth_realised_price.cross.above",
     "onchain.sth_realised_price.cross.below",
     "onchain.lth_realised_price.cross.above",
-    "onchain.lth_realised_price.cross.below",
-    "onchain.true_market_mean.cross.above",
-    "onchain.true_market_mean.cross.below",
-    "onchain.true_market_mean.discount.deepest_90d",
-    "onchain.true_market_mean.discount.deepest_1y",
-    "onchain.true_market_mean.discount.deepest_2y",
-    "onchain.true_market_mean.discount.deepest_4y",
-    "onchain.true_market_mean.discount.deepest_ever",
-    "onchain.true_market_mean.premium.highest_90d",
-    "onchain.true_market_mean.premium.highest_1y",
-    "onchain.true_market_mean.premium.highest_2y",
-    "onchain.true_market_mean.premium.highest_4y",
-    "onchain.true_market_mean.premium.highest_ever"
+    "onchain.lth_realised_price.cross.below"
    ]
   },
-  "matched": 37
+  "matched": 22
  },
  "selection": [
   "onchain.mvrv.deep_value.enter",
@@ -49,18 +37,6 @@
   "onchain.sth_realised_price.cross.below",
   "onchain.lth_realised_price.cross.above",
   "onchain.lth_realised_price.cross.below",
-  "onchain.true_market_mean.cross.above",
-  "onchain.true_market_mean.cross.below",
-  "onchain.true_market_mean.discount.deepest_90d",
-  "onchain.true_market_mean.discount.deepest_1y",
-  "onchain.true_market_mean.discount.deepest_2y",
-  "onchain.true_market_mean.discount.deepest_4y",
-  "onchain.true_market_mean.discount.deepest_ever",
-  "onchain.true_market_mean.premium.highest_90d",
-  "onchain.true_market_mean.premium.highest_1y",
-  "onchain.true_market_mean.premium.highest_2y",
-  "onchain.true_market_mean.premium.highest_4y",
-  "onchain.true_market_mean.premium.highest_ever",
   "realized-price",
   "sth-realized-price",
   "lth-realized-price",
@@ -68,9 +44,6 @@
   "sopr",
   "sth-sopr-7d",
   "supply-in-profit-pct",
-  "sth-supply-in-profit-pct",
-  "true-market-mean",
-  "active-price",
-  "vaulted-price"
+  "sth-supply-in-profit-pct"
  ]
 }

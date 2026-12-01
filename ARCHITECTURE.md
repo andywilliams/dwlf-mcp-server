@@ -328,12 +328,16 @@ A reviewer should be able to test a diff against each of these:
      a busy one's. Unlike the events cut it counts nothing itself: the Block API serves the counts (`byType`). Its
      data family's envelope is "knowable from the read" (the Block API's documented rule for this route), so
      `envelope.mjs` exempts it from "the envelope is the latest item's"; every other `knowableAt` rule applies. A fifth
-     selecting tool needs this item amended.
+     selecting tool needs this item amended. **The cut is interim in the same sense as the events tally:** if the Block
+     API serves a per-type bound on `/occurrences` (WP2 asked, 1-Dec), the tool passes it through and this cut goes.
      **What these exceptions add up to (30-Nov):** for the Block API tools, invariant 2 reads *as served, or a bounded
      selection of it that says so*: whole items or whole points, every other field as served, and the cut named in one
      added key, `mcpCut`. Each tool's rule (`selectionFailures`, `seriesCutFailures`) checks that for its shape; only
-     `dwlf_get_conditions` is plain containment. The cut paths are held by unit tests; since keyless reads reach all
-     history (Block API #94, 1-Dec) the keyless recordings also replay the series and occurrences cuts.
+     `dwlf_get_conditions` is plain containment. The recordings are keyless and short, so the cut paths are held by
+     unit tests (a full keyed history is ~310k characters in a public repo), not by replay. Since Block API #94 (1-Dec)
+     a keyless series read reaches all history too: a series recording stays a short one (no full value history is
+     committed to this public repo). Only the occurrences recording replays its cut, as it holds dates and durations,
+     never a value.
   3. `knowableAt` is checked by value (DWLF-853, live 16-Nov): an item's is when its reading became knowable (on
      conditions never the request time); the envelope's is the latest item's. Dates in answers are graded by each case's own facts
      and by the judge.
