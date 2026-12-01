@@ -8,10 +8,9 @@ import { DWLFClient, normalizeSymbol } from '../client.js';
  * The scheduled `cycleSetupTransitions` job classifies the universe daily at
  * 04:12 UTC and writes ONE event row per stage change. Writing the row IS
  * publishing the API — the raw transitions are already reachable via
- * `dwlf_get_events`. What that does not give you is a single call: the events
- * endpoint filters ONE `type` per request, so a caller wanting the whole
- * picture burns five round-trips and then has to group them by hand. The
- * morning brief does exactly that, every day.
+ * `dwlf_get_events` (all five in one page with its `types` list). What that
+ * does not give you is the grouping: entered / downgraded / left, with the
+ * seeded bookkeeping rows dropped. The morning brief needs exactly that, every day.
  *
  * This tool is the thin wrapper: five parallel fetches, merged, pre-grouped
  * into entered / downgraded / left, newest first.
@@ -24,8 +23,13 @@ import { DWLFClient, normalizeSymbol } from '../client.js';
  * Top-level it necessarily does NOT: this call merges FIVE backend responses,
  * so there is no single envelope to preserve — grouping them is the entire
  * reason the tool exists. Recorded as a deliberate exception rather than
- * drift. If a future backend endpoint returns all five types in one response,
- * this wrapper should be deleted in favour of passing that through.
+ * drift. /v2/events can return all five types in one response (`eventTypes`,
+ * DWLF-1011); the tool exists for what that response does not do: grouping by
+ * stage change and dropping the seeded bookkeeping rows. The fetches stay per
+ * type on purpose: each type is cursor-followed to completeness under its own
+ * page cap, so a busy type cannot crowd a sparse one out of a shared page and
+ * `truncatedTypes` can name the one that hit the cap. Delete it if SPT serves
+ * the grouped, seed-free feed itself.
  */
 
 /** Stage-entry events, ranked best → worst (mirrors STAGE_RANK in the job). */
@@ -110,7 +114,8 @@ export function registerCycleSetupTools(server: McpServer, client: DWLFClient) {
     'dwlf_get_setup_transitions',
     'Cycle Setup Screener stage transitions in ONE call — the five `cycle.setup.*` event types ' +
       'merged and pre-grouped into `entered` / `downgraded` / `left`, newest first. ' +
-      'Use this instead of five separate `dwlf_get_events` calls (that endpoint filters one `type` per request). ' +
+      'Use this instead of reading the five types with `dwlf_get_events` (its `types` list reads them in one page, but ' +
+      'ungrouped and with seeded rows mixed in). ' +
       '💡 This is the delta feed: what CHANGED stage, not what currently sits in the screener — ' +
       'for the current standing list use `dwlf_get_cycle_setups`. ' +
       '⚠️ SEEDED ROWS ARE EXCLUDED BY DEFAULT. The first live run of the transitions job seeds the ' +
@@ -163,8 +168,8 @@ export function registerCycleSetupTools(server: McpServer, client: DWLFClient) {
         const sym = symbol ? normalizeSymbol(symbol) : undefined;
         const effectiveDays = days ?? 7;
 
-        // One request per type — the endpoint filters a single `type` per
-        // call. Run them concurrently; that is the whole point of the tool.
+        // One request per type, run concurrently: each type is followed to
+        // completeness under its own page cap (see the CHARTER NOTE).
         //
         // `allSettled`, not `all`: with `all`, a transient 500 on one type
         // discards the four successful responses, which is strictly worse

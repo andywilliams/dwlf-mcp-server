@@ -143,4 +143,44 @@ export function registerSignalTools(server: McpServer, client: DWLFClient) {
       }
     }
   );
+  // 4. Per-event track record (DWLF-1011): how each engine event type has played out on a symbol.
+  server.tool(
+    'dwlf_get_signal_track_record',
+    'How each event type has done as a trade trigger on one symbol, mined from backtests (GET /v2/signals/track-record): ' +
+      'for each event type a backtested strategy on this symbol uses, the backtest trades it fired up to 5 days before, ' +
+      'summarised as `totalFirings`, `profitableOutcomes`, `winRate` (0–1), `avgReturnPct`, `avgBarsToTarget`, ' +
+      '`bestReturn`, `worstReturn` and `lastFired`, ordered by win rate. Omit `event` for every such type; name one (e.g. ' +
+      '`dss.cross.bullish`) for just that. An empty or zero record means no backtest on this symbol used that event, ' +
+      'not that it fails. Daily bars. Not your strategies\' live fires (dwlf_get_signal_stats) and not trades anyone took. ' +
+      'The response carries `verification: { state: "unverified", reason }`: the order is not a forecast, and say the ' +
+      'figures are unverified when you quote one.',
+    {
+      symbol: z
+        .string()
+        .min(1)
+        .describe('Trading symbol — accepts BTC, BTC/USD, BTC-USD, BTCUSD, XAU-USD, or stock tickers like AAPL'),
+      event: z
+        .string()
+        .optional()
+        .describe('One exact event type id (dwlf_list_event_types lists them). Omit for every type on the symbol.'),
+    },
+    async ({ symbol, event }) => {
+      try {
+        const data = await client.get('/signals/track-record', { symbol: normalizeSymbol(symbol), event });
+        return {
+          content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+        };
+      } catch (error) {
+        return {
+          content: [
+            {
+              type: 'text',
+              text: `Error fetching the track record for ${symbol}: ${error instanceof Error ? error.message : String(error)}`,
+            },
+          ],
+          isError: true,
+        };
+      }
+    }
+  );
 }

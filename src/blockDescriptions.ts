@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SMC_EVENTS_TEXT, EVENT_IDS_SOURCE_TEXT } from './eventsText.js';
 
 /**
  * Block-profile tool wording (DWLF-835; Andy, 12-Nov-2026 17:53). Block describes conditions, never calls, and
@@ -40,14 +41,25 @@ const NOTED_PHRASES: Readonly<Record<string, (shared: string) => string>> = {
     ['For momentum, band and cross signals use', 'For momentum, band and cross events use'],
     ['`rsi.exit.*` / `rsi.midline.*` for RSI(14)', '`rsi.*` for RSI(14) moves back inside 70 / 30 and closes across 50'],
   ),
-  // Block reads an event id inside a sentence as words (dwlf-block-api's charter), so its wording names id families
-  // and leaves each id to dwlf_explain_event; retail keeps the engine's ids in the shared text.
+  // Block reads an event id inside a sentence as words (dwlf-block-api's charter), so its wording lists the ids without
+  // a side word and says how the per-side ones are formed; retail keeps the engine's ids in the shared text. No pointer
+  // to a lookup tool: dwlf_list_event_types is not a Block tool and Block's dwlf_explain_event takes onchain.* only.
   dwlf_get_events: swaps(
+    [SMC_EVENTS_TEXT, 'SMC (smart money concepts; daily and weekly), 21 types. Order blocks: `smc.orderBlock.formed`, ' +
+      '`.tested`, `.retested`, `.mitigated`, `.breaker`. Fair value gaps: `smc.fvg.formed`, `.tested`, `.retested`, ' +
+      '`.partialFill`, `.filled`. Liquidity pools: `smc.liquidity.bsl` (above highs) / `.ssl` (below lows). Range: ' +
+      '`smc.range.discount`, `.premium`, `.equilibrium`. Break of structure (`smc.bos.`), change of character ' +
+      '(`smc.choch.`) and liquidity sweeps (`smc.liquidity.sweep.`) have one id per side, the side word last; a row\'s ' +
+      '`eventType` is its exact id. Order-block and fair-value-gap rows carry an ' +
+      '`smc` block: direction, the zone\'s two price edges, state, fillPercent, touchCount. An order block\'s lifecycle in ' +
+      'one call: `types: ["smc.orderBlock.formed", "smc.orderBlock.tested", "smc.orderBlock.retested", ' +
+      '"smc.orderBlock.mitigated", "smc.orderBlock.breaker"]` with a `fromDate`. '],
+    [EVENT_IDS_SOURCE_TEXT, 'each family below names its ids'],
     ['RSI(14): `rsi.exit.overbought` / `rsi.exit.oversold` (back inside 70 / 30), `rsi.midline.bullish` / `rsi.midline.bearish` (a close across 50). ',
       'RSI(14) (`rsi.*`): a move back inside 70 / 30, and a close across 50. '],
     ['Divergence: `rsi.divergence.*` and `dss.divergence.*`, each `{regular,hidden}.{bullish,bearish}` (e.g. `rsi.divergence.regular.bullish`), ' +
       'compare price with RSI(14) or DSS at consecutive confirmed daily cycle lows (bullish) or highs (bearish). ',
-    'Divergence (`rsi.divergence.*` and `dss.divergence.*`, regular or hidden, at lows or at highs; dwlf_explain_event names each id) ' +
+    'Divergence (ids: `rsi.divergence.` or `dss.divergence.`, then `regular` or `hidden`, then the side word; a row\'s `eventType` is its exact id) ' +
       'compares price with RSI(14) or DSS at two consecutive confirmed daily cycle lows, or at two highs. '],
     ['ADX / DMI (daily, Wilder 14): `adx.trend.started.bullish` / `.bearish` (ADX rises to 25; side from the DIs), `adx.trend.faded` ' +
       '(ADX falls below 20: ranging again), `adx.di.cross.bullish` / `.bearish` (DIs cross while ADX >= 20); ',

@@ -129,13 +129,13 @@ Set-up for each client: [docs/BLOCK.md](docs/BLOCK.md).
 ## Tools
 
 ### Market Data
-List symbols, support/resistance levels, and indicator events (crossovers, breakouts, divergences, candlestick patterns), each with the price on its date. Raw OHLCV candles (`dwlf_get_market_data`) are licensed for display, not redistribution, so they're served to the owner account only; other keys get a 403 that points to the events instead.
+List symbols, support/resistance levels, and indicator events (crossovers, breakouts, divergences, smart money concepts, candlestick patterns), each with the price on its date. `dwlf_get_events` reads several event types in one call (`types`), filters on the date a row is filed under (pivot-filed types such as cycle pivots and order blocks are dated at their pivot, so widen `fromDate` and quote `eventTimestamp`), and `dwlf_list_event_types` lists every type id. Also: the cycle engine's live state (`dwlf_get_cycle_state`; the timing window itself is `dwlf_get_cycle_windows`), your watchlist's weekly-window + daily-confirmation setups (`dwlf_get_watchlist_setups`), swing points (`dwlf_get_swings`), cycle Fibonacci legs (`dwlf_get_fib_levels`), CFTC COT positioning per market (`dwlf_get_cot`), and on-chain events as served at a past time (`dwlf_get_onchain_events_as_of`). Raw OHLCV candles (`dwlf_get_market_data`) are licensed for display, not redistribution, so they're served to the owner account only; other keys get a 403 that points to the events instead.
 
 ### Technical Indicators
 Daily SMA/EMA values (10–200), trendlines (daily, weekly, hourly), market regime, and indicator events: DSS, Bollinger, EMA/SMA crosses, swing structure, SMC, VWAP, cycle pivots.
 
 ### Strategy fires
-When your strategies' rules were met (recorded by the daily evaluator), with their statistics: win rate, average return. These figures are **hypothetical**: simulated on past data, not actual trading. Simulated results benefit from hindsight, may not reflect costs, slippage or liquidity, and past results don't indicate future results.
+When your strategies' rules were met (recorded by the daily evaluator), with their statistics: win rate, average return. `dwlf_get_signal_track_record` mines your backtests for how each event type did as a trigger on a symbol. These figures are **hypothetical**: simulated on past data, not actual trading. Simulated results benefit from hindsight, may not reflect costs, slippage or liquidity, and past results don't indicate future results.
 
 ### Strategies
 Create, update, compile, and browse visual trading strategies. List public community strategies.
