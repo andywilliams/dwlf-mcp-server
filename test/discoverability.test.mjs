@@ -140,3 +140,23 @@ test('dwlf_get_signal_track_record reads /signals/track-record for one symbol', 
   await call('dwlf_get_signal_track_record', { symbol: 'btcusd', event: 'dss.cross.bullish' });
   assert.deepEqual(sent(calls), [{ path: '/signals/track-record', params: { symbol: 'BTC-USD', event: 'dss.cross.bullish' } }]);
 });
+
+test('dwlf_get_events, scoped read: a caller cursor is not used, and `limit` caps the total with filtersApplied.capped', async () => {
+  const pages = [{ events: [1, 2, 3], cursor: 'p2' }, { events: [4, 5], cursor: null }];
+  let i = 0;
+  const { calls, call } = setup(registerMarketDataTools, () => pages[i++]);
+  const out = JSON.parse((await call('dwlf_get_events', { customEventId: 'e1', limit: 4, cursor: 'stale', days: 2000 })).content[0].text);
+  assert.equal(calls[0].params.cursor, undefined);
+  assert.equal(calls[1].params.cursor, 'p2');
+  assert.deepEqual(out.events, [1, 2, 3, 4]);
+  assert.equal(out.cursor, null);
+  assert.deepEqual(out.filtersApplied.capped, { returned: 4, matched: 5 });
+});
+
+test('dwlf_list_event_types: a catalogue answer without an `events` list is an error, never an empty catalogue', async () => {
+  for (const reply of [{ data: { events: [] } }, [{ type: 'x' }], null]) {
+    const { call } = setup(registerEventCatalogueTools, () => reply);
+    const out = await call('dwlf_list_event_types', {});
+    assert.equal(out.isError, true, JSON.stringify(reply));
+  }
+});

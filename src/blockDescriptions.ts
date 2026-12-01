@@ -44,11 +44,19 @@ const NOTED_PHRASES: Readonly<Record<string, (shared: string) => string>> = {
   // Block reads an event id inside a sentence as words (dwlf-block-api's charter), so its wording names id families
   // and leaves each id to dwlf_explain_event; retail keeps the engine's ids in the shared text.
   dwlf_get_events: swaps(
-    // SMC ids carry their side in the id, and dwlf_list_event_types is not a Block tool: name the families instead.
-    [SMC_EVENTS_TEXT, 'SMC (smart money concepts, `smc.*`; daily and weekly): order blocks, fair value gaps, structure ' +
-      'breaks, liquidity pools and sweeps, and the premium / discount range (dwlf_explain_event names each id). Order-block ' +
-      'and fair-value-gap rows carry an `smc` block: direction, the zone\'s two price edges, state, fillPercent, touchCount. '],
-    [EVENT_IDS_SOURCE_TEXT, 'dwlf_explain_event describes each id'],
+    // Block reads a side word inside an id as a word, and dwlf_list_event_types is not a Block tool (nor does Block's
+    // dwlf_explain_event list ids: it takes onchain.* only). So the ids without a side are listed in full, and the
+    // three per-side families say how their ids are formed.
+    [SMC_EVENTS_TEXT, 'SMC (smart money concepts; daily and weekly), 21 types. Order blocks: `smc.orderBlock.formed`, ' +
+      '`.tested`, `.retested`, `.mitigated`, `.breaker`. Fair value gaps: `smc.fvg.formed`, `.tested`, `.retested`, ' +
+      '`.partialFill`, `.filled`. Liquidity pools: `smc.liquidity.bsl` (above highs) / `.ssl` (below lows). Range: ' +
+      '`smc.range.discount`, `.premium`, `.equilibrium`. Break of structure (`smc.bos.`), change of character ' +
+      '(`smc.choch.`) and liquidity sweeps (`smc.liquidity.sweep.`) have one id per side, the side word last, as the ' +
+      'cross and divergence ids do; a row\'s `eventType` is its exact id. Order-block and fair-value-gap rows carry an ' +
+      '`smc` block: direction, the zone\'s two price edges, state, fillPercent, touchCount. An order block\'s lifecycle in ' +
+      'one call: `types: ["smc.orderBlock.formed", "smc.orderBlock.tested", "smc.orderBlock.retested", ' +
+      '"smc.orderBlock.mitigated", "smc.orderBlock.breaker"]` with a `fromDate`. '],
+    [EVENT_IDS_SOURCE_TEXT, 'each family below names its ids'],
     ['RSI(14): `rsi.exit.overbought` / `rsi.exit.oversold` (back inside 70 / 30), `rsi.midline.bullish` / `rsi.midline.bearish` (a close across 50). ',
       'RSI(14) (`rsi.*`): a move back inside 70 / 30, and a close across 50. '],
     ['Divergence: `rsi.divergence.*` and `dss.divergence.*`, each `{regular,hidden}.{bullish,bearish}` (e.g. `rsi.divergence.regular.bullish`), ' +

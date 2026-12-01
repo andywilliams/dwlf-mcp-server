@@ -24,9 +24,8 @@ import { DWLFClient, normalizeSymbol } from '../client.js';
  * Top-level it necessarily does NOT: this call merges FIVE backend responses,
  * so there is no single envelope to preserve — grouping them is the entire
  * reason the tool exists. Recorded as a deliberate exception rather than
- * drift. DWLF-1011: /v2/events now returns several types in one response
- * (`eventTypes`, dwlf_get_events `types`), so the "one response" trigger has
- * fired, and the tool stays for what that response does not do: grouping by
+ * drift. /v2/events can return all five types in one response (`eventTypes`,
+ * DWLF-1011); the tool exists for what that response does not do: grouping by
  * stage change and dropping the seeded bookkeeping rows. The fetches stay per
  * type on purpose: each type is cursor-followed to completeness under its own
  * page cap, so a busy type cannot crowd a sparse one out of a shared page and

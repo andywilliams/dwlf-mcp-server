@@ -265,15 +265,19 @@ export function registerMarketDataTools(
         .number()
         .int()
         .min(1)
-        .max(200)
         .optional()
-        .describe('Rows per page (default 50, the API\'s; max 200). More: pass the response\'s `cursor` back.'),
+        .describe(
+          'Rows per page (default 50, the API\'s; the API serves at most 200). More: pass the response\'s `cursor` back. ' +
+            'With `customEventId` / `eventName` it is instead a cap on the TOTAL returned from the complete history ' +
+            '(default: no cap); `filtersApplied.capped` says when rows were cut.'
+        ),
       cursor: z
         .string()
         .optional()
         .describe(
           'The `cursor` from the previous page, to read the next one with the same filters. Null in a response ' +
-            'means there are no more pages.'
+            'means there are no more pages. Not used with `customEventId` / `eventName`: those reads follow every page ' +
+            'from the start themselves.'
         ),
       customEventId: z
         .string()
@@ -347,10 +351,12 @@ export function registerMarketDataTools(
             cursor,
           });
 
-        let data = await fetchPage(startCursor);
+        // A scoped read follows every page from the start itself, so a caller's cursor applies to unscoped reads only.
+        let data = await fetchPage(scoped ? undefined : startCursor);
         let autoPaginated = false;
         let pagesFetched = 1;
         let pageCapHit = false;
+        let cappedAt: { returned: number; matched: number } | null = null;
 
         if (scoped && data && typeof data === 'object' && !Array.isArray(data)) {
           const record = data as Record<string, unknown>;
@@ -373,6 +379,7 @@ export function registerMarketDataTools(
           if (cursor) pageCapHit = true;
           // Honour the caller's `limit` as a TOTAL cap when they set one.
           const finalEvents = limit !== undefined ? acc.slice(0, limit) : acc;
+          cappedAt = finalEvents.length < acc.length ? { returned: finalEvents.length, matched: acc.length } : null;
           data = { ...record, events: finalEvents, cursor: pageCapHit ? cursor : null };
         }
 
@@ -408,6 +415,7 @@ export function registerMarketDataTools(
           // and flag if it stopped at the page cap (rare — narrow the window).
           filtersApplied.autoPaginated = autoPaginated;
           filtersApplied.pagesFetched = pagesFetched;
+          if (cappedAt) filtersApplied.capped = cappedAt;
           if (pageCapHit) {
             filtersApplied.incomplete = true;
             filtersApplied.paginationHint =

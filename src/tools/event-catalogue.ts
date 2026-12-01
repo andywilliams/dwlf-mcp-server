@@ -42,13 +42,21 @@ export function registerEventCatalogueTools(server: McpServer, client: DWLFClien
     async ({ prefix, module, withDescriptions }) => {
       try {
         const data = await client.get<Record<string, unknown> & { events?: CatalogueRow[] }>('/meta/events');
-        const all = Array.isArray(data?.events) ? data.events : [];
+        if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.events)) {
+          // Not the shape this tool reads: say so, never an empty catalogue.
+          const shape = Array.isArray(data) ? 'an array' : data && typeof data === 'object' ? `keys ${Object.keys(data).join(', ')}` : typeof data;
+          return {
+            isError: true,
+            content: [{ type: 'text', text: `GET /v2/meta/events answered in a shape this tool does not read (${shape}); no \`events\` list.` }],
+          };
+        }
+        const all = data.events;
         const rows = all.filter((e) => (!prefix || String(e.type ?? '').startsWith(prefix))
           && (!module || e.module === module));
         const describe = withDescriptions ?? Boolean(prefix || module);
         const events = describe ? rows : rows.map(({ description: _description, ...rest }) => rest);
         const body = {
-          ...(data && typeof data === 'object' ? data : {}),
+          ...data,
           count: events.length,
           events,
           filtersApplied: {
