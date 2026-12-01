@@ -8,12 +8,12 @@
     "url": "https://github.com/andywilliams/dwlf-mcp-server",
     "source": "github"
   },
-  "version": "0.78.1",
+  "version": "0.78.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@dwlf/mcp-server",
-      "version": "0.78.1",
+      "version": "0.78.2",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -39,7 +39,7 @@
         },
         {
           "name": "DWLF_BLOCK_BACKEND",
-          "description": "Leave unset: the block profile reads the Block API (5 tools, works without a key) by default since 0.78.0. block-api names that default; it applies to the block profile only.",
+          "description": "Leave unset: the block profile reads the Block API (6 tools, works without a key) by default since 0.78.0. block-api names that default; it applies to the block profile only.",
           "isRequired": false,
           "format": "string",
           "choices": [
@@ -48,7 +48,7 @@
         },
         {
           "name": "DWLF_BLOCK_KEY",
-          "description": "On block-api: a DWLF Block API key (dwlfk_...) for the full history. Without it, the public view (recent history).",
+          "description": "On block-api: a DWLF Block API key (dwlfk_...) for the full history. Without it, the public view (events from the last 30 days; the free series and occurrences over all history).",
           "isRequired": false,
           "isSecret": true,
           "format": "string"

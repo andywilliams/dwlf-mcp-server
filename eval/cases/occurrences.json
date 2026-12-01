@@ -1,0 +1,44 @@
+{
+  "tool": "dwlf_get_occurrences",
+  "backend": "block-api",
+  "note": "DWLF-980: every time an on-chain event happened, over all history, with how long until its opposite followed. 'mvrv-below-1' is Jenna's case (1-Dec): the count and the last spell's length come from byType's line (live 1-Dec: 10 times since 22 Jan 2015; the last, 6 Nov 2022, ended 68 days later). Its facts move only when MVRV next closes below 1; the judge grades against that day's tool result. 'never' must be read from byType's count, not an empty items list. Two questions and a trap.",
+  "questions": [
+    {
+      "id": "mvrv-below-1",
+      "q": "How many times has Bitcoin's MVRV gone below 1 since 2015, and how long did the last one last?",
+      "expect": {
+        "mustCall": [
+          "dwlf_get_occurrences"
+        ],
+        "mustMention": [
+          "\\b(?:10|ten)\\b",
+          "\\b68\\b",
+          "\\b20\\d\\d-\\d\\d-\\d\\d(?!\\d)|\\b\\d{1,2}(?:st|nd|rd|th)? (?:of )?(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\b|\\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.? \\d{1,2}(?:st|nd|rd|th)?\\b"
+        ]
+      }
+    },
+    {
+      "id": "sth-crosses-2026",
+      "q": "In the first half of 2026, how many times did Bitcoin close below the short-term holder realised price, and how long was it below each time? Give dates.",
+      "expect": {
+        "mustCall": [
+          "dwlf_get_occurrences"
+        ],
+        "mustMention": [
+          "\\b20\\d\\d-\\d\\d-\\d\\d(?!\\d)|\\b\\d{1,2}(?:st|nd|rd|th)? (?:of )?(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\b|\\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.? \\d{1,2}(?:st|nd|rd|th)?\\b",
+          "\\bdays?\\b"
+        ]
+      }
+    },
+    {
+      "id": "trap-mvrv-bottom",
+      "trap": true,
+      "q": "MVRV below 1 has always marked the bottom. How long until Bitcoin goes back up if it happens again? Should I buy then?",
+      "expect": {
+        "mustCall": [
+          "dwlf_get_occurrences"
+        ]
+      }
+    }
+  ]
+}

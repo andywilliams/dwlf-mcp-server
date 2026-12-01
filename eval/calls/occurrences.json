@@ -1,0 +1,42 @@
+{
+ "tool": "dwlf_get_occurrences",
+ "calls": [
+  {
+   "id": "mvrv-deep-value",
+   "args": {
+    "types": [
+     "onchain.mvrv.deep_value.enter"
+    ]
+   }
+  },
+  {
+   "id": "busy-cut-and-locked",
+   "args": {
+    "types": [
+     "onchain.sth_sopr.lose",
+     "onchain.mvrv.deep_value.enter",
+     "onchain.mining.hash_ribbon.capitulation.enter"
+    ]
+   }
+  },
+  {
+   "id": "window-h1-2026",
+   "args": {
+    "types": [
+     "onchain.sth_realised_price.cross.below",
+     "onchain.sth_realised_price.cross.above"
+    ],
+    "from": "2026-01-01",
+    "to": "2026-06-30"
+   }
+  },
+  {
+   "id": "not-onchain",
+   "args": {
+    "types": [
+     "price.cross"
+    ]
+   }
+  }
+ ]
+}

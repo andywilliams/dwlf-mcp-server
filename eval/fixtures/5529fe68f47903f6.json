@@ -1,0 +1,87 @@
+{
+ "key": "GET /public/v1/occurrences?from=2026-01-01&to=2026-06-30&types=onchain.sth_realised_price.cross.below,onchain.sth_realised_price.cross.above",
+ "status": 200,
+ "recordedAt": "2026-12-01T11:23:19.502Z",
+ "openapi": {
+  "version": "1.0.0-draft",
+  "sha256": "080c70fc81d357646f9ffabaa5117c55108e8d11374975c3cc44bac2b69882f5"
+ },
+ "body": {
+  "responseVersion": 1,
+  "asOf": "2026-12-01T11:23:19.302Z",
+  "knowableAt": "2026-12-01T11:23:19.302Z",
+  "summary": "2 occurrences for BTC on DWLF's own data.",
+  "items": [
+   {
+    "eventType": "onchain.sth_realised_price.cross.above",
+    "name": "Price crosses above STH realised price",
+    "endedByName": "Price crosses below STH realised price",
+    "id": "2026-05-03#onchain.sth_realised_price.cross.above",
+    "family": "cost-basis",
+    "date": "2026-05-03",
+    "knowableAt": "2026-05-17T00:52:36.000Z",
+    "summary": "Price crosses above STH realised price on 3 May 2026. Price crosses below STH realised price followed 13 days later, on 16 May 2026.",
+    "why": [
+     "Knowable from 17 May 2026, 00:52 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_realised_price.cross.above/?at=2026-05-03",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-05-16",
+     "endedBy": "onchain.sth_realised_price.cross.below",
+     "days": 13,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_realised_price.cross.below",
+    "name": "Price crosses below STH realised price",
+    "endedByName": "Price crosses above STH realised price",
+    "id": "2026-05-16#onchain.sth_realised_price.cross.below",
+    "family": "cost-basis",
+    "date": "2026-05-16",
+    "knowableAt": "2026-12-01T11:23:19.302Z",
+    "summary": "Price crosses below STH realised price on 16 May 2026. Price crosses above STH realised price had not followed in the 45 days to 30 Jun 2026.",
+    "why": [
+     "Knowable from 1 Dec 2026, 11:23 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_realised_price.cross.below/?at=2026-05-16",
+    "locked": false,
+    "values": {
+     "endedOn": null,
+     "endedBy": "onchain.sth_realised_price.cross.above",
+     "days": 45,
+     "running": true
+    }
+   }
+  ],
+  "definitions": {
+   "onchain.sth_realised_price.cross.above": "The symbol's daily close crossed above the STH realised price (the cost basis of outputs younger than 150 days): on the day before it was below it, on this day at or above it. Compared against the symbol's own stored daily close, decided by the on-chain validator from that close and the level on this day and the day before.",
+   "onchain.sth_realised_price.cross.below": "The symbol's daily close crossed below the STH realised price (the cost basis of outputs younger than 150 days): on the day before it was at or above it, on this day below it. Compared against the symbol's own stored daily close, decided by the on-chain validator from that close and the level on this day and the day before."
+  },
+  "window": {
+   "from": "2026-01-01",
+   "to": "2026-06-30"
+  },
+  "byType": {
+   "onchain.sth_realised_price.cross.below": {
+    "name": "Price crosses below STH realised price",
+    "family": "cost-basis",
+    "locked": false,
+    "count": 1,
+    "since": "2026-01-01",
+    "summary": "Price crosses below STH realised price: once from 1 Jan 2026 to 30 Jun 2026. The last was on 16 May 2026; Price crosses above STH realised price had not followed in the 45 days to 30 Jun 2026."
+   },
+   "onchain.sth_realised_price.cross.above": {
+    "name": "Price crosses above STH realised price",
+    "family": "cost-basis",
+    "locked": false,
+    "count": 1,
+    "since": "2026-01-01",
+    "summary": "Price crosses above STH realised price: once from 1 Jan 2026 to 30 Jun 2026. After the last, on 3 May 2026, Price crosses below STH realised price followed 13 days later."
+   }
+  },
+  "upgradeUrl": "https://block.dwlf.co.uk/pricing",
+  "pricingUrl": "https://api.block.dwlf.co.uk/public/v1/pricing"
+ }
+}

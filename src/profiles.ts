@@ -104,7 +104,7 @@ export type BlockBackend = 'spt' | 'block-api';
 
 /** The tools `--profile block` offers on the `block-api` backend (the launch set as it lands; D2). */
 export const BLOCK_API_TOOLS: ReadonlySet<string> = new Set(['dwlf_get_conditions', 'dwlf_get_events', 'dwlf_get_series',
-  'dwlf_describe_onchain_events', 'dwlf_explain_event']);
+  'dwlf_get_occurrences', 'dwlf_describe_onchain_events', 'dwlf_explain_event']);
 
 /** The production DWLF Block site. */
 export const PRODUCTION_BLOCK_SITE = 'https://block.dwlf.co.uk';
@@ -138,9 +138,11 @@ export const keysPageFor = (apiBase: string): string => `${blockSiteFor(apiBase)
 export const blockApiInstructions = (apiBase: string, signedIn: boolean): string =>
   (signedIn
     ? 'This connection reads DWLF Block with an API key: what it reads follows that key\'s plan. '
-    : 'This connection has no API key: it reads DWLF Block\'s public view, recent history only. ') +
+    : 'This connection has no API key: it reads DWLF Block\'s public view: events from the last 30 days, the free ' +
+      'on-chain series and every occurrence of the free families over all of their history. ') +
   'DWLF Block: Bitcoin conditions, not calls. Start with dwlf_get_conditions for where Bitcoin is now, then ' +
-  'dwlf_get_events for what happened and when, and dwlf_get_series for one measure over time. Find an event type or ' +
+  'dwlf_get_events for what happened and when, dwlf_get_series for one measure over time, and dwlf_get_occurrences ' +
+  'for every time an on-chain event happened and how long each lasted. Find an event type or ' +
   'series with dwlf_describe_onchain_events, and read one event type with dwlf_explain_event. Every answer is the ' +
   'Block envelope: lead with its `summary`, give each item\'s `why` and `chartUrl`, and date each fact by its ' +
   '`knowableAt`. An item with `locked: true` is of a family this view does not read: tell your human what it is, ' +
@@ -157,7 +159,7 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
 
 /**
  * Added to the block-api instructions when the stdio server also holds a DWLF platform key (`DWLF_API_KEY`): since
- * 0.78.0 `--profile block` defaults to block-api, so a client set up for the platform's 39 Block tools now gets the five
+ * 0.78.0 `--profile block` defaults to block-api, so a client set up for the platform's 39 Block tools now gets the
  * Block API tools, and its agent is told why and how to get the others back for the rollback release. Worded within the
  * shared banned-terms list.
  */

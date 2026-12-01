@@ -1,0 +1,2447 @@
+{
+ "key": "GET /public/v1/occurrences?types=onchain.sth_sopr.lose,onchain.mvrv.deep_value.enter,onchain.mining.hash_ribbon.capitulation.enter",
+ "status": 200,
+ "recordedAt": "2026-12-01T11:23:19.140Z",
+ "openapi": {
+  "version": "1.0.0-draft",
+  "sha256": "080c70fc81d357646f9ffabaa5117c55108e8d11374975c3cc44bac2b69882f5"
+ },
+ "body": {
+  "responseVersion": 1,
+  "asOf": "2026-12-01T11:23:18.692Z",
+  "knowableAt": "2026-12-01T11:23:18.692Z",
+  "summary": "114 occurrences for BTC on DWLF's own data.",
+  "items": [
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-01-30#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-01-30",
+    "knowableAt": "2015-02-19T00:51:52.000Z",
+    "summary": "7d STH-SOPR loses 1 on 30 Jan 2015. 7d STH-SOPR reclaims 1 followed 19 days later, on 18 Feb 2015.",
+    "why": [
+     "Knowable from 19 Feb 2015, 00:51 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-01-30",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-02-18",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 19,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-02-21#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-02-21",
+    "knowableAt": "2015-03-02T00:45:00.000Z",
+    "summary": "7d STH-SOPR loses 1 on 21 Feb 2015. 7d STH-SOPR reclaims 1 followed 8 days later, on 1 Mar 2015.",
+    "why": [
+     "Knowable from 2 Mar 2015, 00:45 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-02-21",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-03-01",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-03-09#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-03-09",
+    "knowableAt": "2015-03-13T00:24:27.000Z",
+    "summary": "7d STH-SOPR loses 1 on 9 Mar 2015. 7d STH-SOPR reclaims 1 followed 3 days later, on 12 Mar 2015.",
+    "why": [
+     "Knowable from 13 Mar 2015, 00:24 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-03-09",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-03-12",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 3,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-03-19#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-03-19",
+    "knowableAt": "2015-05-05T00:31:14.000Z",
+    "summary": "7d STH-SOPR loses 1 on 19 Mar 2015. 7d STH-SOPR reclaims 1 followed 46 days later, on 4 May 2015.",
+    "why": [
+     "Knowable from 5 May 2015, 00:31 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-03-19",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-05-04",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 46,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-05-15#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-05-15",
+    "knowableAt": "2015-06-16T00:56:31.000Z",
+    "summary": "7d STH-SOPR loses 1 on 15 May 2015. 7d STH-SOPR reclaims 1 followed 31 days later, on 15 Jun 2015.",
+    "why": [
+     "Knowable from 16 Jun 2015, 00:56 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-05-15",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-06-15",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 31,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-06-26#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-06-26",
+    "knowableAt": "2015-06-28T00:25:54.000Z",
+    "summary": "7d STH-SOPR loses 1 on 26 Jun 2015. 7d STH-SOPR reclaims 1 followed 1 day later, on 27 Jun 2015.",
+    "why": [
+     "Knowable from 28 Jun 2015, 00:25 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-06-26",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-06-27",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2015-07-16#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2015-07-16",
+    "knowableAt": "2015-07-25T00:24:05.000Z",
+    "summary": "MVRV below 1 (deep value) on 16 Jul 2015. MVRV back above 1 followed 8 days later, on 24 Jul 2015.",
+    "why": [
+     "Knowable from 25 Jul 2015, 00:24 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2015-07-16",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-07-24",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2015-07-31#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2015-07-31",
+    "knowableAt": "2015-10-24T00:24:13.000Z",
+    "summary": "MVRV below 1 (deep value) on 31 Jul 2015. MVRV back above 1 followed 84 days later, on 23 Oct 2015.",
+    "why": [
+     "Knowable from 24 Oct 2015, 00:24 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2015-07-31",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-10-23",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 84,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-08-06#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-08-06",
+    "knowableAt": "2015-08-09T01:46:39.000Z",
+    "summary": "7d STH-SOPR loses 1 on 6 Aug 2015. 7d STH-SOPR reclaims 1 followed 2 days later, on 8 Aug 2015.",
+    "why": [
+     "Knowable from 9 Aug 2015, 01:46 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-08-06",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-08-08",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 2,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-08-10#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-08-10",
+    "knowableAt": "2015-09-09T01:25:32.000Z",
+    "summary": "7d STH-SOPR loses 1 on 10 Aug 2015. 7d STH-SOPR reclaims 1 followed 29 days later, on 8 Sep 2015.",
+    "why": [
+     "Knowable from 9 Sep 2015, 01:25 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-08-10",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-09-08",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 29,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-09-14#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-09-14",
+    "knowableAt": "2015-09-29T00:20:01.000Z",
+    "summary": "7d STH-SOPR loses 1 on 14 Sep 2015. 7d STH-SOPR reclaims 1 followed 14 days later, on 28 Sep 2015.",
+    "why": [
+     "Knowable from 29 Sep 2015, 00:20 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-09-14",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-09-28",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 14,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-11-11#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-11-11",
+    "knowableAt": "2015-11-20T00:28:08.000Z",
+    "summary": "7d STH-SOPR loses 1 on 11 Nov 2015. 7d STH-SOPR reclaims 1 followed 8 days later, on 19 Nov 2015.",
+    "why": [
+     "Knowable from 20 Nov 2015, 00:28 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-11-11",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-11-19",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2015-11-24#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2015-11-24",
+    "knowableAt": "2015-11-27T00:49:24.000Z",
+    "summary": "7d STH-SOPR loses 1 on 24 Nov 2015. 7d STH-SOPR reclaims 1 followed 2 days later, on 26 Nov 2015.",
+    "why": [
+     "Knowable from 27 Nov 2015, 00:49 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2015-11-24",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-11-26",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 2,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2016-01-16#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2016-01-16",
+    "knowableAt": "2016-01-26T00:49:13.000Z",
+    "summary": "7d STH-SOPR loses 1 on 16 Jan 2016. 7d STH-SOPR reclaims 1 followed 9 days later, on 25 Jan 2016.",
+    "why": [
+     "Knowable from 26 Jan 2016, 00:49 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2016-01-16",
+    "locked": false,
+    "values": {
+     "endedOn": "2016-01-25",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 9,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2016-01-28#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2016-01-28",
+    "knowableAt": "2016-02-15T01:02:36.000Z",
+    "summary": "7d STH-SOPR loses 1 on 28 Jan 2016. 7d STH-SOPR reclaims 1 followed 17 days later, on 14 Feb 2016.",
+    "why": [
+     "Knowable from 15 Feb 2016, 01:02 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2016-01-28",
+    "locked": false,
+    "values": {
+     "endedOn": "2016-02-14",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 17,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2016-03-07#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2016-03-07",
+    "knowableAt": "2016-03-14T01:14:19.000Z",
+    "summary": "7d STH-SOPR loses 1 on 7 Mar 2016. 7d STH-SOPR reclaims 1 followed 6 days later, on 13 Mar 2016.",
+    "why": [
+     "Knowable from 14 Mar 2016, 01:14 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2016-03-07",
+    "locked": false,
+    "values": {
+     "endedOn": "2016-03-13",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 6,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2016-04-04#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2016-04-04",
+    "knowableAt": "2016-04-06T00:51:45.000Z",
+    "summary": "7d STH-SOPR loses 1 on 4 Apr 2016. 7d STH-SOPR reclaims 1 followed 1 day later, on 5 Apr 2016.",
+    "why": [
+     "Knowable from 6 Apr 2016, 00:51 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2016-04-04",
+    "locked": false,
+    "values": {
+     "endedOn": "2016-04-05",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2016-05-22#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2016-05-22",
+    "knowableAt": "2016-05-27T00:55:41.000Z",
+    "summary": "7d STH-SOPR loses 1 on 22 May 2016. 7d STH-SOPR reclaims 1 followed 4 days later, on 26 May 2016.",
+    "why": [
+     "Knowable from 27 May 2016, 00:55 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2016-05-22",
+    "locked": false,
+    "values": {
+     "endedOn": "2016-05-26",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 4,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2016-06-26#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2016-06-26",
+    "knowableAt": "2016-07-01T00:24:56.000Z",
+    "summary": "7d STH-SOPR loses 1 on 26 Jun 2016. 7d STH-SOPR reclaims 1 followed 4 days later, on 30 Jun 2016.",
+    "why": [
+     "Knowable from 1 Jul 2016, 00:24 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2016-06-26",
+    "locked": false,
+    "values": {
+     "endedOn": "2016-06-30",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 4,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2016-08-01#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2016-08-01",
+    "knowableAt": "2016-09-05T00:17:48.000Z",
+    "summary": "7d STH-SOPR loses 1 on 1 Aug 2016. 7d STH-SOPR reclaims 1 followed 34 days later, on 4 Sep 2016.",
+    "why": [
+     "Knowable from 5 Sep 2016, 00:17 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2016-08-01",
+    "locked": false,
+    "values": {
+     "endedOn": "2016-09-04",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 34,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2016-09-27#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2016-09-27",
+    "knowableAt": "2016-09-29T01:34:25.000Z",
+    "summary": "7d STH-SOPR loses 1 on 27 Sep 2016. 7d STH-SOPR reclaims 1 followed 1 day later, on 28 Sep 2016.",
+    "why": [
+     "Knowable from 29 Sep 2016, 01:34 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2016-09-27",
+    "locked": false,
+    "values": {
+     "endedOn": "2016-09-28",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2017-01-11#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2017-01-11",
+    "knowableAt": "2017-01-20T01:17:00.000Z",
+    "summary": "7d STH-SOPR loses 1 on 11 Jan 2017. 7d STH-SOPR reclaims 1 followed 8 days later, on 19 Jan 2017.",
+    "why": [
+     "Knowable from 20 Jan 2017, 01:17 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2017-01-11",
+    "locked": false,
+    "values": {
+     "endedOn": "2017-01-19",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2017-03-19#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2017-03-19",
+    "knowableAt": "2017-04-02T00:49:20.000Z",
+    "summary": "7d STH-SOPR loses 1 on 19 Mar 2017. 7d STH-SOPR reclaims 1 followed 13 days later, on 1 Apr 2017.",
+    "why": [
+     "Knowable from 2 Apr 2017, 00:49 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2017-03-19",
+    "locked": false,
+    "values": {
+     "endedOn": "2017-04-01",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 13,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2017-07-14#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2017-07-14",
+    "knowableAt": "2017-07-22T00:51:28.000Z",
+    "summary": "7d STH-SOPR loses 1 on 14 Jul 2017. 7d STH-SOPR reclaims 1 followed 7 days later, on 21 Jul 2017.",
+    "why": [
+     "Knowable from 22 Jul 2017, 00:51 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2017-07-14",
+    "locked": false,
+    "values": {
+     "endedOn": "2017-07-21",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 7,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2017-09-14#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2017-09-14",
+    "knowableAt": "2017-09-23T00:23:35.000Z",
+    "summary": "7d STH-SOPR loses 1 on 14 Sep 2017. 7d STH-SOPR reclaims 1 followed 8 days later, on 22 Sep 2017.",
+    "why": [
+     "Knowable from 23 Sep 2017, 00:23 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2017-09-14",
+    "locked": false,
+    "values": {
+     "endedOn": "2017-09-22",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2017-09-25#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2017-09-25",
+    "knowableAt": "2017-09-28T01:17:11.000Z",
+    "summary": "7d STH-SOPR loses 1 on 25 Sep 2017. 7d STH-SOPR reclaims 1 followed 2 days later, on 27 Sep 2017.",
+    "why": [
+     "Knowable from 28 Sep 2017, 01:17 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2017-09-25",
+    "locked": false,
+    "values": {
+     "endedOn": "2017-09-27",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 2,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2018-01-16#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2018-01-16",
+    "knowableAt": "2018-02-18T00:34:39.000Z",
+    "summary": "7d STH-SOPR loses 1 on 16 Jan 2018. 7d STH-SOPR reclaims 1 followed 32 days later, on 17 Feb 2018.",
+    "why": [
+     "Knowable from 18 Feb 2018, 00:34 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2018-01-16",
+    "locked": false,
+    "values": {
+     "endedOn": "2018-02-17",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 32,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2018-02-27#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2018-02-27",
+    "knowableAt": "2018-03-03T00:50:12.000Z",
+    "summary": "7d STH-SOPR loses 1 on 27 Feb 2018. 7d STH-SOPR reclaims 1 followed 3 days later, on 2 Mar 2018.",
+    "why": [
+     "Knowable from 3 Mar 2018, 00:50 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2018-02-27",
+    "locked": false,
+    "values": {
+     "endedOn": "2018-03-02",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 3,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2018-03-09#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2018-03-09",
+    "knowableAt": "2018-04-24T00:20:31.000Z",
+    "summary": "7d STH-SOPR loses 1 on 9 Mar 2018. 7d STH-SOPR reclaims 1 followed 45 days later, on 23 Apr 2018.",
+    "why": [
+     "Knowable from 24 Apr 2018, 00:20 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2018-03-09",
+    "locked": false,
+    "values": {
+     "endedOn": "2018-04-23",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 45,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2018-05-02#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2018-05-02",
+    "knowableAt": "2018-05-04T00:29:45.000Z",
+    "summary": "7d STH-SOPR loses 1 on 2 May 2018. 7d STH-SOPR reclaims 1 followed 1 day later, on 3 May 2018.",
+    "why": [
+     "Knowable from 4 May 2018, 00:29 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2018-05-02",
+    "locked": false,
+    "values": {
+     "endedOn": "2018-05-03",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2018-05-10#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2018-05-10",
+    "knowableAt": "2018-07-19T00:22:19.000Z",
+    "summary": "7d STH-SOPR loses 1 on 10 May 2018. 7d STH-SOPR reclaims 1 followed 69 days later, on 18 Jul 2018.",
+    "why": [
+     "Knowable from 19 Jul 2018, 00:22 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2018-05-10",
+    "locked": false,
+    "values": {
+     "endedOn": "2018-07-18",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 69,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2018-08-05#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2018-08-05",
+    "knowableAt": "2018-08-29T00:31:18.000Z",
+    "summary": "7d STH-SOPR loses 1 on 5 Aug 2018. 7d STH-SOPR reclaims 1 followed 23 days later, on 28 Aug 2018.",
+    "why": [
+     "Knowable from 29 Aug 2018, 00:31 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2018-08-05",
+    "locked": false,
+    "values": {
+     "endedOn": "2018-08-28",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 23,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2018-09-06#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2018-09-06",
+    "knowableAt": "2018-10-20T00:54:30.000Z",
+    "summary": "7d STH-SOPR loses 1 on 6 Sep 2018. 7d STH-SOPR reclaims 1 followed 43 days later, on 19 Oct 2018.",
+    "why": [
+     "Knowable from 20 Oct 2018, 00:54 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2018-09-06",
+    "locked": false,
+    "values": {
+     "endedOn": "2018-10-19",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 43,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2018-10-22#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2018-10-22",
+    "knowableAt": "2018-11-08T01:03:19.000Z",
+    "summary": "7d STH-SOPR loses 1 on 22 Oct 2018. 7d STH-SOPR reclaims 1 followed 16 days later, on 7 Nov 2018.",
+    "why": [
+     "Knowable from 8 Nov 2018, 01:03 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2018-10-22",
+    "locked": false,
+    "values": {
+     "endedOn": "2018-11-07",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 16,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2018-11-11#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2018-11-11",
+    "knowableAt": "2019-02-20T01:31:23.000Z",
+    "summary": "7d STH-SOPR loses 1 on 11 Nov 2018. 7d STH-SOPR reclaims 1 followed 100 days later, on 19 Feb 2019.",
+    "why": [
+     "Knowable from 20 Feb 2019, 01:31 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2018-11-11",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-02-19",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 100,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2018-11-21#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2018-11-21",
+    "knowableAt": "2019-04-03T00:47:03.000Z",
+    "summary": "MVRV below 1 (deep value) on 21 Nov 2018. MVRV back above 1 followed 132 days later, on 2 Apr 2019.",
+    "why": [
+     "Knowable from 3 Apr 2019, 00:47 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2018-11-21",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-04-02",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 132,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2019-03-01#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2019-03-01",
+    "knowableAt": "2019-03-12T00:51:53.000Z",
+    "summary": "7d STH-SOPR loses 1 on 1 Mar 2019. 7d STH-SOPR reclaims 1 followed 10 days later, on 11 Mar 2019.",
+    "why": [
+     "Knowable from 12 Mar 2019, 00:51 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2019-03-01",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-03-11",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 10,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2019-03-16#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2019-03-16",
+    "knowableAt": "2019-03-18T00:39:05.000Z",
+    "summary": "7d STH-SOPR loses 1 on 16 Mar 2019. 7d STH-SOPR reclaims 1 followed 1 day later, on 17 Mar 2019.",
+    "why": [
+     "Knowable from 18 Mar 2019, 00:39 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2019-03-16",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-03-17",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2019-07-17#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2019-07-17",
+    "knowableAt": "2019-07-22T01:06:18.000Z",
+    "summary": "7d STH-SOPR loses 1 on 17 Jul 2019. 7d STH-SOPR reclaims 1 followed 4 days later, on 21 Jul 2019.",
+    "why": [
+     "Knowable from 22 Jul 2019, 01:06 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2019-07-17",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-07-21",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 4,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2019-07-27#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2019-07-27",
+    "knowableAt": "2019-07-31T01:29:17.000Z",
+    "summary": "7d STH-SOPR loses 1 on 27 Jul 2019. 7d STH-SOPR reclaims 1 followed 3 days later, on 30 Jul 2019.",
+    "why": [
+     "Knowable from 31 Jul 2019, 01:29 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2019-07-27",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-07-30",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 3,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2019-08-21#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2019-08-21",
+    "knowableAt": "2019-08-24T00:50:25.000Z",
+    "summary": "7d STH-SOPR loses 1 on 21 Aug 2019. 7d STH-SOPR reclaims 1 followed 2 days later, on 23 Aug 2019.",
+    "why": [
+     "Knowable from 24 Aug 2019, 00:50 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2019-08-21",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-08-23",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 2,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2019-08-30#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2019-08-30",
+    "knowableAt": "2019-09-06T00:43:14.000Z",
+    "summary": "7d STH-SOPR loses 1 on 30 Aug 2019. 7d STH-SOPR reclaims 1 followed 6 days later, on 5 Sep 2019.",
+    "why": [
+     "Knowable from 6 Sep 2019, 00:43 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2019-08-30",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-09-05",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 6,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2019-09-19#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2019-09-19",
+    "knowableAt": "2019-10-29T01:34:25.000Z",
+    "summary": "7d STH-SOPR loses 1 on 19 Sep 2019. 7d STH-SOPR reclaims 1 followed 39 days later, on 28 Oct 2019.",
+    "why": [
+     "Knowable from 29 Oct 2019, 01:34 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2019-09-19",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-10-28",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 39,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2019-11-05#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2019-11-05",
+    "knowableAt": "2020-01-08T00:45:14.000Z",
+    "summary": "7d STH-SOPR loses 1 on 5 Nov 2019. 7d STH-SOPR reclaims 1 followed 63 days later, on 7 Jan 2020.",
+    "why": [
+     "Knowable from 8 Jan 2020, 00:45 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2019-11-05",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-01-07",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 63,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-01-25#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-01-25",
+    "knowableAt": "2020-01-27T00:32:13.000Z",
+    "summary": "7d STH-SOPR loses 1 on 25 Jan 2020. 7d STH-SOPR reclaims 1 followed 1 day later, on 26 Jan 2020.",
+    "why": [
+     "Knowable from 27 Jan 2020, 00:32 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-01-25",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-01-26",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-02-27#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-02-27",
+    "knowableAt": "2020-03-25T01:18:54.000Z",
+    "summary": "7d STH-SOPR loses 1 on 27 Feb 2020. 7d STH-SOPR reclaims 1 followed 26 days later, on 24 Mar 2020.",
+    "why": [
+     "Knowable from 25 Mar 2020, 01:18 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-02-27",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-03-24",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 26,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2020-03-12#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2020-03-12",
+    "knowableAt": "2020-03-14T00:47:40.000Z",
+    "summary": "MVRV below 1 (deep value) on 12 Mar 2020. MVRV back above 1 followed 1 day later, on 13 Mar 2020.",
+    "why": [
+     "Knowable from 14 Mar 2020, 00:47 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2020-03-12",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-03-13",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2020-03-14#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2020-03-14",
+    "knowableAt": "2020-03-20T01:10:51.000Z",
+    "summary": "MVRV below 1 (deep value) on 14 Mar 2020. MVRV back above 1 followed 5 days later, on 19 Mar 2020.",
+    "why": [
+     "Knowable from 20 Mar 2020, 01:10 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2020-03-14",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-03-19",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 5,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-03-30#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-03-30",
+    "knowableAt": "2020-04-09T00:27:20.000Z",
+    "summary": "7d STH-SOPR loses 1 on 30 Mar 2020. 7d STH-SOPR reclaims 1 followed 9 days later, on 8 Apr 2020.",
+    "why": [
+     "Knowable from 9 Apr 2020, 00:27 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-03-30",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-04-08",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 9,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-04-10#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-04-10",
+    "knowableAt": "2020-04-21T00:33:55.000Z",
+    "summary": "7d STH-SOPR loses 1 on 10 Apr 2020. 7d STH-SOPR reclaims 1 followed 10 days later, on 20 Apr 2020.",
+    "why": [
+     "Knowable from 21 Apr 2020, 00:33 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-04-10",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-04-20",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 10,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-04-21#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-04-21",
+    "knowableAt": "2020-04-23T00:57:01.000Z",
+    "summary": "7d STH-SOPR loses 1 on 21 Apr 2020. 7d STH-SOPR reclaims 1 followed 1 day later, on 22 Apr 2020.",
+    "why": [
+     "Knowable from 23 Apr 2020, 00:57 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-04-21",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-04-22",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-05-26#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-05-26",
+    "knowableAt": "2020-05-30T00:51:11.000Z",
+    "summary": "7d STH-SOPR loses 1 on 26 May 2020. 7d STH-SOPR reclaims 1 followed 3 days later, on 29 May 2020.",
+    "why": [
+     "Knowable from 30 May 2020, 00:51 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-05-26",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-05-29",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 3,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-07-16#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-07-16",
+    "knowableAt": "2020-07-18T00:52:24.000Z",
+    "summary": "7d STH-SOPR loses 1 on 16 Jul 2020. 7d STH-SOPR reclaims 1 followed 1 day later, on 17 Jul 2020.",
+    "why": [
+     "Knowable from 18 Jul 2020, 00:52 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-07-16",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-07-17",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-07-20#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-07-20",
+    "knowableAt": "2020-07-22T00:58:15.000Z",
+    "summary": "7d STH-SOPR loses 1 on 20 Jul 2020. 7d STH-SOPR reclaims 1 followed 1 day later, on 21 Jul 2020.",
+    "why": [
+     "Knowable from 22 Jul 2020, 00:58 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-07-20",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-07-21",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-09-06#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-09-06",
+    "knowableAt": "2020-09-18T00:46:03.000Z",
+    "summary": "7d STH-SOPR loses 1 on 6 Sep 2020. 7d STH-SOPR reclaims 1 followed 11 days later, on 17 Sep 2020.",
+    "why": [
+     "Knowable from 18 Sep 2020, 00:46 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-09-06",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-09-17",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 11,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-09-23#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-09-23",
+    "knowableAt": "2020-10-02T01:00:53.000Z",
+    "summary": "7d STH-SOPR loses 1 on 23 Sep 2020. 7d STH-SOPR reclaims 1 followed 8 days later, on 1 Oct 2020.",
+    "why": [
+     "Knowable from 2 Oct 2020, 01:00 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-09-23",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-10-01",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2020-10-02#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2020-10-02",
+    "knowableAt": "2020-10-10T00:43:30.000Z",
+    "summary": "7d STH-SOPR loses 1 on 2 Oct 2020. 7d STH-SOPR reclaims 1 followed 7 days later, on 9 Oct 2020.",
+    "why": [
+     "Knowable from 10 Oct 2020, 00:43 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2020-10-02",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-10-09",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 7,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2021-01-27#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2021-01-27",
+    "knowableAt": "2021-01-29T00:27:30.000Z",
+    "summary": "7d STH-SOPR loses 1 on 27 Jan 2021. 7d STH-SOPR reclaims 1 followed 1 day later, on 28 Jan 2021.",
+    "why": [
+     "Knowable from 29 Jan 2021, 00:27 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2021-01-27",
+    "locked": false,
+    "values": {
+     "endedOn": "2021-01-28",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2021-04-23#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2021-04-23",
+    "knowableAt": "2021-05-01T01:09:51.000Z",
+    "summary": "7d STH-SOPR loses 1 on 23 Apr 2021. 7d STH-SOPR reclaims 1 followed 7 days later, on 30 Apr 2021.",
+    "why": [
+     "Knowable from 1 May 2021, 01:09 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2021-04-23",
+    "locked": false,
+    "values": {
+     "endedOn": "2021-04-30",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 7,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2021-05-14#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2021-05-14",
+    "knowableAt": "2021-07-28T00:36:38.000Z",
+    "summary": "7d STH-SOPR loses 1 on 14 May 2021. 7d STH-SOPR reclaims 1 followed 74 days later, on 27 Jul 2021.",
+    "why": [
+     "Knowable from 28 Jul 2021, 00:36 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2021-05-14",
+    "locked": false,
+    "values": {
+     "endedOn": "2021-07-27",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 74,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2021-09-12#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2021-09-12",
+    "knowableAt": "2021-09-16T00:31:41.000Z",
+    "summary": "7d STH-SOPR loses 1 on 12 Sep 2021. 7d STH-SOPR reclaims 1 followed 3 days later, on 15 Sep 2021.",
+    "why": [
+     "Knowable from 16 Sep 2021, 00:31 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2021-09-12",
+    "locked": false,
+    "values": {
+     "endedOn": "2021-09-15",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 3,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2021-09-21#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2021-09-21",
+    "knowableAt": "2021-10-02T00:33:43.000Z",
+    "summary": "7d STH-SOPR loses 1 on 21 Sep 2021. 7d STH-SOPR reclaims 1 followed 10 days later, on 1 Oct 2021.",
+    "why": [
+     "Knowable from 2 Oct 2021, 00:33 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2021-09-21",
+    "locked": false,
+    "values": {
+     "endedOn": "2021-10-01",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 10,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2021-11-19#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2021-11-19",
+    "knowableAt": "2021-12-28T00:43:29.000Z",
+    "summary": "7d STH-SOPR loses 1 on 19 Nov 2021. 7d STH-SOPR reclaims 1 followed 38 days later, on 27 Dec 2021.",
+    "why": [
+     "Knowable from 28 Dec 2021, 00:43 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2021-11-19",
+    "locked": false,
+    "values": {
+     "endedOn": "2021-12-27",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 38,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2021-12-28#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2021-12-28",
+    "knowableAt": "2022-02-09T01:02:21.000Z",
+    "summary": "7d STH-SOPR loses 1 on 28 Dec 2021. 7d STH-SOPR reclaims 1 followed 42 days later, on 8 Feb 2022.",
+    "why": [
+     "Knowable from 9 Feb 2022, 01:02 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2021-12-28",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-02-08",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 42,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-02-17#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-02-17",
+    "knowableAt": "2022-03-04T00:45:44.000Z",
+    "summary": "7d STH-SOPR loses 1 on 17 Feb 2022. 7d STH-SOPR reclaims 1 followed 14 days later, on 3 Mar 2022.",
+    "why": [
+     "Knowable from 4 Mar 2022, 00:45 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-02-17",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-03-03",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 14,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-03-04#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-03-04",
+    "knowableAt": "2022-03-23T00:07:38.000Z",
+    "summary": "7d STH-SOPR loses 1 on 4 Mar 2022. 7d STH-SOPR reclaims 1 followed 18 days later, on 22 Mar 2022.",
+    "why": [
+     "Knowable from 23 Mar 2022, 00:07 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-03-04",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-03-22",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 18,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-03-23#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-03-23",
+    "knowableAt": "2022-03-25T00:44:42.000Z",
+    "summary": "7d STH-SOPR loses 1 on 23 Mar 2022. 7d STH-SOPR reclaims 1 followed 1 day later, on 24 Mar 2022.",
+    "why": [
+     "Knowable from 25 Mar 2022, 00:44 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-03-23",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-03-24",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-04-06#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-04-06",
+    "knowableAt": "2022-07-23T01:33:09.000Z",
+    "summary": "7d STH-SOPR loses 1 on 6 Apr 2022. 7d STH-SOPR reclaims 1 followed 107 days later, on 22 Jul 2022.",
+    "why": [
+     "Knowable from 23 Jul 2022, 01:33 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-04-06",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-07-22",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 107,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-06-13#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-06-13",
+    "knowableAt": "2022-07-20T00:52:46.000Z",
+    "summary": "MVRV below 1 (deep value) on 13 Jun 2022. MVRV back above 1 followed 36 days later, on 19 Jul 2022.",
+    "why": [
+     "Knowable from 20 Jul 2022, 00:52 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-06-13",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-07-19",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 36,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-07-25#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-07-25",
+    "knowableAt": "2022-07-28T01:27:56.000Z",
+    "summary": "MVRV below 1 (deep value) on 25 Jul 2022. MVRV back above 1 followed 2 days later, on 27 Jul 2022.",
+    "why": [
+     "Knowable from 28 Jul 2022, 01:27 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-07-25",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-07-27",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 2,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-07-25#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-07-25",
+    "knowableAt": "2022-08-02T00:48:23.000Z",
+    "summary": "7d STH-SOPR loses 1 on 25 Jul 2022. 7d STH-SOPR reclaims 1 followed 7 days later, on 1 Aug 2022.",
+    "why": [
+     "Knowable from 2 Aug 2022, 00:48 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-07-25",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-08-01",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 7,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-08-04#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-08-04",
+    "knowableAt": "2022-08-09T00:46:18.000Z",
+    "summary": "7d STH-SOPR loses 1 on 4 Aug 2022. 7d STH-SOPR reclaims 1 followed 4 days later, on 8 Aug 2022.",
+    "why": [
+     "Knowable from 9 Aug 2022, 00:46 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-08-04",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-08-08",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 4,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-08-09#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-08-09",
+    "knowableAt": "2022-08-11T01:00:07.000Z",
+    "summary": "7d STH-SOPR loses 1 on 9 Aug 2022. 7d STH-SOPR reclaims 1 followed 1 day later, on 10 Aug 2022.",
+    "why": [
+     "Knowable from 11 Aug 2022, 01:00 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-08-09",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-08-10",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-08-19#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-08-19",
+    "knowableAt": "2022-09-11T00:15:51.000Z",
+    "summary": "MVRV below 1 (deep value) on 19 Aug 2022. MVRV back above 1 followed 22 days later, on 10 Sep 2022.",
+    "why": [
+     "Knowable from 11 Sep 2022, 00:15 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-08-19",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-09-10",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 22,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-08-19#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-08-19",
+    "knowableAt": "2022-10-27T01:22:09.000Z",
+    "summary": "7d STH-SOPR loses 1 on 19 Aug 2022. 7d STH-SOPR reclaims 1 followed 68 days later, on 26 Oct 2022.",
+    "why": [
+     "Knowable from 27 Oct 2022, 01:22 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-08-19",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-10-26",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 68,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-09-13#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-09-13",
+    "knowableAt": "2022-11-05T00:28:08.000Z",
+    "summary": "MVRV below 1 (deep value) on 13 Sep 2022. MVRV back above 1 followed 52 days later, on 4 Nov 2022.",
+    "why": [
+     "Knowable from 5 Nov 2022, 00:28 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-09-13",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-11-04",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 52,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-11-03#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-11-03",
+    "knowableAt": "2022-11-05T00:28:08.000Z",
+    "summary": "7d STH-SOPR loses 1 on 3 Nov 2022. 7d STH-SOPR reclaims 1 followed 1 day later, on 4 Nov 2022.",
+    "why": [
+     "Knowable from 5 Nov 2022, 00:28 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-11-03",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-11-04",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-11-06#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-11-06",
+    "knowableAt": "2023-01-14T00:46:06.000Z",
+    "summary": "MVRV below 1 (deep value) on 6 Nov 2022. MVRV back above 1 followed 68 days later, on 13 Jan 2023.",
+    "why": [
+     "Knowable from 14 Jan 2023, 00:46 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-11-06",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-01-13",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 68,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-11-08#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-11-08",
+    "knowableAt": "2022-12-15T00:45:43.000Z",
+    "summary": "7d STH-SOPR loses 1 on 8 Nov 2022. 7d STH-SOPR reclaims 1 followed 36 days later, on 14 Dec 2022.",
+    "why": [
+     "Knowable from 15 Dec 2022, 00:45 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-11-08",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-12-14",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 36,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2022-12-17#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2022-12-17",
+    "knowableAt": "2023-01-10T00:36:20.000Z",
+    "summary": "7d STH-SOPR loses 1 on 17 Dec 2022. 7d STH-SOPR reclaims 1 followed 23 days later, on 9 Jan 2023.",
+    "why": [
+     "Knowable from 10 Jan 2023, 00:36 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2022-12-17",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-01-09",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 23,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2023-03-06#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2023-03-06",
+    "knowableAt": "2023-03-15T00:38:46.000Z",
+    "summary": "7d STH-SOPR loses 1 on 6 Mar 2023. 7d STH-SOPR reclaims 1 followed 8 days later, on 14 Mar 2023.",
+    "why": [
+     "Knowable from 15 Mar 2023, 00:38 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2023-03-06",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-03-14",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2023-04-25#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2023-04-25",
+    "knowableAt": "2023-04-27T00:51:09.000Z",
+    "summary": "7d STH-SOPR loses 1 on 25 Apr 2023. 7d STH-SOPR reclaims 1 followed 1 day later, on 26 Apr 2023.",
+    "why": [
+     "Knowable from 27 Apr 2023, 00:51 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2023-04-25",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-04-26",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2023-05-12#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2023-05-12",
+    "knowableAt": "2023-05-22T00:43:43.000Z",
+    "summary": "7d STH-SOPR loses 1 on 12 May 2023. 7d STH-SOPR reclaims 1 followed 9 days later, on 21 May 2023.",
+    "why": [
+     "Knowable from 22 May 2023, 00:43 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2023-05-12",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-05-21",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 9,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2023-05-22#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2023-05-22",
+    "knowableAt": "2023-05-30T00:18:55.000Z",
+    "summary": "7d STH-SOPR loses 1 on 22 May 2023. 7d STH-SOPR reclaims 1 followed 7 days later, on 29 May 2023.",
+    "why": [
+     "Knowable from 30 May 2023, 00:18 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2023-05-22",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-05-29",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 7,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2023-06-05#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2023-06-05",
+    "knowableAt": "2023-06-22T01:35:38.000Z",
+    "summary": "7d STH-SOPR loses 1 on 5 Jun 2023. 7d STH-SOPR reclaims 1 followed 16 days later, on 21 Jun 2023.",
+    "why": [
+     "Knowable from 22 Jun 2023, 01:35 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2023-06-05",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-06-21",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 16,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2023-07-26#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2023-07-26",
+    "knowableAt": "2023-08-09T00:58:42.000Z",
+    "summary": "7d STH-SOPR loses 1 on 26 Jul 2023. 7d STH-SOPR reclaims 1 followed 13 days later, on 8 Aug 2023.",
+    "why": [
+     "Knowable from 9 Aug 2023, 00:58 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2023-07-26",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-08-08",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 13,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2023-08-16#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2023-08-16",
+    "knowableAt": "2023-09-19T00:43:22.000Z",
+    "summary": "7d STH-SOPR loses 1 on 16 Aug 2023. 7d STH-SOPR reclaims 1 followed 33 days later, on 18 Sep 2023.",
+    "why": [
+     "Knowable from 19 Sep 2023, 00:43 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2023-08-16",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-09-18",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 33,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2023-09-24#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2023-09-24",
+    "knowableAt": "2023-10-03T00:55:36.000Z",
+    "summary": "7d STH-SOPR loses 1 on 24 Sep 2023. 7d STH-SOPR reclaims 1 followed 8 days later, on 2 Oct 2023.",
+    "why": [
+     "Knowable from 3 Oct 2023, 00:55 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2023-09-24",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-10-02",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2023-10-11#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2023-10-11",
+    "knowableAt": "2023-10-18T01:04:19.000Z",
+    "summary": "7d STH-SOPR loses 1 on 11 Oct 2023. 7d STH-SOPR reclaims 1 followed 6 days later, on 17 Oct 2023.",
+    "why": [
+     "Knowable from 18 Oct 2023, 01:04 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2023-10-11",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-10-17",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 6,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2024-01-25#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2024-01-25",
+    "knowableAt": "2024-01-30T00:26:51.000Z",
+    "summary": "7d STH-SOPR loses 1 on 25 Jan 2024. 7d STH-SOPR reclaims 1 followed 4 days later, on 29 Jan 2024.",
+    "why": [
+     "Knowable from 30 Jan 2024, 00:26 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2024-01-25",
+    "locked": false,
+    "values": {
+     "endedOn": "2024-01-29",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 4,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2024-04-16#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2024-04-16",
+    "knowableAt": "2024-04-25T01:32:32.000Z",
+    "summary": "7d STH-SOPR loses 1 on 16 Apr 2024. 7d STH-SOPR reclaims 1 followed 8 days later, on 24 Apr 2024.",
+    "why": [
+     "Knowable from 25 Apr 2024, 01:32 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2024-04-16",
+    "locked": false,
+    "values": {
+     "endedOn": "2024-04-24",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2024-04-29#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2024-04-29",
+    "knowableAt": "2024-05-09T01:19:43.000Z",
+    "summary": "7d STH-SOPR loses 1 on 29 Apr 2024. 7d STH-SOPR reclaims 1 followed 9 days later, on 8 May 2024.",
+    "why": [
+     "Knowable from 9 May 2024, 01:19 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2024-04-29",
+    "locked": false,
+    "values": {
+     "endedOn": "2024-05-08",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 9,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2024-06-14#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2024-06-14",
+    "knowableAt": "2024-07-16T01:14:11.000Z",
+    "summary": "7d STH-SOPR loses 1 on 14 Jun 2024. 7d STH-SOPR reclaims 1 followed 31 days later, on 15 Jul 2024.",
+    "why": [
+     "Knowable from 16 Jul 2024, 01:14 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2024-06-14",
+    "locked": false,
+    "values": {
+     "endedOn": "2024-07-15",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 31,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2024-08-02#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2024-08-02",
+    "knowableAt": "2024-08-25T00:32:26.000Z",
+    "summary": "7d STH-SOPR loses 1 on 2 Aug 2024. 7d STH-SOPR reclaims 1 followed 22 days later, on 24 Aug 2024.",
+    "why": [
+     "Knowable from 25 Aug 2024, 00:32 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2024-08-02",
+    "locked": false,
+    "values": {
+     "endedOn": "2024-08-24",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 22,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2024-08-29#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2024-08-29",
+    "knowableAt": "2024-09-16T00:31:45.000Z",
+    "summary": "7d STH-SOPR loses 1 on 29 Aug 2024. 7d STH-SOPR reclaims 1 followed 17 days later, on 15 Sep 2024.",
+    "why": [
+     "Knowable from 16 Sep 2024, 00:31 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2024-08-29",
+    "locked": false,
+    "values": {
+     "endedOn": "2024-09-15",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 17,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2024-09-16#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2024-09-16",
+    "knowableAt": "2024-09-18T00:19:07.000Z",
+    "summary": "7d STH-SOPR loses 1 on 16 Sep 2024. 7d STH-SOPR reclaims 1 followed 1 day later, on 17 Sep 2024.",
+    "why": [
+     "Knowable from 18 Sep 2024, 00:19 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2024-09-16",
+    "locked": false,
+    "values": {
+     "endedOn": "2024-09-17",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2024-10-04#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2024-10-04",
+    "knowableAt": "2024-10-13T01:09:06.000Z",
+    "summary": "7d STH-SOPR loses 1 on 4 Oct 2024. 7d STH-SOPR reclaims 1 followed 8 days later, on 12 Oct 2024.",
+    "why": [
+     "Knowable from 13 Oct 2024, 01:09 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2024-10-04",
+    "locked": false,
+    "values": {
+     "endedOn": "2024-10-12",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2025-01-12#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2025-01-12",
+    "knowableAt": "2025-01-16T00:40:53.000Z",
+    "summary": "7d STH-SOPR loses 1 on 12 Jan 2025. 7d STH-SOPR reclaims 1 followed 3 days later, on 15 Jan 2025.",
+    "why": [
+     "Knowable from 16 Jan 2025, 00:40 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2025-01-12",
+    "locked": false,
+    "values": {
+     "endedOn": "2025-01-15",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 3,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2025-02-05#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2025-02-05",
+    "knowableAt": "2025-02-23T00:38:08.000Z",
+    "summary": "7d STH-SOPR loses 1 on 5 Feb 2025. 7d STH-SOPR reclaims 1 followed 17 days later, on 22 Feb 2025.",
+    "why": [
+     "Knowable from 23 Feb 2025, 00:38 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2025-02-05",
+    "locked": false,
+    "values": {
+     "endedOn": "2025-02-22",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 17,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2025-02-25#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2025-02-25",
+    "knowableAt": "2025-04-24T00:54:48.000Z",
+    "summary": "7d STH-SOPR loses 1 on 25 Feb 2025. 7d STH-SOPR reclaims 1 followed 57 days later, on 23 Apr 2025.",
+    "why": [
+     "Knowable from 24 Apr 2025, 00:54 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2025-02-25",
+    "locked": false,
+    "values": {
+     "endedOn": "2025-04-23",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 57,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2025-06-23#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2025-06-23",
+    "knowableAt": "2025-06-25T01:09:04.000Z",
+    "summary": "7d STH-SOPR loses 1 on 23 Jun 2025. 7d STH-SOPR reclaims 1 followed 1 day later, on 24 Jun 2025.",
+    "why": [
+     "Knowable from 25 Jun 2025, 01:09 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2025-06-23",
+    "locked": false,
+    "values": {
+     "endedOn": "2025-06-24",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2025-08-05#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2025-08-05",
+    "knowableAt": "2025-08-09T01:48:42.000Z",
+    "summary": "7d STH-SOPR loses 1 on 5 Aug 2025. 7d STH-SOPR reclaims 1 followed 3 days later, on 8 Aug 2025.",
+    "why": [
+     "Knowable from 9 Aug 2025, 01:48 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2025-08-05",
+    "locked": false,
+    "values": {
+     "endedOn": "2025-08-08",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 3,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2025-08-20#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2025-08-20",
+    "knowableAt": "2025-09-07T00:58:19.000Z",
+    "summary": "7d STH-SOPR loses 1 on 20 Aug 2025. 7d STH-SOPR reclaims 1 followed 17 days later, on 6 Sep 2025.",
+    "why": [
+     "Knowable from 7 Sep 2025, 00:58 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2025-08-20",
+    "locked": false,
+    "values": {
+     "endedOn": "2025-09-06",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 17,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2025-09-24#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2025-09-24",
+    "knowableAt": "2025-10-02T00:33:40.000Z",
+    "summary": "7d STH-SOPR loses 1 on 24 Sep 2025. 7d STH-SOPR reclaims 1 followed 7 days later, on 1 Oct 2025.",
+    "why": [
+     "Knowable from 2 Oct 2025, 00:33 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2025-09-24",
+    "locked": false,
+    "values": {
+     "endedOn": "2025-10-01",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 7,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2025-10-13#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2025-10-13",
+    "knowableAt": "2026-01-07T00:29:39.000Z",
+    "summary": "7d STH-SOPR loses 1 on 13 Oct 2025. 7d STH-SOPR reclaims 1 followed 85 days later, on 6 Jan 2026.",
+    "why": [
+     "Knowable from 7 Jan 2026, 00:29 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2025-10-13",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-01-06",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 85,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-01-09#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-01-09",
+    "knowableAt": "2026-01-16T00:42:03.000Z",
+    "summary": "7d STH-SOPR loses 1 on 9 Jan 2026. 7d STH-SOPR reclaims 1 followed 6 days later, on 15 Jan 2026.",
+    "why": [
+     "Knowable from 16 Jan 2026, 00:42 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-01-09",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-01-15",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 6,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-01-21#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-01-21",
+    "knowableAt": "2026-03-17T01:39:06.000Z",
+    "summary": "7d STH-SOPR loses 1 on 21 Jan 2026. 7d STH-SOPR reclaims 1 followed 54 days later, on 16 Mar 2026.",
+    "why": [
+     "Knowable from 17 Mar 2026, 01:39 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-01-21",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-03-16",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 54,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-03-19#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-03-19",
+    "knowableAt": "2026-04-10T01:23:41.000Z",
+    "summary": "7d STH-SOPR loses 1 on 19 Mar 2026. 7d STH-SOPR reclaims 1 followed 21 days later, on 9 Apr 2026.",
+    "why": [
+     "Knowable from 10 Apr 2026, 01:23 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-03-19",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-04-09",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 21,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-04-24#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-04-24",
+    "knowableAt": "2026-05-02T00:43:15.000Z",
+    "summary": "7d STH-SOPR loses 1 on 24 Apr 2026. 7d STH-SOPR reclaims 1 followed 7 days later, on 1 May 2026.",
+    "why": [
+     "Knowable from 2 May 2026, 00:43 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-04-24",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-05-01",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 7,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-05-18#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-05-18",
+    "knowableAt": "2026-07-08T00:58:49.000Z",
+    "summary": "7d STH-SOPR loses 1 on 18 May 2026. 7d STH-SOPR reclaims 1 followed 50 days later, on 7 Jul 2026.",
+    "why": [
+     "Knowable from 8 Jul 2026, 00:58 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-05-18",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-07-07",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 50,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-07-09#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-07-09",
+    "knowableAt": "2026-07-21T00:35:28.000Z",
+    "summary": "7d STH-SOPR loses 1 on 9 Jul 2026. 7d STH-SOPR reclaims 1 followed 11 days later, on 20 Jul 2026.",
+    "why": [
+     "Knowable from 21 Jul 2026, 00:35 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-07-09",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-07-20",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 11,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-07-28#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-07-28",
+    "knowableAt": "2026-08-09T01:20:42.000Z",
+    "summary": "7d STH-SOPR loses 1 on 28 Jul 2026. 7d STH-SOPR reclaims 1 followed 11 days later, on 8 Aug 2026.",
+    "why": [
+     "Knowable from 9 Aug 2026, 01:20 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-07-28",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-08-08",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 11,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-08-11#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-08-11",
+    "knowableAt": "2026-08-20T02:03:40.000Z",
+    "summary": "7d STH-SOPR loses 1 on 11 Aug 2026. 7d STH-SOPR reclaims 1 followed 8 days later, on 19 Aug 2026.",
+    "why": [
+     "Knowable from 20 Aug 2026, 02:03 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-08-11",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-08-19",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-10-30#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-10-30",
+    "knowableAt": "2026-12-01T11:23:18.692Z",
+    "summary": "7d STH-SOPR loses 1 on 30 Oct 2026. 7d STH-SOPR reclaims 1 had not followed in the 32 days to 1 Dec 2026.",
+    "why": [
+     "Knowable from 1 Dec 2026, 11:23 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-10-30",
+    "locked": false,
+    "values": {
+     "endedOn": null,
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 32,
+     "running": true
+    }
+   }
+  ],
+  "definitions": {
+   "onchain.mvrv.deep_value.enter": "MVRV (market value ÷ realised value, i.e. the close ÷ the average on-chain cost basis) closed below 1.0, from at or above 1.0 the day before: the close is below the average on-chain cost basis.",
+   "onchain.sth_sopr.lose": "7-day short-term-holder SOPR (value spent ÷ value at creation, outputs younger than 150 days, over a week) crossed from at or above 1 to below 1: in aggregate, short-term holders' spent coins moved below their creation value."
+  },
+  "window": {
+   "from": "2009-01-03",
+   "to": "2026-12-01"
+  },
+  "byType": {
+   "onchain.sth_sopr.lose": {
+    "name": "7d STH-SOPR loses 1",
+    "family": "cost-basis",
+    "locked": false,
+    "count": 104,
+    "since": "2015-01-22",
+    "summary": "7d STH-SOPR loses 1: 104 times since 22 Jan 2015. The last was on 30 Oct 2026; 7d STH-SOPR reclaims 1 had not followed in the 32 days to 1 Dec 2026."
+   },
+   "onchain.mvrv.deep_value.enter": {
+    "name": "MVRV below 1 (deep value)",
+    "family": "cost-basis",
+    "locked": false,
+    "count": 10,
+    "since": "2015-01-22",
+    "summary": "MVRV below 1 (deep value): 10 times since 22 Jan 2015. After the last, on 6 Nov 2022, MVRV back above 1 followed 68 days later."
+   },
+   "onchain.mining.hash_ribbon.capitulation.enter": {
+    "name": "Hash ribbon capitulation starts",
+    "family": "mining",
+    "locked": true,
+    "count": null,
+    "since": null,
+    "summary": "Hash ribbon capitulation starts: every time it happened is listed on the Block plan."
+   }
+  },
+  "upgradeUrl": "https://block.dwlf.co.uk/pricing",
+  "pricingUrl": "https://api.block.dwlf.co.uk/public/v1/pricing"
+ }
+}

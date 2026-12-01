@@ -6,8 +6,9 @@ backend, for one more release ([below](#on-the-dwlf-platform-rollback-one-releas
 
 **Since 0.78.0 (30 Nov 2026) `--profile block` reads the Block API by default.** No key is needed:
 
-- **No key:** 5 tools on the public Block API: conditions, events, on-chain series, the event catalogue and one event
-  explained, recent history only.
+- **No key:** 6 tools on the public Block API: conditions, events, on-chain series, every time an on-chain event
+  happened, the event catalogue and one event explained. Events cover the last 30 days; the free series and the
+  occurrences reach back through all history.
 - **A DWLF Block key (`dwlfk_…`):** set `DWLF_BLOCK_KEY` and the same tools read your plan's view. Block accounts
   aren't open yet; once they are, a free account's key from https://block.dwlf.co.uk/account/ reads the full history.
 - **A DWLF platform key (`dwlf_sk_…`), for one more release:** add `--block-backend spt` to the args for the previous
@@ -64,23 +65,30 @@ With a Block key: `claude mcp add dwlf -e DWLF_BLOCK_KEY=dwlfk_your_key_here -- 
 
 With a Block key, add `"env": { "DWLF_BLOCK_KEY": "dwlfk_your_key_here" }` next to `args`.
 
-## Three prompts to try
+## Four prompts to try
 
 1. "What are Bitcoin's on-chain conditions today?"
 2. "What happened on-chain this month?"
-3. "Build me a page charting the short-term-holder cost basis against price, with this month's events marked."
+3. "How many times has MVRV gone below 1 since 2015, and how long did each one last?"
+4. "Build me a page charting the short-term-holder cost basis against price, with this month's events marked."
 
-## The five tools
+## The six tools
 
-Five tools, each answering with the Block envelope (a `summary`, items with `why`, `chartUrl` and `knowableAt`):
+Six tools, each answering with the Block envelope (a `summary`, items with `why`, `chartUrl` and `knowableAt`):
 - `dwlf_get_conditions` (no parameters): where Bitcoin stands now, one reading per condition.
 - `dwlf_get_events` (`types` up to 20 ids, `from`, `to`): what happened and when. At most the newest 30 events, each whole; past that, `mcpCut` says how many there were and counts them all by family and type.
 - `dwlf_get_series` (`id`, `from`, `to`): one measure over time. At most 366 daily points, each as served: the newest (up to `to`), or the 366 from `from`; past that, `mcpCut` gives how many there were and the last point of every other month.
+- `dwlf_get_occurrences` (`types`: 1 to 20 `onchain.*` ids, `from`, `to`): every time each type happened, over all
+  history, with how many days later its opposite followed. `byType` gives each type's count and a line to give as it
+  is ("MVRV below 1 (deep value): 10 times since 22 Jan 2015…"). At most 30 items, each whole: every type's newest,
+  then the newest of the rest; past that, `mcpCut` says how many there were. A type of a paid family is not read:
+  `byType` names the plan.
 - `dwlf_describe_onchain_events` (`family`, `search` or `eventType`): find an event type or series; with no
   parameters, each family's counts.
 - `dwlf_explain_event` (`eventType`, `from`, `to`): one event type in full, with its occurrences.
 
-Without a key each reads recent history only. Items from a paid family come back `locked`, with the plan that reads them.
+Without a key, events cover the last 30 days, `price-close` the last 365, and the free series and the occurrences
+all history. Items from a paid family come back `locked`, with the plan that reads them.
 
 ## On the DWLF platform (rollback, one release)
 
@@ -133,7 +141,7 @@ Your assistant is told to say what is locked and which plan unlocks it, to give 
 `pricingUrl` is the price list for programs), and never to guess a locked value. The profile
 hides tools; the API decides what a plan reads.
 
-The exact list is `BLOCK_TOOLS` in `src/profiles.ts` (the five Block API tools: `BLOCK_API_TOOLS`). Tests fail if any of them stops existing, or if a Block tool's description points to a tool the profile hides.
+The exact list is `BLOCK_TOOLS` in `src/profiles.ts` (the six Block API tools: `BLOCK_API_TOOLS`). Tests fail if any of them stops existing, or if a Block tool's description points to a tool the profile hides.
 
 **Read the answers as conditions.** Nothing here is a recommendation to buy, sell or hold, and nothing is scored as
 a predictor. Each on-chain reading carries `confirmedAt`, the moment it became knowable.
