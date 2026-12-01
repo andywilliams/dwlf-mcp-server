@@ -1,15 +1,15 @@
 {
- "key": "GET /public/v1/occurrences?from=2026-01-01&to=2026-06-30&types=onchain.sth_realised_price.cross.below,onchain.sth_realised_price.cross.above",
+ "key": "GET /public/v1/occurrences?from=2026-01-01&latest=15&to=2026-06-30&types=onchain.sth_realised_price.cross.below,onchain.sth_realised_price.cross.above",
  "status": 200,
- "recordedAt": "2026-12-01T11:23:19.502Z",
+ "recordedAt": "2026-12-01T12:19:48.527Z",
  "openapi": {
   "version": "1.0.0-draft",
-  "sha256": "080c70fc81d357646f9ffabaa5117c55108e8d11374975c3cc44bac2b69882f5"
+  "sha256": "efb97d23d66500a4aa56b7ce53760be2bc68d42e4d93ed5999509ae4dff66972"
  },
  "body": {
   "responseVersion": 1,
-  "asOf": "2026-12-01T11:23:19.302Z",
-  "knowableAt": "2026-12-01T11:23:19.302Z",
+  "asOf": "2026-12-01T12:19:48.332Z",
+  "knowableAt": "2026-12-01T12:19:48.332Z",
   "summary": "2 occurrences for BTC on DWLF's own data.",
   "items": [
    {
@@ -40,10 +40,10 @@
     "id": "2026-05-16#onchain.sth_realised_price.cross.below",
     "family": "cost-basis",
     "date": "2026-05-16",
-    "knowableAt": "2026-12-01T11:23:19.302Z",
+    "knowableAt": "2026-12-01T12:19:48.332Z",
     "summary": "Price crosses below STH realised price on 16 May 2026. Price crosses above STH realised price had not followed in the 45 days to 30 Jun 2026.",
     "why": [
-     "Knowable from 1 Dec 2026, 11:23 UTC."
+     "Knowable from 1 Dec 2026, 12:19 UTC."
     ],
     "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_realised_price.cross.below/?at=2026-05-16",
     "locked": false,
@@ -81,6 +81,7 @@
     "summary": "Price crosses above STH realised price: once from 1 Jan 2026 to 30 Jun 2026. After the last, on 3 May 2026, Price crosses below STH realised price followed 13 days later."
    }
   },
+  "latest": 15,
   "upgradeUrl": "https://block.dwlf.co.uk/pricing",
   "pricingUrl": "https://api.block.dwlf.co.uk/public/v1/pricing"
  }

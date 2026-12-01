@@ -78,11 +78,11 @@ Six tools, each answering with the Block envelope (a `summary`, items with `why`
 - `dwlf_get_conditions` (no parameters): where Bitcoin stands now, one reading per condition.
 - `dwlf_get_events` (`types` up to 20 ids, `from`, `to`): what happened and when. At most the newest 30 events, each whole; past that, `mcpCut` says how many there were and counts them all by family and type.
 - `dwlf_get_series` (`id`, `from`, `to`): one measure over time. At most 366 daily points, each as served: the newest (up to `to`), or the 366 from `from`; past that, `mcpCut` gives how many there were and the last point of every other month.
-- `dwlf_get_occurrences` (`types`: 1 to 20 `onchain.*` ids, `from`, `to`): every time each type happened, over all
-  history, with how many days later its opposite followed. `byType` gives each type's count and a line to give as it
-  is ("MVRV below 1 (deep value): 10 times since 22 Jan 2015…"). At most 30 items, each whole: every type's newest,
-  then the newest of the rest; past that, `mcpCut` says how many there were. A type of a paid family is not read:
-  `byType` names the plan.
+- `dwlf_get_occurrences` (`types`: 1 to 20 `onchain.*` ids, `from`, `to`, `latest`): every time each type happened,
+  over all history, with how many days later its opposite followed. `byType` gives each type's count and a line to give
+  as it is ("MVRV below 1 (deep value): 10 times since 22 Jan 2015…"). Items are each type's newest `latest`: by default
+  30 shared across the types asked (one type: its newest 30; twenty: the newest of each); a count above `latest` means
+  older ones are read with `from` / `to`. A type of a paid family is not read: `byType` names the plan.
 - `dwlf_describe_onchain_events` (`family`, `search` or `eventType`): find an event type or series; with no
   parameters, each family's counts.
 - `dwlf_explain_event` (`eventType`, `from`, `to`): one event type in full, with its occurrences.

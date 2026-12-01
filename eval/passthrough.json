@@ -1,5 +1,5 @@
 {
- "note": "Charter check 4 (DWLF-804) and the B14 coverage rule. `tools`: each Block-API-backed tool (the block-api backend, DWLF-876), with the arguments test/evalEnvelope.test.mjs replays against eval/fixtures/ for containment; each also has an eval/calls file and snapshots. `selects: true` marks the tools held to the selection rule instead (eval/envelope.mjs `selectionFailures`): the catalogue tools (DWLF-876 D4) and dwlf_get_events, whose answer is cut to its newest 30 items (DWLF-943), and dwlf_get_occurrences, cut past 30 items to each asked type's newest plus the newest of the rest (DWLF-980). `cutsPoints: true` marks dwlf_get_series, held to the points rule (`seriesCutFailures`): a long series is cut to a run of its points. `launchDataTools`: DWLF-852's launch-set data tools (the account tool is not an envelope). `cutPending`: launch-set data tools not yet on the Block API; it only shrinks, a tool leaving it for `tools` with its recording. The snapshot runner fails a call that reaches a Block API path from a tool not in `tools`. At the cut, BLOCK_API_TOOLS (src/profiles.ts) is the launch set and `launchDataTools` and `cutPending` are deleted.",
+ "note": "Charter check 4 (DWLF-804) and the B14 coverage rule. `tools`: each Block-API-backed tool (the block-api backend, DWLF-876), with the arguments test/evalEnvelope.test.mjs replays against eval/fixtures/ for containment; each also has an eval/calls file and snapshots. `selects: true` marks the tools held to the selection rule instead (eval/envelope.mjs `selectionFailures`): the catalogue tools (DWLF-876 D4) and dwlf_get_events, whose answer is cut to its newest 30 items (DWLF-943). dwlf_get_occurrences (DWLF-980) is plain containment since 0.78.3: the Block API bounds it (`latest`, DWLF-995). `cutsPoints: true` marks dwlf_get_series, held to the points rule (`seriesCutFailures`): a long series is cut to a run of its points. `launchDataTools`: DWLF-852's launch-set data tools (the account tool is not an envelope). `cutPending`: launch-set data tools not yet on the Block API; it only shrinks, a tool leaving it for `tools` with its recording. The snapshot runner fails a call that reaches a Block API path from a tool not in `tools`. At the cut, BLOCK_API_TOOLS (src/profiles.ts) is the launch set and `launchDataTools` and `cutPending` are deleted.",
  "launchDataTools": [
   "dwlf_describe_onchain_events",
   "dwlf_explain_event",
@@ -32,8 +32,7 @@
      "onchain.mvrv.deep_value.enter",
      "onchain.mining.hash_ribbon.capitulation.enter"
     ]
-   },
-   "selects": true
+   }
   },
   {
    "tool": "dwlf_describe_onchain_events",

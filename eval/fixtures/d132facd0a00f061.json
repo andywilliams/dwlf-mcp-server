@@ -1,15 +1,15 @@
 {
- "key": "GET /public/v1/occurrences?types=onchain.mvrv.deep_value.enter",
+ "key": "GET /public/v1/occurrences?latest=30&types=onchain.mvrv.deep_value.enter",
  "status": 200,
- "recordedAt": "2026-12-01T11:23:18.543Z",
+ "recordedAt": "2026-12-01T12:19:47.666Z",
  "openapi": {
   "version": "1.0.0-draft",
-  "sha256": "080c70fc81d357646f9ffabaa5117c55108e8d11374975c3cc44bac2b69882f5"
+  "sha256": "efb97d23d66500a4aa56b7ce53760be2bc68d42e4d93ed5999509ae4dff66972"
  },
  "body": {
   "responseVersion": 1,
-  "asOf": "2026-12-01T11:23:18.326Z",
-  "knowableAt": "2026-12-01T11:23:18.326Z",
+  "asOf": "2026-12-01T12:19:47.259Z",
+  "knowableAt": "2026-12-01T12:19:47.259Z",
   "summary": "10 occurrences for BTC on DWLF's own data.",
   "items": [
    {
@@ -240,6 +240,7 @@
     "summary": "MVRV below 1 (deep value): 10 times since 22 Jan 2015. After the last, on 6 Nov 2022, MVRV back above 1 followed 68 days later."
    }
   },
+  "latest": 30,
   "upgradeUrl": "https://block.dwlf.co.uk/pricing",
   "pricingUrl": "https://api.block.dwlf.co.uk/public/v1/pricing"
  }

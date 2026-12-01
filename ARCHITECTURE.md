@@ -167,7 +167,7 @@ is rewritten when `spt` is removed (design D8).*
 - **The Block API** (`https://api.block.dwlf.co.uk`, override `BLOCK_API_URL`), **only when `--profile block` runs
   on the `block-api` backend** (`DWLF_BLOCK_BACKEND`, the default for `block` since 0.78.0; DWLF-876,
   `docs/design/block-repoint.md`). Keyless reads go to `/public/v1/*`. With `DWLF_BLOCK_KEY` (a personal `dwlfk_` key,
-  once keys ship) it reads `/v1/*` with `Bearer`. Responses are the Block envelope, passed through (D4), or a bounded selection of it that says so in `mcpCut` (check 2: an events answer past 30 items, a series past 366 points, an occurrences answer past 30 items). The data routes it reads: catalogue, conditions, events, series and, since 1-Dec (DWLF-980), occurrences. The instructions
+  once keys ship) it reads `/v1/*` with `Bearer`. Responses are the Block envelope, passed through (D4), or a bounded selection of it that says so in `mcpCut` (check 2: an events answer past 30 items, a series past 366 points; occurrences are bounded by the Block API's own `latest`). The data routes it reads: catalogue, conditions, events, series and, since 1-Dec (DWLF-980), occurrences. The instructions
   say whether the connection has a key (so an agent never infers it from a summary) and name the site pages of the same
   base (`blockSiteFor`: `https://api.<site>` on a DWLF Block site gives `https://<site>`, anything else production's,
   where real accounts are made): the keys page `/account/`, help `/support`, the terms `/legal/#terms` and the build
@@ -318,26 +318,26 @@ A reviewer should be able to test a diff against each of these:
      365-day view uncut. Since Block API #95 (DWLF-977) series take `to` (inclusive), passed through as given, so
      `from` and `to` pick any window exactly; the cut stays only as the bound on a read with no window, or one longer
      than 366 days (the API takes no `limit`, by agreement with WP2). A test refuses `cutsPoints` on any other tool.
-     📌 *Amended 1-Dec (DWLF-980, Jenna's request, pending Andy's merge and publish tap):* **`dwlf_get_occurrences`**
-     (Block API `/occurrences`, DWLF-976: every day each asked on-chain type fired, all history) is the fourth tool held
-     to the selection rule (`selects: true`). Past 30 items its answer keeps every asked type's newest, then the newest
-     of the rest, each whole and in upstream order; `byType` (the API's own per-type count, `since` and line),
-     `definitions`, `window` and every other field as served, plus one added key, `mcpCut` (`matched`, `shown`,
-     `shownByType`: per type how many are shown and the earliest day shown, and `narrow`). Why: twenty open types read
-     at once came back as ~616k characters, and a plain newest-N cut would drop a quiet type's only occurrence behind
-     a busy one's. Unlike the events cut it counts nothing itself: the Block API serves the counts (`byType`). Its
-     data family's envelope is "knowable from the read" (the Block API's documented rule for this route), so
-     `envelope.mjs` exempts it from "the envelope is the latest item's"; every other `knowableAt` rule applies. A fifth
-     selecting tool needs this item amended. **The cut is interim in the same sense as the events tally:** if the Block
-     API serves a per-type bound on `/occurrences` (WP2 asked, 1-Dec), the tool passes it through and this cut goes.
+     📌 *Amended 1-Dec (DWLF-980), then narrowed 1-Dec (DWLF-995):* **`dwlf_get_occurrences`** (Block API
+     `/occurrences`, DWLF-976: the days each asked on-chain type fired, all history) shipped in 0.78.2 as a fourth
+     selecting tool with an interim cut (past 30 items, each type's newest then the newest of the rest, plus `mcpCut`).
+     Block API #98 (1-Dec) serves the bound itself (`latest=N`: each type's newest N, with `byType` still counting the
+     whole window), so as planned the cut went in 0.78.3: the tool sends `latest` (default ⌊30 ÷ types⌋, at least 1;
+     an explicit value only while latest × types ≤ 30, else it refuses with the reason) and passes the answer through
+     whole, held by plain containment. No `mcpCut`, no `selects`. Why the budget: twenty open types read at once are
+     ~616k characters. Its data family's envelope is "knowable from the read" (the Block API's documented rule for this
+     route), so `envelope.mjs` exempts it from "the envelope is the latest item's"; every other `knowableAt` rule
+     applies. A test refuses `selects` on any tool but the three above. No local backstop is kept: the bound is the
+     Block API's (live on staging and production), and a rollback of #98 would come with an MCP release restoring the
+     cut. An over-budget `latest` is refused with the reason rather than clamped, so the agent never reads a smaller
+     answer than it asked for without being told.
      **What these exceptions add up to (30-Nov):** for the Block API tools, invariant 2 reads *as served, or a bounded
      selection of it that says so*: whole items or whole points, every other field as served, and the cut named in one
-     added key, `mcpCut`. Each tool's rule (`selectionFailures`, `seriesCutFailures`) checks that for its shape; only
-     `dwlf_get_conditions` is plain containment. The recordings are keyless and short, so the cut paths are held by
+     added key, `mcpCut`. Each tool's rule (`selectionFailures`, `seriesCutFailures`) checks that for its shape;
+     `dwlf_get_conditions` and (since 0.78.3) `dwlf_get_occurrences` are plain containment. The recordings are keyless and short, so the cut paths are held by
      unit tests (a full keyed history is ~310k characters in a public repo), not by replay. Since Block API #94 (1-Dec)
      a keyless series read reaches all history too: a series recording stays a short one (no full value history is
-     committed to this public repo). Only the occurrences recording replays its cut, as it holds dates and durations,
-     never a value.
+     committed to this public repo). The occurrences recordings hold dates and durations, never a value.
   3. `knowableAt` is checked by value (DWLF-853, live 16-Nov): an item's is when its reading became knowable (on
      conditions never the request time); the envelope's is the latest item's. Dates in answers are graded by each case's own facts
      and by the judge.
