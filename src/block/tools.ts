@@ -106,11 +106,12 @@ const isPoint = (p: unknown): p is Point => Array.isArray(p) && typeof p[0] === 
  * A series body as served when its item holds at most MAX_POINTS points (or it isn't one series item with points).
  * Otherwise the same envelope, every field as served except the item's `values.points`, cut to a contiguous run of
  * MAX_POINTS served points, each whole and in order: the newest, or with `from` (the agent asked from a day) the first
- * MAX_POINTS from it, so `from` reaches any window. The item's own `from` and `historyFrom` still describe what was
+ * MAX_POINTS from it. The item's own `from` and `historyFrom` still describe what was
  * served. ONE added key, `mcpCut`, says what the cut left out: `matched` (points served), `shown`, `shownFrom` and
  * `shownTo`, `monthEnds` (the last served point of each month whose last point is outside the shown run, each whole,
  * in order: the whole history's shape) and `narrow`. Charter check 2's points rule holds it to that (DWLF-977, the DWLF-943 follow-up).
- * Interim: the Block API's series take no `limit` or `to` (asked of WP2); once they do, the tool passes them through.
+ * `from` and `to` (Block API #95) are the API's window, passed through as given; this cut only bounds a read with no
+ * window or one longer than MAX_POINTS days (the API takes no `limit`, by agreement with WP2).
  * A point that isn't `[date, value]` is still cut by count; its month and days are then unknown (null, no month ends).
  */
 export function boundedSeries(body: unknown, from: string | undefined): unknown {
@@ -132,11 +133,11 @@ export function boundedSeries(body: unknown, from: string | undefined): unknown 
   const span = shownFrom && shownTo ? ` from ${shownFrom} to ${shownTo}` : '';
   const narrow = from
     ? `The ${MAX_POINTS} daily points${span}, of ${points.length} from ${from}, each as served. ` +
-      'monthEnds holds the last point of each later month. The item\'s summary counts every point served, and its ' +
-      'date and rank describe its latest point, not this window. For a later window, pass a later from.'
+      'monthEnds holds the last point of each later month. The item\'s summary counts every point served, its date ' +
+      'is the last day served and its rank the latest day\'s, not this window\'s. For a later window, pass a later from.'
     : `The newest ${MAX_POINTS} daily points${span}, of ${points.length}, each as served. ` +
-      'monthEnds holds the last point of each earlier month. For daily points from an earlier day, pass from: ' +
-      `the ${MAX_POINTS} days from it come back.`;
+      'monthEnds holds the last point of each earlier month. For an earlier window, pass from (the ' +
+      `${MAX_POINTS} days from it come back), or from and to for an exact window.`;
   return {
     ...body,
     items: [{ ...item, values: { ...item.values, points: shown } }],
@@ -193,18 +194,22 @@ export function registerBlockApiTools(server: McpServer, client: BlockApiClient,
       '`sth-realized-price` or `mvrv` (dwlf_describe_onchain_events lists every series). ' +
       'Without a key the view covers the last 365 days. The item\'s `from` is its first point; `historyFrom` is set ' +
       'only when the series\' own history, not the view or your `from`, is what limits it (no earlier day exists), ' +
-      `and is null otherwise. At most ${MAX_POINTS} daily points come back, each as served: the newest, or with \`from\` ` +
+      'and is null otherwise. `from` and `to` (both inclusive) pick a window. ' +
+      `At most ${MAX_POINTS} daily points come back, each as served: the newest (up to \`to\`), or with \`from\` ` +
       `the ${MAX_POINTS} from that day. When there were more, \`mcpCut\` says so: \`matched\` (how many), the days shown, ` +
       '`monthEnds` (the last point of every other month, the whole history\'s shape) and `narrow`. The item\'s ' +
-      '`summary`, `from` and `historyFrom` still describe every point served (its count too), and its `date`, ' +
-      '`knowableAt` and `values.rank` its latest point: what comes back is `mcpCut.shown` points, `shownFrom` to ' +
-      '`shownTo`; date each by its own date. ' + ENVELOPE,
+      '`summary`, `from`, `historyFrom` and `date` describe every point served (its count too; `date` is the last day ' +
+      'served), `knowableAt` is when the series as read became knowable (one time for all of it, at or after every ' +
+      'point, so later than an early window\'s own data), and `values.rank` describes the latest day (null when `to` ' +
+      'ends before it). What comes back is `mcpCut.shown` points, `shownFrom` to `shownTo`: date each by its own date. ' +
+      ENVELOPE,
     {
       id: z.string().min(1).describe('The series id, e.g. "mvrv".'),
       from: z.string().regex(DAY).optional().describe(`The first day to include, YYYY-MM-DD (then up to ${MAX_POINTS} days from it).`),
+      to: z.string().regex(DAY).optional().describe('The last day to include, YYYY-MM-DD.'),
     },
-    async ({ id, from }) => {
-      try { return reply(boundedSeries(await client.get(`/series/${encodeURIComponent(id)}`, { from }), from)); } catch (error) { return failure(error); }
+    async ({ id, from, to }) => {
+      try { return reply(boundedSeries(await client.get(`/series/${encodeURIComponent(id)}`, { from, to }), from)); } catch (error) { return failure(error); }
     },
   );
 
