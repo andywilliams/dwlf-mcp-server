@@ -315,9 +315,9 @@ test('seriesCutFailures: a contiguous run of whole points with mcpCut passes; a 
   assert.match(seriesCutFailures(field, [page]).join(), /item: changed `from`/);
 });
 
-test('the selection rule is scoped to the catalogue tools, dwlf_get_events and dwlf_get_occurrences: no other passthrough entry may set selects', () => {
+test('the selection rule is scoped to the catalogue tools and dwlf_get_events (dwlf_get_occurrences left it in 0.78.3): no other passthrough entry may set selects', () => {
   const registry = JSON.parse(readFileSync(join(root, 'eval', 'passthrough.json'), 'utf8'));
   const selecting = registry.tools.filter((t) => t.selects).map((t) => t.tool).sort();
-  assert.deepEqual(selecting.filter((t) => !['dwlf_describe_onchain_events', 'dwlf_explain_event', 'dwlf_get_events', 'dwlf_get_occurrences'].includes(t)), [],
-    'a fifth tool set selects: amend the charter\'s pass-through item first');
+  assert.deepEqual(selecting.filter((t) => !['dwlf_describe_onchain_events', 'dwlf_explain_event', 'dwlf_get_events'].includes(t)), [],
+    'a fourth tool set selects: amend the charter\'s pass-through item first');
 });

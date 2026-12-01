@@ -291,68 +291,38 @@ test('dwlf_get_series cuts through the tool: the newest 366 by default, and 366 
   } finally { await mcp.close().catch(() => {}); await new Promise((r) => server.close(r)); }
 });
 
-// Occurrences (DWLF-980): one item per type per day fired, oldest first by date then eventType, as the Block API lists them.
-const occurrence = (eventType, date) => ({ eventType, id: `${date}#${eventType}`, date, knowableAt: `${date}T06:00:00.000Z`,
-  summary: `${eventType} on ${date}.`, why: ['w'], chartUrl: 'c', locked: false, endedByName: null,
-  values: { endedOn: null, endedBy: null, days: null, running: false } });
-const occurrencesBody = (items) => ({ responseVersion: 1, asOf: '2026-12-01T06:00:00.000Z', knowableAt: '2026-12-01T06:00:00.000Z',
-  summary: `${items.length} occurrences.`, items: [...items].sort((a, b) => (a.date === b.date ? (a.eventType < b.eventType ? -1 : 1) : a.date < b.date ? -1 : 1)),
-  definitions: { 'onchain.busy': 'b', 'onchain.rare': 'r' }, window: { from: '2009-01-03', to: '2026-12-01' },
-  byType: { 'onchain.busy': { count: 40 }, 'onchain.rare': { count: 1 }, 'onchain.paid': { locked: true, count: null } } });
-
-test('a long occurrences answer (DWLF-980): every asked type\'s newest, then the newest of the rest, each whole, byType as served', async () => {
-  const { boundedOccurrences, MAX_OCCURRENCES } = await import('../dist/block/tools.js');
-  const { selectionFailures } = await import('../eval/envelope.mjs');
-  const { sentenceFailures } = await import('../eval/snapshot.mjs');
-  assert.equal(MAX_OCCURRENCES, 30);
-  const day = (n) => new Date(Date.UTC(2020, 0, 1 + n * 10)).toISOString().slice(0, 10);
-  // A busy type fired 40 times; a rare one once, long before (it would fall outside a plain newest-30 cut).
-  const body = occurrencesBody([...Array.from({ length: 40 }, (_, n) => occurrence('onchain.busy', day(n + 5))), occurrence('onchain.rare', day(0))]);
-  const out = boundedOccurrences(body);
-  assert.equal(out.items.length, 30);
-  assert.deepEqual(out.items[0], body.items[0], 'the rare type\'s only (and oldest) occurrence is kept, in upstream order');
-  assert.deepEqual(out.items.slice(1), body.items.slice(-29), 'then the busy type\'s newest 29, its newest run');
-  assert.deepEqual(out.mcpCut.shownByType, { 'onchain.rare': { shown: 1, from: day(0) }, 'onchain.busy': { shown: 29, from: day(16) } });
-  assert.deepEqual([out.mcpCut.matched, out.mcpCut.shown], [41, 30]);
-  for (const k of ['byType', 'definitions', 'window', 'summary', 'asOf', 'knowableAt']) { assert.deepEqual(out[k], body[k], `${k} as served`); }
-  assert.deepEqual(selectionFailures(out, [body]), []);
-  assert.deepEqual(sentenceFailures(out.mcpCut.narrow), []);
-  assert.match(out.mcpCut.narrow, /^30 of 41 occurrences, each whole: every asked type's newest, then the newest of the rest\. byType counts/);
-  assert.match(out.mcpCut.narrow, /ask that type alone with to set to the day before its own from in shownByType/, 'paging is per type, never one shared to');
-  assert.equal(body.items.length, 41, 'the upstream body is not changed');
-  // On a tie (same date and time) the later upstream item is newer, as with events.
-  const tie = occurrencesBody(Array.from({ length: 31 }, (_, n) => ({ ...occurrence('onchain.busy', day(1)), id: `t${n}` })));
-  assert.deepEqual(boundedOccurrences(tie).items.map((i) => i.id), tie.items.slice(1).map((i) => i.id));
-  // An item with no date sorts oldest, as in boundedEvents: it never stands for its type's newest.
-  const undated = occurrencesBody([{ ...occurrence('onchain.busy', day(0)), date: undefined, id: 'no-date' },
-    ...Array.from({ length: 30 }, (_, n) => occurrence('onchain.busy', day(n + 1)))]);
-  const cutUndated = boundedOccurrences(undated);
-  assert.equal(cutUndated.items.some((i) => i.id === 'no-date'), false, 'the undated item is the one cut');
-  assert.equal(cutUndated.items.at(-1).date, day(30), 'the type\'s real newest is kept');
-  // At or under the cap, and anything that isn't an items list, pass through as is.
-  const small = occurrencesBody([occurrence('onchain.busy', day(1)), occurrence('onchain.rare', day(2))]);
-  const thirty = occurrencesBody(Array.from({ length: 30 }, (_, n) => occurrence('onchain.busy', day(n))));
-  for (const same of [small, thirty, { ...small, items: 'x' }, null, 'x']) { assert.equal(boundedOccurrences(same), same); }
+// Occurrences (DWLF-980; bounded by the Block API's `latest` since 0.78.3, DWLF-995).
+test('occurrencesLatest: 30 shared across the types by default (at least 1); an asked latest only while latest × types fits', async () => {
+  const { occurrencesLatest, OCCURRENCE_BUDGET } = await import('../dist/block/tools.js');
+  assert.equal(OCCURRENCE_BUDGET, 30);
+  assert.deepEqual([1, 2, 3, 7, 20].map((n) => occurrencesLatest(n, undefined)), [30, 15, 10, 4, 1]);
+  assert.deepEqual([occurrencesLatest(1, 30), occurrencesLatest(2, 15), occurrencesLatest(3, 2), occurrencesLatest(20, 1)], [30, 15, 2, 1]);
+  assert.deepEqual([occurrencesLatest(2, 16), occurrencesLatest(20, 2), occurrencesLatest(1, 31)], [null, null, null]);
 });
 
-test('dwlf_get_occurrences: types joined into one upstream read with from / to, keyless on /public/v1, cut past the cap; a refusal passes through', async () => {
+test('dwlf_get_occurrences: one upstream read with types, from / to and latest, keyless on /public/v1, the answer whole; refusals say why', async () => {
   const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
   const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
   const { join, dirname } = await import('node:path');
   const { fileURLToPath } = await import('node:url');
-  const day = (n) => new Date(Date.UTC(2020, 0, 1 + n)).toISOString().slice(0, 10);
+  const { containmentFailures } = await import('../eval/envelope.mjs');
   const seen = [];
+  const bodies = [];
   const server = createServer((req, res) => {
     seen.push(req.url);
-    const types = new URL(req.url, 'http://x').searchParams.get('types');
-    if (types === 'price.cross') {
+    const q = new URL(req.url, 'http://x').searchParams;
+    if (q.get('types') === 'price.cross') {
       res.writeHead(400, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ error: 'NOT_ONCHAIN', message: 'Only on-chain event types.' }));
       return;
     }
-    const n = types.includes('onchain.rare') ? 35 : 3;
+    const latest = Number(q.get('latest'));
+    const items = Array.from({ length: latest }, (_, i) => ({ eventType: 'onchain.busy', id: `i${i}`, date: `2020-01-${String(i + 1).padStart(2, '0')}`, values: { days: 1 } }));
+    const body = { responseVersion: 1, summary: 's', items, definitions: { 'onchain.busy': 'b' }, window: { from: '2009-01-03', to: '2026-12-01' },
+      byType: { 'onchain.busy': { count: 40, summary: 'line' } }, latest };
+    bodies.push(body);
     res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(occurrencesBody(Array.from({ length: n }, (_, i) => occurrence('onchain.busy', day(i))))));
+    res.end(JSON.stringify(body));
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -362,18 +332,24 @@ test('dwlf_get_occurrences: types joined into one upstream read with from / to, 
       env: { PATH: process.env.PATH || '', BLOCK_API_URL: `http://127.0.0.1:${server.address().port}` }, stderr: 'ignore' }));
     const tool = (await mcp.listTools()).tools.find((t) => t.name === 'dwlf_get_occurrences');
     assert.ok(tool, 'offered on the block-api backend');
-    assert.deepEqual([tool.inputSchema.required, tool.inputSchema.properties.types.minItems, tool.inputSchema.properties.types.maxItems], [['types'], 1, 20]);
+    assert.deepEqual([tool.inputSchema.required, tool.inputSchema.properties.types.minItems, tool.inputSchema.properties.types.maxItems,
+      tool.inputSchema.properties.latest.maximum], [['types'], 1, 20, 30]);
+    assert.doesNotMatch(tool.description, /mcpCut/, 'the MCP cut is gone');
     const call = async (args) => mcp.callTool({ name: 'dwlf_get_occurrences', arguments: args });
-    const few = JSON.parse((await call({ types: ['onchain.busy'] })).content[0].text);
-    assert.deepEqual([few.items.length, few.mcpCut], [3, undefined], 'under the cap: as served');
-    const many = JSON.parse((await call({ types: ['onchain.busy', 'onchain.rare'], from: day(1), to: day(40) })).content[0].text);
-    assert.deepEqual([many.items.length, many.mcpCut.matched], [30, 35]);
+    const one = JSON.parse((await call({ types: ['onchain.busy'] })).content[0].text);
+    assert.deepEqual(one, bodies[0], 'the answer as served, whole');
+    assert.deepEqual(containmentFailures(one, [bodies[0]]), []);
+    await call({ types: ['onchain.busy', 'onchain.rare'], from: '2020-01-01', to: '2020-12-31' });
+    await call({ types: ['onchain.busy'], latest: 5 });
+    const tooMany = await call({ types: ['onchain.a', 'onchain.b', 'onchain.c'], latest: 11 });
+    assert.equal(tooMany.isError, true);
+    assert.match(tooMany.content[0].text, /^latest 11 for 3 types is more than 30 items: ask latest 10 or fewer/);
     const refused = await call({ types: ['price.cross'] });
     assert.equal(refused.isError, true);
     assert.match(refused.content[0].text, /^Block API 400: .*NOT_ONCHAIN/);
-    const none = await call({ types: [] });
-    assert.equal(none.isError, true, 'at least one type');
-    assert.deepEqual(seen, ['/public/v1/occurrences?types=onchain.busy', `/public/v1/occurrences?types=onchain.busy,onchain.rare&from=${day(1)}&to=${day(40)}`,
-      '/public/v1/occurrences?types=price.cross']);
+    assert.equal((await call({ types: [] })).isError, true, 'at least one type');
+    assert.deepEqual(seen, ['/public/v1/occurrences?types=onchain.busy&latest=30',
+      '/public/v1/occurrences?types=onchain.busy,onchain.rare&from=2020-01-01&to=2020-12-31&latest=15',
+      '/public/v1/occurrences?types=onchain.busy&latest=5', '/public/v1/occurrences?types=price.cross&latest=30'], 'nothing is sent for a refused latest');
   } finally { await mcp.close().catch(() => {}); await new Promise((r) => server.close(r)); }
 });

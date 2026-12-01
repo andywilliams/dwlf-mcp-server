@@ -10,7 +10,7 @@
    }
   },
   {
-   "id": "busy-cut-and-locked",
+   "id": "busy-and-locked",
    "args": {
     "types": [
      "onchain.sth_sopr.lose",

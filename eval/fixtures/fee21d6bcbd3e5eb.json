@@ -1,0 +1,474 @@
+{
+ "key": "GET /public/v1/occurrences?latest=10&types=onchain.sth_sopr.lose,onchain.mvrv.deep_value.enter,onchain.mining.hash_ribbon.capitulation.enter",
+ "status": 200,
+ "recordedAt": "2026-12-01T12:19:48.162Z",
+ "openapi": {
+  "version": "1.0.0-draft",
+  "sha256": "efb97d23d66500a4aa56b7ce53760be2bc68d42e4d93ed5999509ae4dff66972"
+ },
+ "body": {
+  "responseVersion": 1,
+  "asOf": "2026-12-01T12:19:47.839Z",
+  "knowableAt": "2026-12-01T12:19:47.839Z",
+  "summary": "20 occurrences for BTC on DWLF's own data.",
+  "items": [
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2015-07-16#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2015-07-16",
+    "knowableAt": "2015-07-25T00:24:05.000Z",
+    "summary": "MVRV below 1 (deep value) on 16 Jul 2015. MVRV back above 1 followed 8 days later, on 24 Jul 2015.",
+    "why": [
+     "Knowable from 25 Jul 2015, 00:24 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2015-07-16",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-07-24",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2015-07-31#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2015-07-31",
+    "knowableAt": "2015-10-24T00:24:13.000Z",
+    "summary": "MVRV below 1 (deep value) on 31 Jul 2015. MVRV back above 1 followed 84 days later, on 23 Oct 2015.",
+    "why": [
+     "Knowable from 24 Oct 2015, 00:24 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2015-07-31",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-10-23",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 84,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2018-11-21#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2018-11-21",
+    "knowableAt": "2019-04-03T00:47:03.000Z",
+    "summary": "MVRV below 1 (deep value) on 21 Nov 2018. MVRV back above 1 followed 132 days later, on 2 Apr 2019.",
+    "why": [
+     "Knowable from 3 Apr 2019, 00:47 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2018-11-21",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-04-02",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 132,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2020-03-12#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2020-03-12",
+    "knowableAt": "2020-03-14T00:47:40.000Z",
+    "summary": "MVRV below 1 (deep value) on 12 Mar 2020. MVRV back above 1 followed 1 day later, on 13 Mar 2020.",
+    "why": [
+     "Knowable from 14 Mar 2020, 00:47 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2020-03-12",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-03-13",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2020-03-14#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2020-03-14",
+    "knowableAt": "2020-03-20T01:10:51.000Z",
+    "summary": "MVRV below 1 (deep value) on 14 Mar 2020. MVRV back above 1 followed 5 days later, on 19 Mar 2020.",
+    "why": [
+     "Knowable from 20 Mar 2020, 01:10 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2020-03-14",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-03-19",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 5,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-06-13#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-06-13",
+    "knowableAt": "2022-07-20T00:52:46.000Z",
+    "summary": "MVRV below 1 (deep value) on 13 Jun 2022. MVRV back above 1 followed 36 days later, on 19 Jul 2022.",
+    "why": [
+     "Knowable from 20 Jul 2022, 00:52 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-06-13",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-07-19",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 36,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-07-25#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-07-25",
+    "knowableAt": "2022-07-28T01:27:56.000Z",
+    "summary": "MVRV below 1 (deep value) on 25 Jul 2022. MVRV back above 1 followed 2 days later, on 27 Jul 2022.",
+    "why": [
+     "Knowable from 28 Jul 2022, 01:27 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-07-25",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-07-27",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 2,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-08-19#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-08-19",
+    "knowableAt": "2022-09-11T00:15:51.000Z",
+    "summary": "MVRV below 1 (deep value) on 19 Aug 2022. MVRV back above 1 followed 22 days later, on 10 Sep 2022.",
+    "why": [
+     "Knowable from 11 Sep 2022, 00:15 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-08-19",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-09-10",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 22,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-09-13#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-09-13",
+    "knowableAt": "2022-11-05T00:28:08.000Z",
+    "summary": "MVRV below 1 (deep value) on 13 Sep 2022. MVRV back above 1 followed 52 days later, on 4 Nov 2022.",
+    "why": [
+     "Knowable from 5 Nov 2022, 00:28 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-09-13",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-11-04",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 52,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-11-06#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-11-06",
+    "knowableAt": "2023-01-14T00:46:06.000Z",
+    "summary": "MVRV below 1 (deep value) on 6 Nov 2022. MVRV back above 1 followed 68 days later, on 13 Jan 2023.",
+    "why": [
+     "Knowable from 14 Jan 2023, 00:46 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-11-06",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-01-13",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 68,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2025-10-13#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2025-10-13",
+    "knowableAt": "2026-01-07T00:29:39.000Z",
+    "summary": "7d STH-SOPR loses 1 on 13 Oct 2025. 7d STH-SOPR reclaims 1 followed 85 days later, on 6 Jan 2026.",
+    "why": [
+     "Knowable from 7 Jan 2026, 00:29 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2025-10-13",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-01-06",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 85,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-01-09#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-01-09",
+    "knowableAt": "2026-01-16T00:42:03.000Z",
+    "summary": "7d STH-SOPR loses 1 on 9 Jan 2026. 7d STH-SOPR reclaims 1 followed 6 days later, on 15 Jan 2026.",
+    "why": [
+     "Knowable from 16 Jan 2026, 00:42 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-01-09",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-01-15",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 6,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-01-21#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-01-21",
+    "knowableAt": "2026-03-17T01:39:06.000Z",
+    "summary": "7d STH-SOPR loses 1 on 21 Jan 2026. 7d STH-SOPR reclaims 1 followed 54 days later, on 16 Mar 2026.",
+    "why": [
+     "Knowable from 17 Mar 2026, 01:39 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-01-21",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-03-16",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 54,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-03-19#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-03-19",
+    "knowableAt": "2026-04-10T01:23:41.000Z",
+    "summary": "7d STH-SOPR loses 1 on 19 Mar 2026. 7d STH-SOPR reclaims 1 followed 21 days later, on 9 Apr 2026.",
+    "why": [
+     "Knowable from 10 Apr 2026, 01:23 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-03-19",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-04-09",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 21,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-04-24#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-04-24",
+    "knowableAt": "2026-05-02T00:43:15.000Z",
+    "summary": "7d STH-SOPR loses 1 on 24 Apr 2026. 7d STH-SOPR reclaims 1 followed 7 days later, on 1 May 2026.",
+    "why": [
+     "Knowable from 2 May 2026, 00:43 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-04-24",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-05-01",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 7,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-05-18#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-05-18",
+    "knowableAt": "2026-07-08T00:58:49.000Z",
+    "summary": "7d STH-SOPR loses 1 on 18 May 2026. 7d STH-SOPR reclaims 1 followed 50 days later, on 7 Jul 2026.",
+    "why": [
+     "Knowable from 8 Jul 2026, 00:58 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-05-18",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-07-07",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 50,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-07-09#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-07-09",
+    "knowableAt": "2026-07-21T00:35:28.000Z",
+    "summary": "7d STH-SOPR loses 1 on 9 Jul 2026. 7d STH-SOPR reclaims 1 followed 11 days later, on 20 Jul 2026.",
+    "why": [
+     "Knowable from 21 Jul 2026, 00:35 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-07-09",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-07-20",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 11,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-07-28#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-07-28",
+    "knowableAt": "2026-08-09T01:20:42.000Z",
+    "summary": "7d STH-SOPR loses 1 on 28 Jul 2026. 7d STH-SOPR reclaims 1 followed 11 days later, on 8 Aug 2026.",
+    "why": [
+     "Knowable from 9 Aug 2026, 01:20 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-07-28",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-08-08",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 11,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-08-11#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-08-11",
+    "knowableAt": "2026-08-20T02:03:40.000Z",
+    "summary": "7d STH-SOPR loses 1 on 11 Aug 2026. 7d STH-SOPR reclaims 1 followed 8 days later, on 19 Aug 2026.",
+    "why": [
+     "Knowable from 20 Aug 2026, 02:03 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-08-11",
+    "locked": false,
+    "values": {
+     "endedOn": "2026-08-19",
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.sth_sopr.lose",
+    "name": "7d STH-SOPR loses 1",
+    "endedByName": "7d STH-SOPR reclaims 1",
+    "id": "2026-10-30#onchain.sth_sopr.lose",
+    "family": "cost-basis",
+    "date": "2026-10-30",
+    "knowableAt": "2026-12-01T12:19:47.839Z",
+    "summary": "7d STH-SOPR loses 1 on 30 Oct 2026. 7d STH-SOPR reclaims 1 had not followed in the 32 days to 1 Dec 2026.",
+    "why": [
+     "Knowable from 1 Dec 2026, 12:19 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-10-30",
+    "locked": false,
+    "values": {
+     "endedOn": null,
+     "endedBy": "onchain.sth_sopr.reclaim",
+     "days": 32,
+     "running": true
+    }
+   }
+  ],
+  "definitions": {
+   "onchain.mvrv.deep_value.enter": "MVRV (market value ÷ realised value, i.e. the close ÷ the average on-chain cost basis) closed below 1.0, from at or above 1.0 the day before: the close is below the average on-chain cost basis.",
+   "onchain.sth_sopr.lose": "7-day short-term-holder SOPR (value spent ÷ value at creation, outputs younger than 150 days, over a week) crossed from at or above 1 to below 1: in aggregate, short-term holders' spent coins moved below their creation value."
+  },
+  "window": {
+   "from": "2009-01-03",
+   "to": "2026-12-01"
+  },
+  "byType": {
+   "onchain.sth_sopr.lose": {
+    "name": "7d STH-SOPR loses 1",
+    "family": "cost-basis",
+    "locked": false,
+    "count": 104,
+    "since": "2015-01-22",
+    "summary": "7d STH-SOPR loses 1: 104 times since 22 Jan 2015. The last was on 30 Oct 2026; 7d STH-SOPR reclaims 1 had not followed in the 32 days to 1 Dec 2026."
+   },
+   "onchain.mvrv.deep_value.enter": {
+    "name": "MVRV below 1 (deep value)",
+    "family": "cost-basis",
+    "locked": false,
+    "count": 10,
+    "since": "2015-01-22",
+    "summary": "MVRV below 1 (deep value): 10 times since 22 Jan 2015. After the last, on 6 Nov 2022, MVRV back above 1 followed 68 days later."
+   },
+   "onchain.mining.hash_ribbon.capitulation.enter": {
+    "name": "Hash ribbon capitulation starts",
+    "family": "mining",
+    "locked": true,
+    "count": null,
+    "since": null,
+    "summary": "Hash ribbon capitulation starts: every time it happened is listed on the Block plan."
+   }
+  },
+  "latest": 10,
+  "upgradeUrl": "https://block.dwlf.co.uk/pricing",
+  "pricingUrl": "https://api.block.dwlf.co.uk/public/v1/pricing"
+ }
+}
