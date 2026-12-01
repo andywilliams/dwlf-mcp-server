@@ -1,0 +1,4 @@
+{
+ "isError": true,
+ "output": "Block API 400: {\"error\":\"NOT_ONCHAIN\",\"message\":\"Only on-chain event types (ids starting onchain.) have their every occurrence counted; not price.cross.\",\"parameter\":\"types\",\"types\":[\"price.cross\"],\"supportUrl\":\"https://block.dwlf.co.uk/support\",\"termsUrl\":\"https://block.dwlf.co.uk/legal/#terms\"}"
+}

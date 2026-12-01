@@ -16,9 +16,9 @@
  */
 import { isDeepStrictEqual } from 'node:util';
 
-/** The data routes (charter §2: catalogue, conditions, events, series), by path, under /v1 or /public/v1. */
-export const DATA_ROUTE = /^\/(?:public\/)?v1\/(catalogue|conditions|events|series\/[^/]+)$/;
-/** The route family of a Block API path ('catalogue' | 'conditions' | 'events' | 'series'), or null for any other path. */
+/** The data routes (charter §2: catalogue, conditions, events, series; occurrences since DWLF-980), by path, under /v1 or /public/v1. */
+export const DATA_ROUTE = /^\/(?:public\/)?v1\/(catalogue|conditions|events|occurrences|series\/[^/]+)$/;
+/** The route family of a Block API path ('catalogue' | 'conditions' | 'events' | 'occurrences' | 'series'), or null for any other path. */
 export const dataFamily = (path) => {
   const m = DATA_ROUTE.exec(path);
   return m ? m[1].split('/')[0] : null;
@@ -106,11 +106,13 @@ export const knowableAtFailures = (body, { family } = {}) => {
     if (family === 'conditions' && at === asOf) { failures.push(`${where}: \`knowableAt\` is the response's \`asOf\` (the request time), not when its reading became knowable`); }
     const since = item.values?.sinceKnowableAt;
     if (since != null && time(since) !== at) { failures.push(`${where}: \`values.sinceKnowableAt\` ${since} is not its \`knowableAt\` ${item.knowableAt}`); }
-    if (family === 'events' && typeof item.date === 'string' && at < Date.parse(`${item.date.slice(0, 10)}T00:00:00Z`)) {
+    if ((family === 'events' || family === 'occurrences') && typeof item.date === 'string' && at < Date.parse(`${item.date.slice(0, 10)}T00:00:00Z`)) {
       failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is before the event's date ${item.date}`);
     }
   });
-  if (!Number.isNaN(latest) && !Number.isNaN(top) && latest !== top) {
+  // Occurrences are the exception the Block API documents: "the answer is knowable from the read" (it lists every
+  // day back to 2009, so no item's time stands for the whole), so only the rules above apply to its envelope.
+  if (family !== 'occurrences' && !Number.isNaN(latest) && !Number.isNaN(top) && latest !== top) {
     failures.push(`envelope: \`knowableAt\` ${body.knowableAt} is not the latest item's (${new Date(latest).toISOString()})`);
   }
   return failures;

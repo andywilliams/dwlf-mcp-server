@@ -158,9 +158,10 @@ test('two callers share nothing: with no host cache, every tool on each server r
   const api = await upstream(() => [200, catalogue]);
   // Minimal arguments per tool; a Block tool added without an entry here fails the test until it gets one.
   const args = { dwlf_get_conditions: {}, dwlf_get_events: {}, dwlf_get_series: { id: 'mvrv' },
-    dwlf_describe_onchain_events: {}, dwlf_explain_event: { eventType: 'onchain.x' } };
-  assert.deepEqual(Object.keys(args).sort(), [...BLOCK_API_TOOLS].sort());
+    dwlf_get_occurrences: { types: ['onchain.x'] }, dwlf_describe_onchain_events: {}, dwlf_explain_event: { eventType: 'onchain.x' } };
   try {
+    // Inside the try, so a missing entry fails (and closes the stand-in) rather than leaving the run hanging.
+    assert.deepEqual(Object.keys(args).sort(), [...BLOCK_API_TOOLS].sort());
     for (const credential of ['dwlfk_a', 'dwlfk_b']) {
       const mcp = await connect(createBlockServer({ credential, baseURL: api.url }));
       const before = api.seen.length;

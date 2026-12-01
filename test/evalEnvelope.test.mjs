@@ -88,6 +88,20 @@ test('the asOf rule is for conditions only (the catalogue\'s definitions are kno
     ['items[0] (costBasis.realised_price): `knowableAt` 2026-10-17T00:00:00.000Z is before the event\'s date 2026-10-18']);
 });
 
+test('occurrences (DWLF-980) are a data family: its envelope is knowable from the read, as the Block API documents, but no item predates its date', async () => {
+  const { knowableAtFailures } = await import('../eval/envelope.mjs');
+  assert.equal(dataFamily('/public/v1/occurrences'), 'occurrences');
+  assert.equal(dataFamily('/v1/occurrences'), 'occurrences');
+  const read = '2026-12-01T10:14:59.471Z';
+  const body = { asOf: read, knowableAt: read, items: [{ id: '2022-11-06#onchain.mvrv.deep_value.enter', date: '2022-11-06', knowableAt: '2023-01-14T00:46:06.000Z' }] };
+  assert.deepEqual(knowableAtFailures(body, { family: 'occurrences' }), []);
+  assert.match(knowableAtFailures(body, { family: 'events' }).join(), /is not the latest item's/, 'every other family keeps the rule');
+  const early = { ...body, items: [{ ...body.items[0], knowableAt: '2022-11-05T00:00:00.000Z' }] };
+  assert.match(knowableAtFailures(early, { family: 'occurrences' }).join(), /before the event's date 2022-11-06/);
+  const late = { ...body, items: [{ ...body.items[0], knowableAt: '2026-12-02T00:00:00.000Z' }] };
+  assert.match(knowableAtFailures(late, { family: 'occurrences' }).join(), /later than the envelope's/);
+});
+
 test('containment: extra keys and extra pages are fine; a dropped, renamed or rewritten upstream field fails', () => {
   const page1 = conditions();
   const page2 = { ...conditions(), items: [item({ id: 'page2' })] };
@@ -301,9 +315,9 @@ test('seriesCutFailures: a contiguous run of whole points with mcpCut passes; a 
   assert.match(seriesCutFailures(field, [page]).join(), /item: changed `from`/);
 });
 
-test('the selection rule is scoped to the catalogue tools and dwlf_get_events: no other passthrough entry may set selects', () => {
+test('the selection rule is scoped to the catalogue tools, dwlf_get_events and dwlf_get_occurrences: no other passthrough entry may set selects', () => {
   const registry = JSON.parse(readFileSync(join(root, 'eval', 'passthrough.json'), 'utf8'));
   const selecting = registry.tools.filter((t) => t.selects).map((t) => t.tool).sort();
-  assert.deepEqual(selecting.filter((t) => !['dwlf_describe_onchain_events', 'dwlf_explain_event', 'dwlf_get_events'].includes(t)), [],
-    'a fourth tool set selects: amend the charter\'s pass-through item first');
+  assert.deepEqual(selecting.filter((t) => !['dwlf_describe_onchain_events', 'dwlf_explain_event', 'dwlf_get_events', 'dwlf_get_occurrences'].includes(t)), [],
+    'a fifth tool set selects: amend the charter\'s pass-through item first');
 });

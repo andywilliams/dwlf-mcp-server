@@ -1,0 +1,246 @@
+{
+ "key": "GET /public/v1/occurrences?types=onchain.mvrv.deep_value.enter",
+ "status": 200,
+ "recordedAt": "2026-12-01T11:23:18.543Z",
+ "openapi": {
+  "version": "1.0.0-draft",
+  "sha256": "080c70fc81d357646f9ffabaa5117c55108e8d11374975c3cc44bac2b69882f5"
+ },
+ "body": {
+  "responseVersion": 1,
+  "asOf": "2026-12-01T11:23:18.326Z",
+  "knowableAt": "2026-12-01T11:23:18.326Z",
+  "summary": "10 occurrences for BTC on DWLF's own data.",
+  "items": [
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2015-07-16#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2015-07-16",
+    "knowableAt": "2015-07-25T00:24:05.000Z",
+    "summary": "MVRV below 1 (deep value) on 16 Jul 2015. MVRV back above 1 followed 8 days later, on 24 Jul 2015.",
+    "why": [
+     "Knowable from 25 Jul 2015, 00:24 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2015-07-16",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-07-24",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 8,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2015-07-31#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2015-07-31",
+    "knowableAt": "2015-10-24T00:24:13.000Z",
+    "summary": "MVRV below 1 (deep value) on 31 Jul 2015. MVRV back above 1 followed 84 days later, on 23 Oct 2015.",
+    "why": [
+     "Knowable from 24 Oct 2015, 00:24 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2015-07-31",
+    "locked": false,
+    "values": {
+     "endedOn": "2015-10-23",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 84,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2018-11-21#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2018-11-21",
+    "knowableAt": "2019-04-03T00:47:03.000Z",
+    "summary": "MVRV below 1 (deep value) on 21 Nov 2018. MVRV back above 1 followed 132 days later, on 2 Apr 2019.",
+    "why": [
+     "Knowable from 3 Apr 2019, 00:47 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2018-11-21",
+    "locked": false,
+    "values": {
+     "endedOn": "2019-04-02",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 132,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2020-03-12#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2020-03-12",
+    "knowableAt": "2020-03-14T00:47:40.000Z",
+    "summary": "MVRV below 1 (deep value) on 12 Mar 2020. MVRV back above 1 followed 1 day later, on 13 Mar 2020.",
+    "why": [
+     "Knowable from 14 Mar 2020, 00:47 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2020-03-12",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-03-13",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 1,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2020-03-14#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2020-03-14",
+    "knowableAt": "2020-03-20T01:10:51.000Z",
+    "summary": "MVRV below 1 (deep value) on 14 Mar 2020. MVRV back above 1 followed 5 days later, on 19 Mar 2020.",
+    "why": [
+     "Knowable from 20 Mar 2020, 01:10 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2020-03-14",
+    "locked": false,
+    "values": {
+     "endedOn": "2020-03-19",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 5,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-06-13#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-06-13",
+    "knowableAt": "2022-07-20T00:52:46.000Z",
+    "summary": "MVRV below 1 (deep value) on 13 Jun 2022. MVRV back above 1 followed 36 days later, on 19 Jul 2022.",
+    "why": [
+     "Knowable from 20 Jul 2022, 00:52 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-06-13",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-07-19",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 36,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-07-25#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-07-25",
+    "knowableAt": "2022-07-28T01:27:56.000Z",
+    "summary": "MVRV below 1 (deep value) on 25 Jul 2022. MVRV back above 1 followed 2 days later, on 27 Jul 2022.",
+    "why": [
+     "Knowable from 28 Jul 2022, 01:27 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-07-25",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-07-27",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 2,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-08-19#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-08-19",
+    "knowableAt": "2022-09-11T00:15:51.000Z",
+    "summary": "MVRV below 1 (deep value) on 19 Aug 2022. MVRV back above 1 followed 22 days later, on 10 Sep 2022.",
+    "why": [
+     "Knowable from 11 Sep 2022, 00:15 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-08-19",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-09-10",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 22,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-09-13#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-09-13",
+    "knowableAt": "2022-11-05T00:28:08.000Z",
+    "summary": "MVRV below 1 (deep value) on 13 Sep 2022. MVRV back above 1 followed 52 days later, on 4 Nov 2022.",
+    "why": [
+     "Knowable from 5 Nov 2022, 00:28 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-09-13",
+    "locked": false,
+    "values": {
+     "endedOn": "2022-11-04",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 52,
+     "running": false
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2022-11-06#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2022-11-06",
+    "knowableAt": "2023-01-14T00:46:06.000Z",
+    "summary": "MVRV below 1 (deep value) on 6 Nov 2022. MVRV back above 1 followed 68 days later, on 13 Jan 2023.",
+    "why": [
+     "Knowable from 14 Jan 2023, 00:46 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2022-11-06",
+    "locked": false,
+    "values": {
+     "endedOn": "2023-01-13",
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 68,
+     "running": false
+    }
+   }
+  ],
+  "definitions": {
+   "onchain.mvrv.deep_value.enter": "MVRV (market value ÷ realised value, i.e. the close ÷ the average on-chain cost basis) closed below 1.0, from at or above 1.0 the day before: the close is below the average on-chain cost basis."
+  },
+  "window": {
+   "from": "2009-01-03",
+   "to": "2026-12-01"
+  },
+  "byType": {
+   "onchain.mvrv.deep_value.enter": {
+    "name": "MVRV below 1 (deep value)",
+    "family": "cost-basis",
+    "locked": false,
+    "count": 10,
+    "since": "2015-01-22",
+    "summary": "MVRV below 1 (deep value): 10 times since 22 Jan 2015. After the last, on 6 Nov 2022, MVRV back above 1 followed 68 days later."
+   }
+  },
+  "upgradeUrl": "https://block.dwlf.co.uk/pricing",
+  "pricingUrl": "https://api.block.dwlf.co.uk/public/v1/pricing"
+ }
+}

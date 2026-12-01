@@ -318,11 +318,22 @@ A reviewer should be able to test a diff against each of these:
      365-day view uncut. Since Block API #95 (DWLF-977) series take `to` (inclusive), passed through as given, so
      `from` and `to` pick any window exactly; the cut stays only as the bound on a read with no window, or one longer
      than 366 days (the API takes no `limit`, by agreement with WP2). A test refuses `cutsPoints` on any other tool.
+     📌 *Amended 1-Dec (DWLF-980, Jenna's request, pending Andy's merge and publish tap):* **`dwlf_get_occurrences`**
+     (Block API `/occurrences`, DWLF-976: every day each asked on-chain type fired, all history) is the fourth tool held
+     to the selection rule (`selects: true`). Past 30 items its answer keeps every asked type's newest, then the newest
+     of the rest, each whole and in upstream order; `byType` (the API's own per-type count, `since` and line),
+     `definitions`, `window` and every other field as served, plus one added key, `mcpCut` (`matched`, `shown`,
+     `shownByType`: per type how many are shown and the earliest day shown, and `narrow`). Why: twenty open types read
+     at once came back as ~616k characters, and a plain newest-N cut would drop a quiet type's only occurrence behind
+     a busy one's. Unlike the events cut it counts nothing itself: the Block API serves the counts (`byType`). Its
+     data family's envelope is "knowable from the read" (the Block API's documented rule for this route), so
+     `envelope.mjs` exempts it from "the envelope is the latest item's"; every other `knowableAt` rule applies. A fifth
+     selecting tool needs this item amended.
      **What these exceptions add up to (30-Nov):** for the Block API tools, invariant 2 reads *as served, or a bounded
      selection of it that says so*: whole items or whole points, every other field as served, and the cut named in one
      added key, `mcpCut`. Each tool's rule (`selectionFailures`, `seriesCutFailures`) checks that for its shape; only
-     `dwlf_get_conditions` is plain containment. The recordings are keyless and short, so the cut paths are held by
-     unit tests (a full keyed history is ~310k characters in a public repo), not by replay.
+     `dwlf_get_conditions` is plain containment. The cut paths are held by unit tests; since keyless reads reach all
+     history (Block API #94, 1-Dec) the keyless recordings also replay the series and occurrences cuts.
   3. `knowableAt` is checked by value (DWLF-853, live 16-Nov): an item's is when its reading became knowable (on
      conditions never the request time); the envelope's is the latest item's. Dates in answers are graded by each case's own facts
      and by the judge.
@@ -335,6 +346,8 @@ A reviewer should be able to test a diff against each of these:
      tool (DWLF-852, decided by Andy 16-Nov). The other 35 Block tools leave the Block profile at the cut; alerts
      and custom events/building come back, each with its cases, once the Block API serves them.
      `eval/pending.json` is re-based to the launch set at the cut.
+     📌 *Amended 1-Dec (DWLF-980):* a tool for a route the Block API adds after launch joins with its cases by the same
+     rule: `dwlf_get_occurrences` (`eval/cases/occurrences.json`) is the first.
   6. *(Withdrawn 18-Nov, item 10.)* ~~`publish.yml` runs the eval in its own job (holding `ANTHROPIC_API_KEY`, no `id-token`). `publish` needs it,
      and it uploads the transcripts as a release asset beside the tag. The eval also runs as a PR check on any
      PR that bumps the version, so master never holds a bump the gate refuses. Each recording stores the OpenAPI

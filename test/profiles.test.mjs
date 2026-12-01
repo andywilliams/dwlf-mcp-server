@@ -222,7 +222,7 @@ test('the docs give the platform-backed block profile its real tool count', () =
 });
 
 test('block-api instructions say whether this connection has a key, so an agent never infers it', () => {
-  assert.match(BLOCK_API_INSTRUCTIONS, /^This connection has no API key: it reads DWLF Block's public view, recent history only\. /);
+  assert.match(BLOCK_API_INSTRUCTIONS, /^This connection has no API key: it reads DWLF Block's public view: events from the last 30 days, the free on-chain series and every occurrence over all of their history\. /);
   const keyed = blockApiInstructions('https://api.block.dwlf.co.uk', true);
   assert.match(keyed, /^This connection reads DWLF Block with an API key: what it reads follows that key's plan\. /);
   assert.equal(keyed.slice(keyed.indexOf('DWLF Block: ')), BLOCK_API_INSTRUCTIONS.slice(BLOCK_API_INSTRUCTIONS.indexOf('DWLF Block: ')), 'only the first sentence differs');

@@ -1,16 +1,16 @@
 {
  "key": "GET /public/v1/series/mvrv?from=2026-11-14",
  "status": 200,
- "recordedAt": "2026-11-19T16:54:36.069Z",
+ "recordedAt": "2026-12-01T11:23:20.818Z",
  "openapi": {
   "version": "1.0.0-draft",
-  "sha256": "8445a70202a71ceaa718efba8b0488fae06af38a057d50550759450c231e9295"
+  "sha256": "080c70fc81d357646f9ffabaa5117c55108e8d11374975c3cc44bac2b69882f5"
  },
  "body": {
   "responseVersion": 1,
-  "asOf": "2026-11-19T16:54:25.620Z",
-  "knowableAt": "2026-11-19T04:45:38.489Z",
-  "summary": "1 series for BTC on DWLF's own data. Recent history only; a free account shows all of it.",
+  "asOf": "2026-12-01T11:10:16.922Z",
+  "knowableAt": "2026-12-01T04:45:38.443Z",
+  "summary": "1 series for BTC on DWLF's own data.",
   "items": [
    {
     "seriesId": "mvrv",
@@ -20,13 +20,18 @@
     "historyFrom": null,
     "id": "mvrv",
     "family": "cost-basis",
-    "date": "2026-11-18",
-    "knowableAt": "2026-11-19T04:45:38.489Z",
-    "summary": "MVRV: 5 daily points to 2026-11-18.",
+    "date": "2026-11-30",
+    "knowableAt": "2026-12-01T04:45:38.443Z",
+    "summary": "MVRV was 1.12 on 30 Nov 2026.",
     "why": [
-     "Knowable from 2026-11-19T04:45:38.489Z."
+     "17 daily points from 14 Nov 2026.",
+     "On 30 Nov 2026, MVRV was lower than on 84% of the 4,330 earlier days held since 22 Jan 2015.",
+     "Knowable from 1 Dec 2026, 04:45 UTC."
     ],
-    "chartUrl": "https://block.dwlf.co.uk/chart/mvrv/?at=2026-11-18",
+    "lines": {
+     "rank": "On 30 Nov 2026, MVRV was lower than on 84% of the 4,330 earlier days held since 22 Jan 2015."
+    },
+    "chartUrl": "https://block.dwlf.co.uk/chart/mvrv/?at=2026-11-30",
     "locked": false,
     "values": {
      "points": [
@@ -49,12 +54,68 @@
       [
        "2026-11-18",
        1.167656
+      ],
+      [
+       "2026-11-19",
+       1.158
+      ],
+      [
+       "2026-11-20",
+       1.105794
+      ],
+      [
+       "2026-11-21",
+       1.13231
+      ],
+      [
+       "2026-11-22",
+       1.146523
+      ],
+      [
+       "2026-11-23",
+       1.149902
+      ],
+      [
+       "2026-11-24",
+       1.12387
+      ],
+      [
+       "2026-11-25",
+       1.136569
+      ],
+      [
+       "2026-11-26",
+       1.137426
+      ],
+      [
+       "2026-11-27",
+       1.125297
+      ],
+      [
+       "2026-11-28",
+       1.122123
+      ],
+      [
+       "2026-11-29",
+       1.11748
+      ],
+      [
+       "2026-11-30",
+       1.123944
       ]
-     ]
+     ],
+     "rank": {
+      "date": "2026-11-30",
+      "since": "2015-01-22",
+      "days": 4330,
+      "above": 3659,
+      "below": 671
+     }
     }
    }
   ],
   "definitions": {},
+  "upgradeUrl": "https://block.dwlf.co.uk/pricing",
   "pricingUrl": "https://api.block.dwlf.co.uk/public/v1/pricing"
  }
 }

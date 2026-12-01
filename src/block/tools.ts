@@ -145,6 +145,53 @@ export function boundedSeries(body: unknown, from: string | undefined): unknown 
   };
 }
 
+// An occurrences answer keeps at most this many items (DWLF-980): every asked type's newest (20 at most) plus the
+// newest of the rest. byType, definitions and window (about 17k characters for 20 types) stay whole beside them.
+export const MAX_OCCURRENCES = 30;
+
+/**
+ * An occurrences body as served when it holds at most MAX_OCCURRENCES items. Otherwise the same envelope, every
+ * top-level field as served (`byType`, `definitions` and `window` whole), with `items` cut to MAX_OCCURRENCES whole
+ * items in upstream order: first each type's newest (so the last time each asked type happened is always there), then
+ * the newest of the others (by `date`, then `knowableAt`, then the later upstream position). So each type keeps its
+ * newest run. ONE added key, `mcpCut`: `matched`, `shown`, `shownByType` (per type: how many shown and the earliest
+ * day shown; `byType.count` is how many there are) and `narrow`. Charter check 2's selection rule holds it to that.
+ */
+export function boundedOccurrences(body: unknown): unknown {
+  if (!isObject(body) || !Array.isArray(body.items) || body.items.length <= MAX_OCCURRENCES) { return body; }
+  const items: unknown[] = body.items;
+  const typeOf = (item: unknown) => (isObject(item) ? String(item.eventType) : '?');
+  const dateOf = (item: unknown) => (isObject(item) && typeof item.date === 'string' ? item.date : '');
+  const when = (item: unknown) => `${dateOf(item)}|${isObject(item) && typeof item.knowableAt === 'string' ? item.knowableAt : ''}`;
+  // Newest first; on a tie the later upstream item (the API lists oldest first).
+  const order = items.map((item, n) => ({ n, at: when(item), type: typeOf(item) }))
+    .sort((a, b) => (a.at === b.at ? b.n - a.n : a.at < b.at ? 1 : -1));
+  const kept = new Set<number>();
+  const typesSeen = new Set<string>();
+  for (const e of order) { if (!typesSeen.has(e.type)) { typesSeen.add(e.type); kept.add(e.n); } }
+  for (const e of order) { if (kept.size >= MAX_OCCURRENCES) { break; } kept.add(e.n); }
+  const shown = items.filter((_, n) => kept.has(n));
+  const shownByType: Record<string, { shown: number; from: string | null }> = {};
+  for (const item of shown) {
+    const t = (shownByType[typeOf(item)] ??= { shown: 0, from: null });
+    t.shown += 1;
+    const date = dateOf(item);
+    if (date && (t.from === null || date < t.from)) { t.from = date; }
+  }
+  return {
+    ...body,
+    items: shown,
+    mcpCut: {
+      matched: items.length,
+      shown: shown.length,
+      shownByType,
+      narrow: `${shown.length} of ${items.length} occurrences, each whole: every asked type's newest, then the newest ` +
+        'of the rest. byType counts and sums up every one (each type\'s line is as served). For the others, ask fewer ' +
+        'types, or pass to (a day before shownByType\'s from) or from and to for a window.',
+    },
+  };
+}
+
 /**
  * Where the catalogue tools keep the catalogue between calls, by `key`: the client's `viewKey` (the credential's
  * SHA-256, or `public`), so one store shared across a host's process can't hand one caller another's plan view.
@@ -192,7 +239,7 @@ export function registerBlockApiTools(server: McpServer, client: BlockApiClient,
     'dwlf_get_series',
     'One daily Bitcoin series from DWLF Block (DWLF\'s own data), by id: for example `price-close`, `realized-price`, ' +
       '`sth-realized-price` or `mvrv` (dwlf_describe_onchain_events lists every series). ' +
-      'Without a key the view covers the last 365 days. The item\'s `from` is its first point; `historyFrom` is set ' +
+      'Without a key, a free on-chain series covers its whole history and `price-close` the last 365 days. The item\'s `from` is its first point; `historyFrom` is set ' +
       'only when the series\' own history, not the view or your `from`, is what limits it (no earlier day exists), ' +
       'and is null otherwise. `from` and `to` (both inclusive) pick a window. ' +
       `At most ${MAX_POINTS} daily points come back, each as served: the newest (up to \`to\`), or with \`from\` ` +
@@ -210,6 +257,30 @@ export function registerBlockApiTools(server: McpServer, client: BlockApiClient,
     },
     async ({ id, from, to }) => {
       try { return reply(boundedSeries(await client.get(`/series/${encodeURIComponent(id)}`, { from, to }), from)); } catch (error) { return failure(error); }
+    },
+  );
+
+  server.tool(
+    'dwlf_get_occurrences',
+    'Every time an on-chain event happened, from DWLF Block (DWLF\'s own data, all history, with or without a key): ' +
+      'for each asked type (`onchain.*` ids, up to 20; dwlf_describe_onchain_events finds them), every day it fired, ' +
+      'oldest first, with how many days later its opposite followed (`values.endedOn`, `endedBy`, `days`; `running` ' +
+      'when it has not yet, `days` then counting to `window.to`). A type with no opposite (a record, a one-off move) ' +
+      'has dates alone. For "how many times" and "how long did the last one last", read `byType`: each asked type\'s ' +
+      '`count`, the day counting starts (`since`) and `summary`, a line to give as it is; "never" is a `count` of 0 ' +
+      'there, never an empty `items`. A type of a family this view does not read is not read: `byType` marks it ' +
+      'locked and names the plan. Counts, dates and durations only, never a price. `from` and `to` (both inclusive) ' +
+      `pick the days. At most ${MAX_OCCURRENCES} items come back, each whole: every asked type's newest, then the ` +
+      'newest of the rest; when there were more, `mcpCut` says so (`matched`, `shownByType`, `narrow`). A refusal ' +
+      '`WINDOW_TOO_WIDE` asks for fewer types or a `from` / `to` window. ' + ENVELOPE,
+    {
+      types: z.array(z.string().min(1)).min(1).max(20)
+        .describe('The on-chain event types: exact ids, 1 to 20 (e.g. ["onchain.mvrv.deep_value.enter"]).'),
+      from: z.string().regex(DAY).optional().describe('The first day to include, YYYY-MM-DD.'),
+      to: z.string().regex(DAY).optional().describe('The last day to include, YYYY-MM-DD: the answer is as of that day.'),
+    },
+    async ({ types, from, to }) => {
+      try { return reply(boundedOccurrences(await client.get('/occurrences', { types: types.join(','), from, to }))); } catch (error) { return failure(error); }
     },
   );
 

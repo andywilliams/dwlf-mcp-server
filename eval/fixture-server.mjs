@@ -9,7 +9,7 @@
  *     only for what it unlocks: `/public/v1/…` is recorded with none; other Block paths need `blockKey` (Bearer),
  *     SPT paths `apiKey` (ApiKey). A request whose key was not given is refused (401) and not saved. Keys are sent
  *     upstream and NEVER written to disk.
- *   - record-time contract (charter check 4): each Block data-route body (catalogue, conditions, events, series) is
+ *   - record-time contract (charter check 4): each Block data-route body (catalogue, conditions, events, series, occurrences) is
  *     checked against the `required` lists in the Block API's own `/public/v1/openapi.json`, fetched once per run,
  *     and against the `knowableAt` rules (envelope.mjs). A body that fails is answered but NOT saved, and is reported
  *     (`contractFailures`) as the Block API's defect. A saved one stores the OpenAPI `info.version` and sha256.

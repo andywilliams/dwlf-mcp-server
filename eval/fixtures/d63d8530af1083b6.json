@@ -1,9 +1,11 @@
 {
  "key": "GET /public/v1/series/no-such-series",
  "status": 404,
- "recordedAt": "2026-11-19T16:54:35.833Z",
+ "recordedAt": "2026-12-01T11:23:20.565Z",
  "body": {
   "error": "NOT_FOUND",
-  "message": "No series no-such-series. GET /public/v1/catalogue lists them."
+  "message": "No series no-such-series. GET /public/v1/catalogue lists them.",
+  "supportUrl": "https://block.dwlf.co.uk/support",
+  "termsUrl": "https://block.dwlf.co.uk/legal/#terms"
  }
 }

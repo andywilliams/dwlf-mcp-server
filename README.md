@@ -8,7 +8,7 @@ Works with Claude Desktop, Cursor, VS Code, and any MCP-compatible client.
 
 | You are | What works | Key |
 |---|---|---|
-| Anyone curious about Bitcoin | **DWLF Block, keyless:** `--profile block`. The 5 Block tools read Bitcoin conditions, events and on-chain series from the public Block API, recent history only. | None. Block accounts aren't open yet (live status: `accounts.open` in [the pricing document](https://api.block.dwlf.co.uk/public/v1/pricing)); once they are, a free account's key (`DWLF_BLOCK_KEY`, from [block.dwlf.co.uk/account](https://block.dwlf.co.uk/account/)) reads the full history. |
+| Anyone curious about Bitcoin | **DWLF Block, keyless:** `--profile block`. The 6 Block tools read Bitcoin conditions, events, on-chain series and every time an on-chain event happened from the public Block API: events from the last 30 days, the free series and the occurrences over all history. | None. Block accounts aren't open yet (live status: `accounts.open` in [the pricing document](https://api.block.dwlf.co.uk/public/v1/pricing)); once they are, a free account's key (`DWLF_BLOCK_KEY`, from [block.dwlf.co.uk/account](https://block.dwlf.co.uk/account/)) reads the full history. |
 | A DWLF platform member | Every tool (`full`), or, for one more release, the larger `block` set with `--block-backend spt`. | A `dwlf_sk_` key from your DWLF account. DWLF is in **private beta**: accounts are invite-only, and sign-up (including `dwlf_register_agent`) is closed for now. |
 
 Set-up for DWLF Block, client by client: [docs/BLOCK.md](docs/BLOCK.md).
@@ -113,15 +113,15 @@ Programmatic registration (`POST https://api.dwlf.co.uk/v2/agent/register`, or t
 |----------|----------|---------|-------------|
 | `DWLF_API_KEY` | Yes, except with `--profile block` | — | Your DWLF API key (`dwlf_sk_...`) |
 | `DWLF_API_URL` | No | `https://api.dwlf.co.uk` | API base URL |
-| `DWLF_BLOCK_BACKEND` | No | `block-api` | For `--profile block` only: `block-api` (the default since 0.78.0) uses the Block API (5 tools, keyless or `DWLF_BLOCK_KEY`). `spt` runs the previous 39 tools on the DWLF platform with `DWLF_API_KEY`, for one more release. The `--block-backend` flag does the same and wins. |
-| `DWLF_BLOCK_KEY` | No | — | On `block-api`: a DWLF Block API key (`dwlfk_...`) for the full history. Without it, the public view (recent history). |
+| `DWLF_BLOCK_BACKEND` | No | `block-api` | For `--profile block` only: `block-api` (the default since 0.78.0) uses the Block API (6 tools, keyless or `DWLF_BLOCK_KEY`). `spt` runs the previous 39 tools on the DWLF platform with `DWLF_API_KEY`, for one more release. The `--block-backend` flag does the same and wins. |
+| `DWLF_BLOCK_KEY` | No | — | On `block-api`: a DWLF Block API key (`dwlfk_...`) for the full history. Without it, the public view (events from the last 30 days; the free series and occurrences over all history). |
 | `BLOCK_API_URL` | No | `https://api.block.dwlf.co.uk` | Block API base URL (e.g. staging). |
 | `DWLF_TOOL_PROFILE` | No | `full` | Tool set: `full` (every tool) or `block` (the Bitcoin subset for DWLF Block). The `--profile <name>` flag does the same and wins. An unknown name stops the server with the reason. |
 
 ### Tool profiles
 
 - **`full`** (default): every tool, as before.
-- **`block`** (the **`block-api`** backend, the default since 0.78.0): 5 tools on the Block API: `dwlf_get_conditions`, `dwlf_get_events`, `dwlf_get_series`, `dwlf_describe_onchain_events` and `dwlf_explain_event`. Works without a key (recent history).
+- **`block`** (the **`block-api`** backend, the default since 0.78.0): 6 tools on the Block API: `dwlf_get_conditions`, `dwlf_get_events`, `dwlf_get_series`, `dwlf_get_occurrences`, `dwlf_describe_onchain_events` and `dwlf_explain_event`. Works without a key (recent history).
 - **`block`** with `--block-backend spt` (the DWLF platform; the rollback, removed in the next minor release): 39 tools for Bitcoin users: the conditions check, on-chain event descriptions, events, custom events, alerts, the academy and quotas. Strategies, backtests, retail, portfolio, trade-journal and metals tools are hidden. Needs a `dwlf_sk_` key. A profile only hides tools: the key's permissions and quotas are the same either way.
 
 Set-up for each client: [docs/BLOCK.md](docs/BLOCK.md).
