@@ -343,7 +343,7 @@ test('dwlf_get_occurrences: one upstream read with types, from / to and latest, 
     await call({ types: ['onchain.busy'], latest: 5 });
     const tooMany = await call({ types: ['onchain.a', 'onchain.b', 'onchain.c'], latest: 11 });
     assert.equal(tooMany.isError, true);
-    assert.match(tooMany.content[0].text, /^latest 11 for 3 types is more than 30 items: ask latest 10 or fewer/);
+    assert.match(tooMany.content[0].text, /^latest 11 for 3 types is more than 30 items: ask latest 10 or fewer, or fewer types \(older ones: leave latest out and narrow from \/ to\)\.$/);
     const refused = await call({ types: ['price.cross'] });
     assert.equal(refused.isError, true);
     assert.match(refused.content[0].text, /^Block API 400: .*NOT_ONCHAIN/);

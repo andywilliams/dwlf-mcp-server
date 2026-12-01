@@ -252,7 +252,7 @@ export function registerBlockApiTools(server: McpServer, client: BlockApiClient,
       const sent = occurrencesLatest(types.length, latest);
       if (sent === null) {
         return { content: [{ type: 'text' as const, text: `latest ${latest} for ${types.length} types is more than ${OCCURRENCE_BUDGET} items: ` +
-          `ask latest ${Math.max(1, Math.floor(OCCURRENCE_BUDGET / types.length))} or fewer, fewer types, or a from / to window.` }], isError: true };
+          `ask latest ${occurrencesLatest(types.length, undefined)} or fewer, or fewer types (older ones: leave latest out and narrow from / to).` }], isError: true };
       }
       try { return reply(await client.get('/occurrences', { types: types.join(','), from, to, latest: String(sent) })); } catch (error) { return failure(error); }
     },
