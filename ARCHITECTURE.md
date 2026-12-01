@@ -90,7 +90,7 @@ is rewritten when `spt` is removed (design D8).*
     change is a public npm release, and the 0.x line means a breaking library change is a minor bump the hosted repo's
     exact pin absorbs. *Not taken:* a second published package (a second release pipeline, a second version to keep in
     step).
-- **~100 `dwlf_*` tools** grouped in 28 modules under `src/tools/` (market-data, ranges, cycle-setups, cycle-windows, divergences, stages, conditions, indicators,
+- **~100 `dwlf_*` tools** grouped in 32 modules under `src/tools/` (market-data, ranges, cycle-setups, cycle-windows, cycle-state, structure, cot, event-catalogue, divergences, stages, conditions, indicators,
   signals, watchlist, symbol-tags, strategies, backtests, portfolio, trades, custom-events,
   evaluations, annotations, trade-plans, symbol-activations, ai-summary, academy, semantic, account,
   subscriptions, onchain-catalogue, explain-event, theses), each wired by `registerAll` in `src/register.ts` via a

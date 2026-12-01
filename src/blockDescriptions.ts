@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SMC_EVENTS_TEXT, EVENT_IDS_SOURCE_TEXT } from './eventsText.js';
 
 /**
  * Block-profile tool wording (DWLF-835; Andy, 12-Nov-2026 17:53). Block describes conditions, never calls, and
@@ -43,6 +44,11 @@ const NOTED_PHRASES: Readonly<Record<string, (shared: string) => string>> = {
   // Block reads an event id inside a sentence as words (dwlf-block-api's charter), so its wording names id families
   // and leaves each id to dwlf_explain_event; retail keeps the engine's ids in the shared text.
   dwlf_get_events: swaps(
+    // SMC ids carry their side in the id, and dwlf_list_event_types is not a Block tool: name the families instead.
+    [SMC_EVENTS_TEXT, 'SMC (smart money concepts, `smc.*`; daily and weekly): order blocks, fair value gaps, structure ' +
+      'breaks, liquidity pools and sweeps, and the premium / discount range (dwlf_explain_event names each id). Order-block ' +
+      'and fair-value-gap rows carry an `smc` block: direction, the zone\'s two price edges, state, fillPercent, touchCount. '],
+    [EVENT_IDS_SOURCE_TEXT, 'dwlf_explain_event describes each id'],
     ['RSI(14): `rsi.exit.overbought` / `rsi.exit.oversold` (back inside 70 / 30), `rsi.midline.bullish` / `rsi.midline.bearish` (a close across 50). ',
       'RSI(14) (`rsi.*`): a move back inside 70 / 30, and a close across 50. '],
     ['Divergence: `rsi.divergence.*` and `dss.divergence.*`, each `{regular,hidden}.{bullish,bearish}` (e.g. `rsi.divergence.regular.bullish`), ' +

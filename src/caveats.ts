@@ -16,7 +16,7 @@ export const HYPOTHETICAL_NOTE =
 export const HYPOTHETICAL_TOOLS: ReadonlySet<string> = new Set([
   'dwlf_get_active_signals', 'dwlf_get_recent_signals', 'dwlf_get_signal_stats', 'dwlf_ai_strategy_performance',
   'dwlf_ai_dashboard', 'dwlf_ai_symbol_brief', 'dwlf_get_backtest_results', 'dwlf_get_backtest_summary',
-  'dwlf_get_skip_outcomes', 'dwlf_get_decision_stats',
+  'dwlf_get_skip_outcomes', 'dwlf_get_decision_stats', 'dwlf_get_signal_track_record',
 ]);
 
 /**

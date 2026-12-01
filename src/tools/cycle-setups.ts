@@ -110,7 +110,8 @@ export function registerCycleSetupTools(server: McpServer, client: DWLFClient) {
     'dwlf_get_setup_transitions',
     'Cycle Setup Screener stage transitions in ONE call — the five `cycle.setup.*` event types ' +
       'merged and pre-grouped into `entered` / `downgraded` / `left`, newest first. ' +
-      'Use this instead of five separate `dwlf_get_events` calls (that endpoint filters one `type` per request). ' +
+      'Use this instead of reading the five types with `dwlf_get_events` (its `types` list reads them in one page, but ' +
+      'ungrouped and with seeded rows mixed in). ' +
       '💡 This is the delta feed: what CHANGED stage, not what currently sits in the screener — ' +
       'for the current standing list use `dwlf_get_cycle_setups`. ' +
       '⚠️ SEEDED ROWS ARE EXCLUDED BY DEFAULT. The first live run of the transitions job seeds the ' +

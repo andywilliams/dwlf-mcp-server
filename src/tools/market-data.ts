@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { DWLFClient, normalizeSymbol } from '../client.js';
+import { SMC_EVENTS_TEXT, EVENT_IDS_SOURCE_TEXT } from '../eventsText.js';
 
 const DEFAULT_CANDLE_LIMIT = 50;
 
@@ -162,15 +163,24 @@ export function registerMarketDataTools(
   // 4. Get indicator events
   server.tool(
     'dwlf_get_events',
-    'Get indicator events (cycle lows/highs, crossovers, breakouts, divergences, etc.). ' +
-      'Filter by a single `symbol` or a `symbols` watchlist, by `type` (e.g. `cycle.low.confirmed`), ' +
-      'by `timeframe` (1d / 4h / 1h — without this the response is dominated by hourly noise), ' +
-      'and by time window via `days` or explicit `fromDate` / `toDate`. ' +
+    'Get indicator events (cycle lows/highs, crossovers, breakouts, divergences, smart money concepts (SMC), etc.). ' +
+      'Filter by a single `symbol` or a `symbols` watchlist, by `types` (several exact ids in ONE call, e.g. an order ' +
+      'block\'s whole lifecycle) or one `type` (e.g. `cycle.low.confirmed`), ' +
+      'by `timeframe` (1w / 1d / 1h — without this the response is dominated by hourly noise), ' +
+      'and by FILED date via `days` or explicit `fromDate` / `toDate` (default: the last 7 days). `limit` defaults to ' +
+      '50 rows, max 200. Type ids are exact (no wildcards: `smc.*` is refused); ' + EVENT_IDS_SOURCE_TEXT + ', ' +
+      'and an id DWLF does not know comes back named in `_meta.unknownTypes`. ' +
+      '⚠️ FILED DATE vs KNOWABLE TIME: a row\'s `date` is the day it is FILED under; `eventTimestamp` is when DWLF could ' +
+      'first know it. Most types file on the bar they fire. These are filed under their PIVOT candle, earlier than they ' +
+      'became knowable: cycle.* pivots, swing pivots (`swing_high_formed`, `swing_low_formed`, `higher_high`, `lower_high`, ' +
+      '`higher_low`, `lower_low`), divergences, `smc.orderBlock.formed`, `smc.liquidity.bsl` and `smc.liquidity.ssl`. ' +
+      'Daily lags are typically 3–10 days and weekly ones can pass 60, so a recent window misses them: query with a ' +
+      '`fromDate` well back (e.g. 120 days for weekly) and quote `eventTimestamp` as when it was knowable. ' +
       '📑 PAGINATION: results are paged. When scoped by `customEventId` or `eventName`, this tool ' +
       'AUTO-FOLLOWS the cursor and gives the event’s COMPLETE history in one call ' +
       '(`filtersApplied.autoPaginated` / `pagesFetched` report what happened) — but you still need to pass a ' +
       'wide `days` (e.g. 2000) or `fromDate`/`toDate`, or the 7-day default caps how far back it looks. ' +
-      'For non-scoped queries a `cursor` in the response means there are MORE pages: follow it (or use a ' +
+      'For non-scoped queries a `cursor` in the response means there are MORE pages: pass it back as `cursor` (or use a ' +
       'tight `fromDate`/`toDate`) before trusting any count or “oldest” date — page 1 holds only the most-recent matches. ' +
       '💡 Events are dated records of what happened: cycle pivots, swing points, MA/EMA crosses and trend-line breaks, ' +
       'each with the price on its date. They describe structure, cycles and breaks, and are not candles; for accounts ' +
@@ -186,6 +196,7 @@ export function registerMarketDataTools(
       '(ADX falls below 20: ranging again), `adx.di.cross.bullish` / `.bearish` (DIs cross while ADX >= 20); each row carries an `adx` block ' +
       '(adx, previousAdx, plusDI, minusDI, threshold). Context (trending vs ranging), not a call, and events only: not builder ' +
       'nodes. Trend starts and fades fire a few times a year per symbol, so pass a wide `days` (e.g. 365) for them. ' +
+      SMC_EVENTS_TEXT +
       'On-chain (`onchain.*`, Bitcoin): only on BTCOC/USD and only daily, so pass `symbol: "BTCOC"` and `timeframe: "1d"`; ' +
       'with no `type` its TA events come too, so name a type to read one (dwlf_describe_onchain_events lists them; ' +
       'dwlf_explain_event gives one type\'s definition and occurrences). When a row became knowable: its `confirmedAt` ' +
@@ -202,47 +213,69 @@ export function registerMarketDataTools(
           'Filter by multiple symbols at once. Each accepts the same shapes as `symbol`. ' +
             'Use this for watchlist queries (e.g. "what cycle lows fired across my watchlist today").'
         ),
+      types: z
+        .array(z.string().min(1))
+        .min(1)
+        .max(50)
+        .optional()
+        .describe(
+          'Several exact event type ids read in ONE call (sent as the API\'s `eventTypes`), e.g. an order block\'s ' +
+            'lifecycle `["smc.orderBlock.formed", "smc.orderBlock.tested", "smc.orderBlock.mitigated"]` or both cycle ' +
+            'sides `["cycle.low.confirmed", "cycle.high.confirmed"]`. A `type` given as well joins the list. ' +
+            'Not with `customEventId` / `eventName` (those read one custom event: use `type`).'
+        ),
       type: z
         .string()
         .optional()
         .describe(
           'Filter by one exact event type id, no wildcards (e.g. `cycle.low.confirmed`, `cycle.high.confirmed`, ' +
-            '`onchain.sth_sopr.lose`, `custom_event`).'
+            '`smc.fvg.formed`, `onchain.sth_sopr.lose`, `custom_event`). For several, use `types`.'
         ),
       timeframe: z
-        .enum(['1w', '1d', '4h', '1h'])
+        .enum(['1w', '1d', '1h'])
         .optional()
         .describe(
           'Filter by candle timeframe. Set it — without it the API answers with ' +
             'mostly hourly events and daily-bar fires get truncated past the limit. ' +
-            'Use `1w` to query weekly cycle events (e.g. for multi-timeframe DCL analysis).'
+            'Use `1w` to query weekly cycle and SMC events (e.g. for multi-timeframe DCL analysis). ' +
+            'Every symbol has daily and weekly events, some hourly; none has 4h.'
         ),
       days: z
         .number()
         .optional()
         .describe(
-          'Restrict to events fired in the last N days (e.g. `5` for the last 5 days). ' +
-            '⚠️ DEFAULT IS 7 DAYS if omitted — anything older is silently hidden. ' +
-            'For historical lookups (verifying old cycle pivots, finding an event that seems to have gone) ' +
-            'pass an explicit larger value like `days: 120` or use `fromDate`/`toDate` for a precise window. ' +
-            'Hit this footgun multiple times across sessions; documenting loudly.'
+          'Restrict to rows FILED in the last N days (their `date`; e.g. `5` for the last 5 days). ' +
+            '⚠️ DEFAULT IS 7 DAYS if omitted — anything filed earlier is hidden. Pivot-filed types (cycle pivots, ' +
+            'swings, divergences, `smc.orderBlock.formed`, `smc.liquidity.*`) are filed under their pivot candle, ' +
+            'days or weeks before they became knowable, so they need a wider window than "recent" suggests. ' +
+            'For historical lookups pass an explicit larger value like `days: 120` or use `fromDate`/`toDate`.'
         ),
       fromDate: z
         .string()
         .optional()
-        .describe('Inclusive lower bound on event date, ISO `YYYY-MM-DD`. Mutually useful with `toDate`.'),
+        .describe('Inclusive lower bound on the FILED date (`date`), ISO `YYYY-MM-DD`. Mutually useful with `toDate`.'),
       toDate: z
         .string()
         .optional()
-        .describe('Inclusive upper bound on event date, ISO `YYYY-MM-DD`.'),
+        .describe('Inclusive upper bound on the FILED date (`date`), ISO `YYYY-MM-DD`.'),
       uniquePerSymbol: z
         .boolean()
         .optional()
         .describe('If true, give only the most recent event per symbol (useful for "latest fire" snapshots).'),
       limit: z
         .number()
+        .int()
+        .min(1)
+        .max(200)
         .optional()
-        .describe('Number of events to give (default: 20).'),
+        .describe('Rows per page (default 50, the API\'s; max 200). More: pass the response\'s `cursor` back.'),
+      cursor: z
+        .string()
+        .optional()
+        .describe(
+          'The `cursor` from the previous page, to read the next one with the same filters. Null in a response ' +
+            'means there are no more pages.'
+        ),
       customEventId: z
         .string()
         .optional()
@@ -262,8 +295,20 @@ export function registerMarketDataTools(
             'Only honoured when `type` is `custom_event`. Useful when you know the name but not the ID.'
         ),
     },
-    async ({ symbol, symbols, type, timeframe, days, fromDate, toDate, uniquePerSymbol, limit, customEventId, eventName }) => {
+    async ({ symbol, symbols, types, type, timeframe, days, fromDate, toDate, uniquePerSymbol, limit, cursor: startCursor, customEventId, eventName }) => {
       try {
+        // Several types go as `eventTypes` (the API then ignores `type`, so a `type` given too joins the list).
+        const typeList = types && types.length > 0 ? [...new Set([...types, ...(type ? [type] : [])])] : undefined;
+        if (typeList && (customEventId || eventName)) {
+          return {
+            content: [{
+              type: 'text',
+              text: '`customEventId` / `eventName` read one custom event\'s fires and need `type: "custom_event"`, not ' +
+                '`types` (the API ignores them for a list of types). Drop `types`, or drop the custom-event filter.',
+            }],
+            isError: true,
+          };
+        }
         const sym = symbol ? normalizeSymbol(symbol) : undefined;
         const symsCsv =
           symbols && symbols.length > 0
@@ -281,13 +326,14 @@ export function registerMarketDataTools(
         // `type: 'custom_event'`, so default `type` to that when scoped and unset
         // — otherwise the filter is ignored and we'd paginate ALL events.
         const scoped = Boolean(customEventId || eventName);
-        const effectiveType = type ?? (scoped ? 'custom_event' : undefined);
+        const effectiveType = typeList ? undefined : type ?? (scoped ? 'custom_event' : undefined);
 
         const fetchPage = (cursor?: string) =>
           client.get('/events', {
             symbol: sym,
             symbols: symsCsv,
             type: effectiveType,
+            eventTypes: typeList ? typeList.join(',') : undefined,
             timeframe,
             days,
             fromDate,
@@ -302,7 +348,7 @@ export function registerMarketDataTools(
             cursor,
           });
 
-        let data = await fetchPage();
+        let data = await fetchPage(startCursor);
         let autoPaginated = false;
         let pagesFetched = 1;
         let pageCapHit = false;
@@ -342,6 +388,7 @@ export function registerMarketDataTools(
         if (sym) filtersApplied.symbol = sym;
         if (symsCsv) filtersApplied.symbols = symsCsv.split(',');
         if (effectiveType) filtersApplied.type = effectiveType;
+        if (typeList) filtersApplied.types = typeList;
         if (timeframe) filtersApplied.timeframe = timeframe;
         if (days !== undefined) filtersApplied.days = days;
         if (fromDate) filtersApplied.fromDate = fromDate;
@@ -349,7 +396,9 @@ export function registerMarketDataTools(
         if (noTimeWindow) {
           filtersApplied.days = 7;
           filtersApplied.defaulted = { days: true };
-          filtersApplied.hint = 'No fromDate/toDate/days supplied — the backend defaults to last 7 days. Older fires are silently hidden. Pass an explicit `days` or fromDate/toDate to widen.';
+          filtersApplied.hint = 'No fromDate/toDate/days supplied — the backend defaults to the last 7 days of FILED dates. ' +
+            'Rows filed earlier are hidden, including pivot-filed ones (cycle pivots, swings, divergences, smc.orderBlock.formed, ' +
+            'smc.liquidity.*) that became knowable inside the window. Pass an explicit `days` or fromDate/toDate to widen.';
         }
         if (limit !== undefined) filtersApplied.limit = limit;
         if (uniquePerSymbol !== undefined) filtersApplied.uniquePerSymbol = uniquePerSymbol;
