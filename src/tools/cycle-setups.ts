@@ -8,10 +8,9 @@ import { DWLFClient, normalizeSymbol } from '../client.js';
  * The scheduled `cycleSetupTransitions` job classifies the universe daily at
  * 04:12 UTC and writes ONE event row per stage change. Writing the row IS
  * publishing the API — the raw transitions are already reachable via
- * `dwlf_get_events`. What that does not give you is a single call: the events
- * endpoint filters ONE `type` per request, so a caller wanting the whole
- * picture burns five round-trips and then has to group them by hand. The
- * morning brief does exactly that, every day.
+ * `dwlf_get_events` (all five in one page with its `types` list). What that
+ * does not give you is the grouping: entered / downgraded / left, with the
+ * seeded bookkeeping rows dropped. The morning brief needs exactly that, every day.
  *
  * This tool is the thin wrapper: five parallel fetches, merged, pre-grouped
  * into entered / downgraded / left, newest first.
@@ -169,8 +168,8 @@ export function registerCycleSetupTools(server: McpServer, client: DWLFClient) {
         const sym = symbol ? normalizeSymbol(symbol) : undefined;
         const effectiveDays = days ?? 7;
 
-        // One request per type — the endpoint filters a single `type` per
-        // call. Run them concurrently; that is the whole point of the tool.
+        // One request per type, run concurrently: each type is followed to
+        // completeness under its own page cap (see the CHARTER NOTE).
         //
         // `allSettled`, not `all`: with `all`, a transient 500 on one type
         // discards the four successful responses, which is strictly worse
