@@ -121,7 +121,7 @@ Programmatic registration (`POST https://api.dwlf.co.uk/v2/agent/register`, or t
 ### Tool profiles
 
 - **`full`** (default): every tool, as before.
-- **`block`** (the **`block-api`** backend, the default since 0.78.0): 6 tools on the Block API: `dwlf_get_conditions`, `dwlf_get_events`, `dwlf_get_series`, `dwlf_get_occurrences`, `dwlf_describe_onchain_events` and `dwlf_explain_event`. Works without a key (recent history).
+- **`block`** (the **`block-api`** backend, the default since 0.78.0): 6 tools on the Block API: `dwlf_get_conditions`, `dwlf_get_events`, `dwlf_get_series`, `dwlf_get_occurrences`, `dwlf_describe_onchain_events` and `dwlf_explain_event`. Works without a key (events from the last 30 days; the free series and occurrences over all history).
 - **`block`** with `--block-backend spt` (the DWLF platform; the rollback, removed in the next minor release): 39 tools for Bitcoin users: the conditions check, on-chain event descriptions, events, custom events, alerts, the academy and quotas. Strategies, backtests, retail, portfolio, trade-journal and metals tools are hidden. Needs a `dwlf_sk_` key. A profile only hides tools: the key's permissions and quotas are the same either way.
 
 Set-up for each client: [docs/BLOCK.md](docs/BLOCK.md).

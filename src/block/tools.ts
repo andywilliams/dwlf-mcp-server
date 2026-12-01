@@ -162,7 +162,11 @@ export function boundedOccurrences(body: unknown): unknown {
   const items: unknown[] = body.items;
   const typeOf = (item: unknown) => (isObject(item) ? String(item.eventType) : '?');
   const dateOf = (item: unknown) => (isObject(item) && typeof item.date === 'string' ? item.date : '');
-  const when = (item: unknown) => `${dateOf(item)}|${isObject(item) && typeof item.knowableAt === 'string' ? item.knowableAt : ''}`;
+  // No date sorts oldest ('' is below every date), as in boundedEvents, so an undated item never stands for a type's newest.
+  const when = (item: unknown) => {
+    const date = dateOf(item);
+    return date === '' ? '' : `${date}|${isObject(item) && typeof item.knowableAt === 'string' ? item.knowableAt : ''}`;
+  };
   // Newest first; on a tie the later upstream item (the API lists oldest first).
   const order = items.map((item, n) => ({ n, at: when(item), type: typeOf(item) }))
     .sort((a, b) => (a.at === b.at ? b.n - a.n : a.at < b.at ? 1 : -1));
@@ -186,8 +190,8 @@ export function boundedOccurrences(body: unknown): unknown {
       shown: shown.length,
       shownByType,
       narrow: `${shown.length} of ${items.length} occurrences, each whole: every asked type's newest, then the newest ` +
-        'of the rest. byType counts and sums up every one (each type\'s line is as served). For the others, ask fewer ' +
-        'types, or pass to (a day before shownByType\'s from) or from and to for a window.',
+        'of the rest. byType counts and sums up every one (each type\'s line is as served). For a type\'s earlier ones, ' +
+        'ask that type alone with to set to the day before its own from in shownByType, or pass from and to for a window.',
     },
   };
 }
@@ -333,7 +337,8 @@ function registerCatalogueTools(server: McpServer, client: BlockApiClient, cache
       'At most 40 items come back; `matched` says how many matched (narrow with `family`, `eventType` or more words). ' +
       'The catalogue-wide `summary` covers every item; an item\'s own `summary` gives its plan status, and its meaning is ' +
       'under its id in `definitions`. For ' +
-      'one event type\'s recent occurrences use dwlf_explain_event; for a series\' values, dwlf_get_series. ' + ENVELOPE,
+      'one event type\'s recent occurrences use dwlf_explain_event; for every time an on-chain type happened over all ' +
+      'history, and how long each lasted, dwlf_get_occurrences; for a series\' values, dwlf_get_series. ' + ENVELOPE,
     {
       family: z.string().optional().describe('One family, e.g. "cost-basis", "mining", "cycles", "indicators".'),
       search: z.string().optional().describe('Words to find in an id, name or definition, e.g. "hash ribbon".'),
@@ -379,7 +384,8 @@ function registerCatalogueTools(server: McpServer, client: BlockApiClient, cache
       '30 days; without a key, nothing earlier, and with a key `from` reaches back as far as the plan\'s history; ' +
       'narrow with `from` / `to`), as the Block API gave them. ' +
       capSentence('`occurrences.mcpCut`', '`from` / `to`') + 'If the occurrences could not be read, ' +
-      '`occurrencesUnavailable` says why instead: never read that as "it has not fired". Use ' +
+      '`occurrencesUnavailable` says why instead: never read that as "it has not fired". For every time an on-chain ' +
+      'type happened over all history (counts and how long each lasted), use dwlf_get_occurrences. Use ' +
       'dwlf_describe_onchain_events to find an id. ' + ENVELOPE,
     {
       eventType: z.string().min(1).describe('One exact event type id, e.g. "onchain.sth_sopr.lose".'),

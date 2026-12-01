@@ -14,7 +14,7 @@
      "from": "2023-07-26"
     }
    },
-   "narrow": "30 of 114 occurrences, each whole: every asked type's newest, then the newest of the rest. byType counts and sums up every one (each type's line is as served). For the others, ask fewer types, or pass to (a day before shownByType's from) or from and to for a window."
+   "narrow": "30 of 114 occurrences, each whole: every asked type's newest, then the newest of the rest. byType counts and sums up every one (each type's line is as served). For a type's earlier ones, ask that type alone with to set to the day before its own from in shownByType, or pass from and to for a window."
   }
  },
  "selection": [

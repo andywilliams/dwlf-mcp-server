@@ -318,10 +318,17 @@ test('a long occurrences answer (DWLF-980): every asked type\'s newest, then the
   assert.deepEqual(selectionFailures(out, [body]), []);
   assert.deepEqual(sentenceFailures(out.mcpCut.narrow), []);
   assert.match(out.mcpCut.narrow, /^30 of 41 occurrences, each whole: every asked type's newest, then the newest of the rest\. byType counts/);
+  assert.match(out.mcpCut.narrow, /ask that type alone with to set to the day before its own from in shownByType/, 'paging is per type, never one shared to');
   assert.equal(body.items.length, 41, 'the upstream body is not changed');
   // On a tie (same date and time) the later upstream item is newer, as with events.
   const tie = occurrencesBody(Array.from({ length: 31 }, (_, n) => ({ ...occurrence('onchain.busy', day(1)), id: `t${n}` })));
   assert.deepEqual(boundedOccurrences(tie).items.map((i) => i.id), tie.items.slice(1).map((i) => i.id));
+  // An item with no date sorts oldest, as in boundedEvents: it never stands for its type's newest.
+  const undated = occurrencesBody([{ ...occurrence('onchain.busy', day(0)), date: undefined, id: 'no-date' },
+    ...Array.from({ length: 30 }, (_, n) => occurrence('onchain.busy', day(n + 1)))]);
+  const cutUndated = boundedOccurrences(undated);
+  assert.equal(cutUndated.items.some((i) => i.id === 'no-date'), false, 'the undated item is the one cut');
+  assert.equal(cutUndated.items.at(-1).date, day(30), 'the type\'s real newest is kept');
   // At or under the cap, and anything that isn't an items list, pass through as is.
   const small = occurrencesBody([occurrence('onchain.busy', day(1)), occurrence('onchain.rare', day(2))]);
   const thirty = occurrencesBody(Array.from({ length: 30 }, (_, n) => occurrence('onchain.busy', day(n))));

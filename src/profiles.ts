@@ -139,7 +139,7 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
   (signedIn
     ? 'This connection reads DWLF Block with an API key: what it reads follows that key\'s plan. '
     : 'This connection has no API key: it reads DWLF Block\'s public view: events from the last 30 days, the free ' +
-      'on-chain series and every occurrence over all of their history. ') +
+      'on-chain series and every occurrence of the free families over all of their history. ') +
   'DWLF Block: Bitcoin conditions, not calls. Start with dwlf_get_conditions for where Bitcoin is now, then ' +
   'dwlf_get_events for what happened and when, dwlf_get_series for one measure over time, and dwlf_get_occurrences ' +
   'for every time an on-chain event happened and how long each lasted. Find an event type or ' +
