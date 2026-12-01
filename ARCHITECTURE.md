@@ -327,11 +327,14 @@ A reviewer should be able to test a diff against each of these:
      whole, held by plain containment. No `mcpCut`, no `selects`. Why the budget: twenty open types read at once are
      ~616k characters. Its data family's envelope is "knowable from the read" (the Block API's documented rule for this
      route), so `envelope.mjs` exempts it from "the envelope is the latest item's"; every other `knowableAt` rule
-     applies. A test refuses `selects` on any tool but the three above.
+     applies. A test refuses `selects` on any tool but the three above. No local backstop is kept: the bound is the
+     Block API's (live on staging and production), and a rollback of #98 would come with an MCP release restoring the
+     cut. An over-budget `latest` is refused with the reason rather than clamped, so the agent never reads a smaller
+     answer than it asked for without being told.
      **What these exceptions add up to (30-Nov):** for the Block API tools, invariant 2 reads *as served, or a bounded
      selection of it that says so*: whole items or whole points, every other field as served, and the cut named in one
-     added key, `mcpCut`. Each tool's rule (`selectionFailures`, `seriesCutFailures`) checks that for its shape; only
-     `dwlf_get_conditions` is plain containment. The recordings are keyless and short, so the cut paths are held by
+     added key, `mcpCut`. Each tool's rule (`selectionFailures`, `seriesCutFailures`) checks that for its shape;
+     `dwlf_get_conditions` and (since 0.78.3) `dwlf_get_occurrences` are plain containment. The recordings are keyless and short, so the cut paths are held by
      unit tests (a full keyed history is ~310k characters in a public repo), not by replay. Since Block API #94 (1-Dec)
      a keyless series read reaches all history too: a series recording stays a short one (no full value history is
      committed to this public repo). The occurrences recordings hold dates and durations, never a value.
