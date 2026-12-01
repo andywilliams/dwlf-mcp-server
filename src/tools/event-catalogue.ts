@@ -1,12 +1,19 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { DWLFClient, normalizeSymbol } from '../client.js';
+import { PIVOT_FILED_TYPES_TEXT } from '../eventsText.js';
 
 type CatalogueRow = { type?: string; module?: string; label?: string; description?: string; direction?: string; revisionClass?: string };
 
 /**
  * The event-type catalogue and the on-chain point-in-time read (DWLF-1011). Pass-through reads of
- * GET /v2/meta/events and GET /v2/onchain/events/as-of; the catalogue is only filtered and trimmed here.
+ * GET /v2/meta/events and GET /v2/onchain/events/as-of.
+ *
+ * The catalogue answer is the backend body with `events` narrowed (prefix / module, and descriptions dropped from the
+ * unfiltered list, which is otherwise too large for an agent's context) and `count` matching it; `filtersApplied` says
+ * what was done and how many types the whole catalogue holds. Every other backend field passes through. Narrowing
+ * `events` is an exception to invariant 2, scoped to this tool (ARCHITECTURE.md); it moves to query parameters if SPT
+ * gives /v2/meta/events a filter.
  */
 export function registerEventCatalogueTools(server: McpServer, client: DWLFClient) {
   server.tool(
@@ -17,8 +24,8 @@ export function registerEventCatalogueTools(server: McpServer, client: DWLFClien
       '21 smart money concepts types, `cycle.`, `rsi.divergence.`) or `module`. Each row\'s `description` comes with a ' +
       'filter or `withDescriptions: true` (the whole catalogue with descriptions is large). Type ids are exact: ' +
       'dwlf_get_events refuses wildcards, so take the ids from here. Where a row is FILED is in dwlf_get_events: ' +
-      'pivot-filed types (cycle pivots, swings, divergences, smc.orderBlock.formed, smc.liquidity.bsl / .ssl) are dated ' +
-      'at their pivot candle whatever a description says. On-chain types are in dwlf_describe_onchain_events too, and ' +
+      'pivot-filed types (' + PIVOT_FILED_TYPES_TEXT + ') are dated at their pivot candle whatever a description says.' +
+      ' On-chain types are in dwlf_describe_onchain_events too, and ' +
       'dwlf_explain_event gives one type in depth.',
     {
       prefix: z
@@ -34,21 +41,25 @@ export function registerEventCatalogueTools(server: McpServer, client: DWLFClien
     },
     async ({ prefix, module, withDescriptions }) => {
       try {
-        const data = await client.get<{ events?: CatalogueRow[]; revisionTaxonomy?: unknown }>('/meta/events');
+        const data = await client.get<Record<string, unknown> & { events?: CatalogueRow[] }>('/meta/events');
         const all = Array.isArray(data?.events) ? data.events : [];
         const rows = all.filter((e) => (!prefix || String(e.type ?? '').startsWith(prefix))
           && (!module || e.module === module));
         const describe = withDescriptions ?? Boolean(prefix || module);
         const events = describe ? rows : rows.map(({ description: _description, ...rest }) => rest);
         const body = {
+          ...(data && typeof data === 'object' ? data : {}),
           count: events.length,
-          catalogueCount: all.length,
-          ...(prefix || module ? { filter: { ...(prefix ? { prefix } : {}), ...(module ? { module } : {}) } } : {}),
-          ...(rows.length === 0 && (prefix || module)
-            ? { hint: 'Nothing matches: check the prefix (ids are case-sensitive, e.g. `smc.orderBlock.`) or call with no filter.' }
-            : {}),
           events,
-          revisionTaxonomy: data?.revisionTaxonomy,
+          filtersApplied: {
+            ...(prefix ? { prefix } : {}),
+            ...(module ? { module } : {}),
+            descriptions: describe,
+            catalogueCount: all.length,
+            ...(rows.length === 0 && (prefix || module)
+              ? { hint: 'Nothing matches: check the prefix (ids are case-sensitive, e.g. `smc.orderBlock.`) or call with no filter.' }
+              : {}),
+          },
         };
         return { content: [{ type: 'text', text: JSON.stringify(body, null, 2) }] };
       } catch (error) {

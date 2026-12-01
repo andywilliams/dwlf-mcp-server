@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { DWLFClient, normalizeSymbol } from '../client.js';
-import { SMC_EVENTS_TEXT, EVENT_IDS_SOURCE_TEXT } from '../eventsText.js';
+import { SMC_EVENTS_TEXT, EVENT_IDS_SOURCE_TEXT, PIVOT_FILED_TYPES_TEXT } from '../eventsText.js';
 
 const DEFAULT_CANDLE_LIMIT = 50;
 
@@ -172,8 +172,7 @@ export function registerMarketDataTools(
       'and an id DWLF does not know comes back named in `_meta.unknownTypes`. ' +
       '⚠️ FILED DATE vs KNOWABLE TIME: a row\'s `date` is the day it is FILED under; `eventTimestamp` is when DWLF could ' +
       'first know it. Most types file on the bar they fire. These are filed under their PIVOT candle, earlier than they ' +
-      'became knowable: cycle.* pivots, swing pivots (`swing_high_formed`, `swing_low_formed`, `higher_high`, `lower_high`, ' +
-      '`higher_low`, `lower_low`), divergences, `smc.orderBlock.formed`, `smc.liquidity.bsl` and `smc.liquidity.ssl`. ' +
+      'became knowable: ' + PIVOT_FILED_TYPES_TEXT + '. ' +
       'Daily lags are typically 3–10 days and weekly ones can pass 60, so a recent window misses them: query with a ' +
       '`fromDate` well back (e.g. 120 days for weekly) and quote `eventTimestamp` as when it was knowable. ' +
       '📑 PAGINATION: results are paged. When scoped by `customEventId` or `eventName`, this tool ' +
@@ -245,9 +244,9 @@ export function registerMarketDataTools(
         .optional()
         .describe(
           'Restrict to rows FILED in the last N days (their `date`; e.g. `5` for the last 5 days). ' +
-            '⚠️ DEFAULT IS 7 DAYS if omitted — anything filed earlier is hidden. Pivot-filed types (cycle pivots, ' +
-            'swings, divergences, `smc.orderBlock.formed`, `smc.liquidity.*`) are filed under their pivot candle, ' +
-            'days or weeks before they became knowable, so they need a wider window than "recent" suggests. ' +
+            '⚠️ DEFAULT IS 7 DAYS if omitted — anything filed earlier is hidden. Pivot-filed types (' + PIVOT_FILED_TYPES_TEXT +
+            ') are filed under their pivot candle, days or weeks before they became knowable, so they need a wider ' +
+            'window than "recent" suggests. ' +
             'For historical lookups pass an explicit larger value like `days: 120` or use `fromDate`/`toDate`.'
         ),
       fromDate: z
@@ -397,8 +396,8 @@ export function registerMarketDataTools(
           filtersApplied.days = 7;
           filtersApplied.defaulted = { days: true };
           filtersApplied.hint = 'No fromDate/toDate/days supplied — the backend defaults to the last 7 days of FILED dates. ' +
-            'Rows filed earlier are hidden, including pivot-filed ones (cycle pivots, swings, divergences, smc.orderBlock.formed, ' +
-            'smc.liquidity.*) that became knowable inside the window. Pass an explicit `days` or fromDate/toDate to widen.';
+            'Rows filed earlier are hidden, including pivot-filed ones (' + PIVOT_FILED_TYPES_TEXT + ') that became knowable ' +
+            'inside the window. Pass an explicit `days` or fromDate/toDate to widen.';
         }
         if (limit !== undefined) filtersApplied.limit = limit;
         if (uniquePerSymbol !== undefined) filtersApplied.uniquePerSymbol = uniquePerSymbol;

@@ -116,13 +116,14 @@ test('dwlf_list_event_types filters by prefix and drops descriptions only for th
   const { call } = setup(registerEventCatalogueTools, () => catalogue);
   const smc = JSON.parse((await call('dwlf_list_event_types', { prefix: 'smc.' })).content[0].text);
   assert.deepEqual(smc.events, [catalogue.events[0]]);
-  assert.equal(smc.catalogueCount, 2);
+  assert.equal(smc.filtersApplied.catalogueCount, 2);
+  assert.deepEqual(smc.revisionTaxonomy, { version: 1 }, 'other backend fields pass through');
   const all = JSON.parse((await call('dwlf_list_event_types', {})).content[0].text);
   assert.equal(all.count, 2);
   assert.ok(all.events.every((e) => !('description' in e)));
   const none = JSON.parse((await call('dwlf_list_event_types', { prefix: 'smc.*' })).content[0].text);
   assert.equal(none.count, 0);
-  assert.ok(none.hint);
+  assert.ok(none.filtersApplied.hint);
 });
 
 test('dwlf_get_onchain_events_as_of defaults to BTCOC and sends types as eventTypes', async () => {

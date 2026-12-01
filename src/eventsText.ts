@@ -17,3 +17,12 @@ export const SMC_EVENTS_TEXT =
 
 /** Where dwlf_get_events sends an agent for the exact ids (a tool Block hides, so Block rewords it). */
 export const EVENT_IDS_SOURCE_TEXT = 'dwlf_list_event_types lists every id';
+
+/**
+ * The event types filed under their PIVOT candle (SPT llms.txt, "FILED DATE vs KNOWABLE TIME"; the jobs'
+ * PIVOT_FILED_EVENT_TYPES). Written once here and used by every description that needs it. Retire it for the
+ * catalogue's own field when /v2/meta/events serves one (`filedBy`, discoverability T5).
+ */
+export const PIVOT_FILED_TYPES_TEXT = 'cycle.* pivots, swing pivots (`swing_high_formed`, `swing_low_formed`, `higher_high`, ' +
+  '`lower_high`, `higher_low`, `lower_low`), divergences (`rsi.divergence.*`, `dss.divergence.*`), `smc.orderBlock.formed`, ' +
+  '`smc.liquidity.bsl` and `smc.liquidity.ssl`';

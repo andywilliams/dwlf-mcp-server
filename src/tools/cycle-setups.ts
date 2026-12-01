@@ -24,8 +24,14 @@ import { DWLFClient, normalizeSymbol } from '../client.js';
  * Top-level it necessarily does NOT: this call merges FIVE backend responses,
  * so there is no single envelope to preserve — grouping them is the entire
  * reason the tool exists. Recorded as a deliberate exception rather than
- * drift. If a future backend endpoint returns all five types in one response,
- * this wrapper should be deleted in favour of passing that through.
+ * drift. DWLF-1011: /v2/events now returns several types in one response
+ * (`eventTypes`, dwlf_get_events `types`), so the "one response" trigger has
+ * fired, and the tool stays for what that response does not do: grouping by
+ * stage change and dropping the seeded bookkeeping rows. The fetches stay per
+ * type on purpose: each type is cursor-followed to completeness under its own
+ * page cap, so a busy type cannot crowd a sparse one out of a shared page and
+ * `truncatedTypes` can name the one that hit the cap. Delete it if SPT serves
+ * the grouped, seed-free feed itself.
  */
 
 /** Stage-entry events, ranked best → worst (mirrors STAGE_RANK in the job). */
