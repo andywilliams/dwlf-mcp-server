@@ -65,7 +65,7 @@ const NOTED_PHRASES: Readonly<Record<string, (shared: string) => string>> = {
       '(enters below 20 / above 80), `dss.exit.oversold` / `dss.exit.overbought` (leaves that zone). Weekly rows (`timeframe: "1w"`) are filed under the ' +
       'week\'s Monday and knowable at the week\'s close. ',
     'DSS (daily and weekly; a row\'s `eventType` is its exact id): a cross of its smoothed line, one id per direction (`dss.cross.`, the side word last), ' +
-      'entries below 20 and above 80 (`dss.level.oversold`, `dss.level.overbought`), and a move back out of either zone, one id each (`dss.`, then ' +
+      'entries below 20 and above 80 (`dss.level.oversold`, `dss.level.overbought`), and a move back out of either zone (one id per zone, ending ' +
       '`.oversold` or `.overbought`). Weekly rows (`timeframe: "1w"`) are filed under the week\'s Monday and knowable at the week\'s close. '],
     ['ADX / DMI (daily, Wilder 14): `adx.trend.started.bullish` / `.bearish` (ADX rises to 25; side from the DIs), `adx.trend.faded` ' +
       '(ADX falls below 20: ranging again), `adx.di.cross.bullish` / `.bearish` (DIs cross while ADX >= 20); ',

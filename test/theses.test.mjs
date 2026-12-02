@@ -233,7 +233,8 @@ test('★ dwlf_thesis_guide: what, benefits, limits, rules, workflow, glossary a
   assert.match(g.glossary.window_closes, /A low inside the window that confirms after the close but by the decision point still counts/);
   // DWLF-1017: the DSS events, and the recipe that still works when the DSS is already below 20 at saving.
   assert.match(g.glossary.engine_event, /DSS events/);
-  assert.match(g.glossary.engine_event, /already below 20 when the thesis is saved, one step dss\.cross\.bullish/);
+  assert.match(g.glossary.engine_event, /no value filter/);
+  assert.match(g.glossary.engine_event, /no exact "cross up while below 20" event yet/);
   const create = z.object(tools.get('dwlf_create_thesis').schema).strict();
   const TYPES = ['pivot_confirmed', 'close_vs_level', 'window_opens', 'window_closes', 'trendline_break', 'engine_event', 'manual'];
   for (const ex of g.examples) {
