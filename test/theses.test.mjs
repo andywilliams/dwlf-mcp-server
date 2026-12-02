@@ -231,7 +231,7 @@ test('★ dwlf_thesis_guide: what, benefits, limits, rules, workflow, glossary a
   assert.equal(g.examples.length, 4);
   assert.match(g.rules.join(' '), /window_closes voids a thesis by time: an invalidation only, and optional/);
   assert.match(g.glossary.window_closes, /A low inside the window that confirms after the close but by the decision point still counts/);
-  // DWLF-1017: the DSS events, and the recipe that still works when the DSS is already below 20 at saving.
+  // DWLF-1017: the DSS events, stated without a value filter (the exact cross-up-below-20 event is DWLF-1019).
   assert.match(g.glossary.engine_event, /DSS events/);
   assert.match(g.glossary.engine_event, /no value filter/);
   assert.match(g.glossary.engine_event, /no exact "cross up while below 20" event yet/);
