@@ -59,6 +59,10 @@ test('dwlf_get_events: the description names the SMC families, the smc block and
   }
   assert.deepEqual(schema.timeframe.unwrap().options, ['1w', '1d', '1h']);
   assert.ok(!/fired in the last/.test(schema.days.description), 'days is worded as the filed date');
+  // DWLF-1017: the DSS ids, on daily and weekly, with the weekly dating rule.
+  for (const phrase of ['DSS (daily and weekly)', 'dss.cross.bullish', 'dss.level.oversold', 'dss.exit.oversold', 'knowable at the week\'s close']) {
+    assert.ok(description.includes(phrase), phrase);
+  }
 });
 
 test('dwlf_get_cycle_state and dwlf_get_watchlist_setups read /cycles/state and /cycles/setups; state points at the windows tool', async () => {

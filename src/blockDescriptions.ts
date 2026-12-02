@@ -61,6 +61,12 @@ const NOTED_PHRASES: Readonly<Record<string, (shared: string) => string>> = {
       'compare price with RSI(14) or DSS at consecutive confirmed daily cycle lows (bullish) or highs (bearish). ',
     'Divergence (ids: `rsi.divergence.` or `dss.divergence.`, then `regular` or `hidden`, then the side word; a row\'s `eventType` is its exact id) ' +
       'compares price with RSI(14) or DSS at two consecutive confirmed daily cycle lows, or at two highs. '],
+    ['DSS (daily and weekly): `dss.cross.bullish` / `dss.cross.bearish` (the DSS line crosses its signal line), `dss.level.oversold` / `dss.level.overbought` ' +
+      '(enters below 20 / above 80), `dss.exit.oversold` / `dss.exit.overbought` (leaves that zone). Weekly rows (`timeframe: "1w"`) are filed under the ' +
+      'week\'s Monday and knowable at the week\'s close. ',
+    'DSS (daily and weekly; a row\'s `eventType` is its exact id): a cross of its smoothed line, one id per direction (`dss.cross.`, the side word last), ' +
+      'entries below 20 and above 80 (`dss.level.oversold`, `dss.level.overbought`), and a move back out of either zone, one id each (`dss.`, then ' +
+      '`.oversold` or `.overbought`). Weekly rows (`timeframe: "1w"`) are filed under the week\'s Monday and knowable at the week\'s close. '],
     ['ADX / DMI (daily, Wilder 14): `adx.trend.started.bullish` / `.bearish` (ADX rises to 25; side from the DIs), `adx.trend.faded` ' +
       '(ADX falls below 20: ranging again), `adx.di.cross.bullish` / `.bearish` (DIs cross while ADX >= 20); ',
     'ADX / DMI (daily, Wilder 14; `adx.*`): a trend start, one id per side (ADX rises to 25; side from the DIs), `adx.trend.faded` ' +
