@@ -189,6 +189,9 @@ export function registerMarketDataTools(
       'Divergence: `rsi.divergence.*` and `dss.divergence.*`, each `{regular,hidden}.{bullish,bearish}` (e.g. `rsi.divergence.regular.bullish`), ' +
       'compare price with RSI(14) or DSS at consecutive confirmed daily cycle lows (bullish) or highs (bearish). Each row carries a `divergence` ' +
       'block (both pivots\' prices, both oscillator readings, barsBetween); it is dated by the later pivot and knowable at `eventTimestamp`. ' +
+      'DSS (daily AND weekly): `dss.cross.*` (the DSS line crosses its smoothed line, up or down), `dss.level.oversold` / `.overbought` (enters below 20 / above 80), ' +
+      'and a pair when it leaves those zones (ids in /v2/meta/events). Weekly rows (`timeframe: "1w"`) are filed under the week\'s Monday and knowable at the week\'s close; ' +
+      'a weekly cross up from oversold = `dss.level.oversold`, then the upward `dss.cross.*`, on 1w. ' +
       'SMA reclaim / loss (daily): `sma.reclaimed` / `sma.lost` on the 50, 100 and 200-day SMA (`length` on the row): two closes in a row ' +
       'on the other side, each at least half an ATR beyond the average, so a one-day poke through it (`sma.cross.*`) is not one. ' +
       'ADX / DMI (daily, Wilder 14): `adx.trend.started.bullish` / `.bearish` (ADX rises to 25; side from the DIs), `adx.trend.faded` ' +

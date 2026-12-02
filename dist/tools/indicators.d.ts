@@ -7,7 +7,7 @@ type MaPoint = {
 };
 export declare function withLatestMovingAverages(data: unknown): {
     latest: Record<string, MaPoint>;
-    missing: string[];
+    missing: string[] | null;
 };
 export declare function registerIndicatorTools(server: McpServer, client: DWLFClient): void;
 export {};

@@ -100,7 +100,7 @@ const stepConditionTypes = [
   z.looseObject({ type: z.literal('trendline_break'), id: idField, label, symbol: symbolField, timeframe, direction: z.enum(['bullish', 'bearish']) }),
   z.looseObject({
     type: z.literal('engine_event'), id: idField, label, symbol: symbolField, timeframe,
-    eventType: z.string().describe('One of the allow-list in dwlf_list_thesis_condition_types (e.g. cycle.low.higher_low).'),
+    eventType: z.string().describe('One of the allow-list in dwlf_list_thesis_condition_types (e.g. cycle.low.higher_low, or dss.cross.bullish on weekly).'),
   }),
   z.looseObject({ type: z.literal('manual'), id: idField, label: z.string().describe('What you will mark (required).'), symbol: symbolField }),
 ] as const;

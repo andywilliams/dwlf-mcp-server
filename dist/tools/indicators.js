@@ -26,10 +26,14 @@ export function withLatestMovingAverages(data) {
             }
         }
     }
+    // DWLF-917: for a key not licensed for raw prices the backend nulls every value and says so in `valuesWithheld`
+    // (an MA series gives the closes back). Withheld is not missing, and an empty list would read as complete, so
+    // `missing` is null then: not applicable.
+    const withheld = Boolean(data.valuesWithheld);
     return {
         ...data,
         latest,
-        missing: MA_TYPES.filter((t) => !latest[t]),
+        missing: withheld ? null : MA_TYPES.filter((t) => !latest[t]),
     };
 }
 export function registerIndicatorTools(server, client) {
@@ -37,6 +41,10 @@ export function registerIndicatorTools(server, client) {
     server.tool('dwlf_get_indicators', 'Get the stored DAILY moving averages for a symbol: SMA and EMA at 10, 20, 50, 100 and 200 periods ' +
         '(computed nightly from daily closes). `latest` holds the most recent value of each, with its date; ' +
         '`missing` lists any average with no stored value. ' +
+        'Moving-average values give the daily closes back exactly, so they are licensed like raw candles: with an API key ' +
+        'that is not licensed for raw prices every value is null and `valuesWithheld` says why (`latest` is then empty and ' +
+        '`missing` is null). Then use dwlf_get_regime for the trend read (built from EMA alignment and price against the EMAs), and dwlf_get_events ' +
+        '(`ema.cross.*`, `sma.cross.*`, `sma.reclaimed` / `sma.lost`) for crosses, reclaims and losses. ' +
         'The backend response (`indicators`: rows grouped by average, each with its daily `data` points) is returned as is, ' +
         'with `latest` and `missing` added. ' +
         'This is the only indicator data stored as values: there is no RSI, MACD or Bollinger value series, and ' +
@@ -54,7 +62,7 @@ export function registerIndicatorTools(server, client) {
             .min(1)
             .max(250)
             .optional()
-            .describe('Daily values to return per average (default 1 = latest only; max 250).'),
+            .describe('Daily values to give per average (default 1 = latest only; max 250).'),
     }, async ({ symbol, days }) => {
         try {
             const sym = normalizeSymbol(symbol);
@@ -83,7 +91,10 @@ export function registerIndicatorTools(server, client) {
     server.tool('dwlf_get_trendlines', 'Get the automatically detected trendlines for a symbol on one timeframe (daily by default; weekly; ' +
         'hourly only for symbols with 1h data). Each line carries its type (support/resistance), its two anchors ' +
         '(date + price), slope and whether it is still active. Breaks of these lines are the ' +
-        '`trendline_break_*` / `trendline_breach_*` events in dwlf_get_events.', {
+        '`trendline_break_*` / `trendline_breach_*` events in dwlf_get_events. ' +
+        'Weekly lines are not stored for every symbol yet (BTCOC/USD has daily lines only): an empty weekly list means ' +
+        '"none stored", not "no trend". The engine\'s weekly detection still emits weekly `trendline_break_*` events ' +
+        '(for BTCOC/USD too), so read those with dwlf_get_events.', {
         symbol: z
             .string()
             .describe('Trading symbol — accepts BTC, BTC/USD, BTC-USD, BTCUSD, or stock tickers like AAPL, TSLA'),
