@@ -18,9 +18,10 @@ export function registerCycleStateTools(server: McpServer, client: DWLFClient) {
     'The cycle ENGINE\'s live state for one symbol and timeframe, per side (GET /v2/cycles/state): what the engine is ' +
       'tracking now, not the record. The record is the published `cycle.{low,high}.confirmed` events (dwlf_get_events), ' +
       'and THE timing window is `dwlf_get_cycle_windows`: the stored window the chart draws. Read the window there, not ' +
-      'here. Read each side\'s `source`: `window-store` = its `quantiles` mirror that stored window (weekly today); ' +
-      '`state-row` = they are the engine\'s own gap buffer, in trading bars, and can differ from the chart by weeks ' +
-      '(daily and hourly today), so never quote those as the window.\n\n' +
+      'here. Read each side\'s `source`: `window-store` (weekly and daily) = its `quantiles` and `window` mirror that ' +
+      'stored window, in bars (trading candles on daily); `engineQuantiles` beside them is the engine\'s own gap buffer, ' +
+      'which can differ from the chart by weeks, so never quote it as the window. `state-row` (hourly) = `quantiles` ARE ' +
+      'that engine buffer. `windowUnavailable` on a daily side = its window read failed (unknown, not absent).\n\n' +
       'Use it for "is a low forming right now?": `low.live` / `high.live` is the pivot the engine is tracking. It can ' +
       'change or be withdrawn on the next run and NEVER counts as a confirmation. Its `status`: `provisional` | ' +
       '`developing` (in flight), or engine-confirmed but not (yet, or ever) in the record: `provisional-live` on daily ' +
