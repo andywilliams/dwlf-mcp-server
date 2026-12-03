@@ -78,6 +78,10 @@ test('dwlf_get_cycle_state and dwlf_get_watchlist_setups read /cycles/state and 
     { path: '/cycles/setups', params: { recencyBars: '5' } },
   ]);
   assert.ok(tools.get('dwlf_get_cycle_state').description.includes('dwlf_get_cycle_windows'));
+  // DWLF-1015: daily serves the stored window too; the engine buffer is engineQuantiles, never the window.
+  for (const phrase of ['`window-store` (weekly and daily)', '`engineQuantiles`', '`state-row` (hourly)', '`windowUnavailable`']) {
+    assert.ok(tools.get('dwlf_get_cycle_state').description.includes(phrase), phrase);
+  }
 });
 
 test('dwlf_get_swings and dwlf_get_fib_levels pick their route from timeframe / source', async () => {
