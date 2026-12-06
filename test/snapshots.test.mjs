@@ -121,10 +121,10 @@ test('mcpLayer pins a keyed map narrowed to whole upstream entries by its keys, 
 test('busy-and-locked: its recording still holds a type locked on the Free plan', () => {
   const { calls } = readJson(join(evalDir, 'calls', 'occurrences.json'));
   const { types } = calls.find((c) => c.id === 'busy-and-locked').args;
-  const recordings = readdirSync(join(evalDir, 'fixtures')).map((f) => readJson(join(evalDir, 'fixtures', f))).filter((f) => {
+  const want = [...types].sort().join(',');
+  const recordings = readdirSync(join(evalDir, 'fixtures')).filter((f) => f.endsWith('.json')).map((f) => readJson(join(evalDir, 'fixtures', f))).filter((f) => {
     const url = new URL(f.key.replace(/^GET /, ''), 'http://fixture.local');
-    const sent = (url.searchParams.get('types') ?? '').split(',');
-    return url.pathname === '/public/v1/occurrences' && types.every((t) => sent.includes(t));
+    return url.pathname === '/public/v1/occurrences' && (url.searchParams.get('types') ?? '').split(',').sort().join(',') === want;
   });
   assert.equal(recordings.length, 1, 'one recording answers busy-and-locked');
   const locked = Object.entries(recordings[0].body.byType ?? {}).filter(([, v]) => v?.locked === true).map(([t]) => t);
