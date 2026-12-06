@@ -1,7 +1,7 @@
 {
  "key": "GET /public/v1/occurrences?latest=30&types=price.cross",
  "status": 400,
- "recordedAt": "2026-12-01T12:19:48.711Z",
+ "recordedAt": "2026-12-06T12:17:44.408Z",
  "body": {
   "error": "NOT_ONCHAIN",
   "message": "Only on-chain event types (ids starting onchain.) have their every occurrence counted; not price.cross.",

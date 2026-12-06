@@ -8,12 +8,12 @@
     "url": "https://github.com/andywilliams/dwlf-mcp-server",
     "source": "github"
   },
-  "version": "0.78.6",
+  "version": "0.78.7",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@dwlf/mcp-server",
-      "version": "0.78.6",
+      "version": "0.78.7",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

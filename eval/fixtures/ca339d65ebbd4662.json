@@ -1,38 +1,17 @@
 {
- "key": "GET /public/v1/occurrences?latest=10&types=onchain.sth_sopr.lose,onchain.mvrv.deep_value.enter,onchain.mining.hash_ribbon.capitulation.enter",
+ "key": "GET /public/v1/occurrences?latest=10&types=onchain.sth_sopr.lose,onchain.mvrv.deep_value.enter,onchain.dormant.awake.10y",
  "status": 200,
- "recordedAt": "2026-12-01T12:19:48.162Z",
+ "recordedAt": "2026-12-06T12:17:44.004Z",
  "openapi": {
   "version": "1.0.0-draft",
-  "sha256": "efb97d23d66500a4aa56b7ce53760be2bc68d42e4d93ed5999509ae4dff66972"
+  "sha256": "07b99728ac335b800fa7e595047b11ee1d9d5ae8eb5201bd0e1b68e8d7909e5f"
  },
  "body": {
   "responseVersion": 1,
-  "asOf": "2026-12-01T12:19:47.839Z",
-  "knowableAt": "2026-12-01T12:19:47.839Z",
+  "asOf": "2026-12-06T12:17:43.674Z",
+  "knowableAt": "2026-12-06T12:17:43.674Z",
   "summary": "20 occurrences for BTC on DWLF's own data.",
   "items": [
-   {
-    "eventType": "onchain.mvrv.deep_value.enter",
-    "name": "MVRV below 1 (deep value)",
-    "endedByName": "MVRV back above 1",
-    "id": "2015-07-16#onchain.mvrv.deep_value.enter",
-    "family": "cost-basis",
-    "date": "2015-07-16",
-    "knowableAt": "2015-07-25T00:24:05.000Z",
-    "summary": "MVRV below 1 (deep value) on 16 Jul 2015. MVRV back above 1 followed 8 days later, on 24 Jul 2015.",
-    "why": [
-     "Knowable from 25 Jul 2015, 00:24 UTC."
-    ],
-    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2015-07-16",
-    "locked": false,
-    "values": {
-     "endedOn": "2015-07-24",
-     "endedBy": "onchain.mvrv.deep_value.exit",
-     "days": 8,
-     "running": false
-    }
-   },
    {
     "eventType": "onchain.mvrv.deep_value.enter",
     "name": "MVRV below 1 (deep value)",
@@ -418,17 +397,38 @@
     "id": "2026-10-30#onchain.sth_sopr.lose",
     "family": "cost-basis",
     "date": "2026-10-30",
-    "knowableAt": "2026-12-01T12:19:47.839Z",
-    "summary": "7d STH-SOPR loses 1 on 30 Oct 2026. 7d STH-SOPR reclaims 1 had not followed in the 32 days to 1 Dec 2026.",
+    "knowableAt": "2026-12-06T12:17:43.674Z",
+    "summary": "7d STH-SOPR loses 1 on 30 Oct 2026. 7d STH-SOPR reclaims 1 had not followed in the 37 days to 6 Dec 2026.",
     "why": [
-     "Knowable from 1 Dec 2026, 12:19 UTC."
+     "Knowable from 6 Dec 2026, 12:17 UTC."
     ],
     "chartUrl": "https://block.dwlf.co.uk/chart/onchain.sth_sopr.lose/?at=2026-10-30",
     "locked": false,
     "values": {
      "endedOn": null,
      "endedBy": "onchain.sth_sopr.reclaim",
-     "days": 32,
+     "days": 37,
+     "running": true
+    }
+   },
+   {
+    "eventType": "onchain.mvrv.deep_value.enter",
+    "name": "MVRV below 1 (deep value)",
+    "endedByName": "MVRV back above 1",
+    "id": "2026-12-04#onchain.mvrv.deep_value.enter",
+    "family": "cost-basis",
+    "date": "2026-12-04",
+    "knowableAt": "2026-12-06T12:17:43.674Z",
+    "summary": "MVRV below 1 (deep value) on 4 Dec 2026. MVRV back above 1 had not followed in the 2 days to 6 Dec 2026.",
+    "why": [
+     "Knowable from 6 Dec 2026, 12:17 UTC."
+    ],
+    "chartUrl": "https://block.dwlf.co.uk/chart/onchain.mvrv.deep_value.enter/?at=2026-12-04",
+    "locked": false,
+    "values": {
+     "endedOn": null,
+     "endedBy": "onchain.mvrv.deep_value.exit",
+     "days": 2,
      "running": true
     }
    }
@@ -439,7 +439,7 @@
   },
   "window": {
    "from": "2009-01-03",
-   "to": "2026-12-01"
+   "to": "2026-12-06"
   },
   "byType": {
    "onchain.sth_sopr.lose": {
@@ -448,23 +448,23 @@
     "locked": false,
     "count": 104,
     "since": "2015-01-22",
-    "summary": "7d STH-SOPR loses 1: 104 times since 22 Jan 2015. The last was on 30 Oct 2026; 7d STH-SOPR reclaims 1 had not followed in the 32 days to 1 Dec 2026."
+    "summary": "7d STH-SOPR loses 1: 104 times since 22 Jan 2015. The last was on 30 Oct 2026; 7d STH-SOPR reclaims 1 had not followed in the 37 days to 6 Dec 2026."
    },
    "onchain.mvrv.deep_value.enter": {
     "name": "MVRV below 1 (deep value)",
     "family": "cost-basis",
     "locked": false,
-    "count": 10,
+    "count": 11,
     "since": "2015-01-22",
-    "summary": "MVRV below 1 (deep value): 10 times since 22 Jan 2015. After the last, on 6 Nov 2022, MVRV back above 1 followed 68 days later."
+    "summary": "MVRV below 1 (deep value): 11 times since 22 Jan 2015. The last was on 4 Dec 2026; MVRV back above 1 had not followed in the 2 days to 6 Dec 2026."
    },
-   "onchain.mining.hash_ribbon.capitulation.enter": {
-    "name": "Hash ribbon capitulation starts",
-    "family": "mining",
+   "onchain.dormant.awake.10y": {
+    "name": "Coins ≥10 years old moved (spike)",
+    "family": "whales",
     "locked": true,
     "count": null,
     "since": null,
-    "summary": "Hash ribbon capitulation starts: every time it happened is listed on the Block plan."
+    "summary": "Coins ≥10 years old moved (spike): every time it happened is listed on the Block plan."
    }
   },
   "latest": 10,

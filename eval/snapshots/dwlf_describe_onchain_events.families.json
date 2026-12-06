@@ -22,14 +22,14 @@
     "locked": 32
    },
    "cost-basis": {
-    "eventTypes": 14,
-    "series": 8,
+    "eventTypes": 26,
+    "series": 20,
     "locked": 0
    },
    "whales": {
-    "eventTypes": 10,
-    "series": 14,
-    "locked": 24
+    "eventTypes": 11,
+    "series": 16,
+    "locked": 27
    },
    "quantum": {
     "eventTypes": 6,
@@ -37,9 +37,14 @@
     "locked": 49
    },
    "mining": {
-    "eventTypes": 28,
+    "eventTypes": 26,
     "series": 21,
-    "locked": 49
+    "locked": 47
+   },
+   "miner-capitulation": {
+    "eventTypes": 2,
+    "series": 2,
+    "locked": 0
    },
    "fees": {
     "eventTypes": 10,
@@ -60,6 +65,11 @@
     "eventTypes": 33,
     "series": 103,
     "locked": 136
+   },
+   "oldcoin": {
+    "eventTypes": 1,
+    "series": 5,
+    "locked": 0
    },
    "cot": {
     "eventTypes": 4,
