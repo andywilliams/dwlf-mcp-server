@@ -6,8 +6,10 @@
  *     needs no edit here.
  *   - `envelopeFailures(body, required, { family })`: what a data-route body is missing, plus the `knowableAt` value
  *     rules (DWLF-853, live 16-Nov): no item later than the envelope, the envelope the latest item's and no later than
- *     `asOf`, `values.sinceKnowableAt` equal to the item's own, an event no earlier than its date, and on conditions
- *     (where the Block API promises it: "never the time of the request") no item at `asOf`.
+ *     `asOf`, a reading no earlier than its state's start (`values.sinceKnowableAt`), its measurements' knowable
+ *     times or the close of each day it shows, and its start exactly when it shows no measurement (DWLF-955), an
+ *     event no earlier than its date, and on conditions (where the Block API promises it: "never the time of the
+ *     request") no item at `asOf`.
  *   - `containmentFailures(result, pages)`: invariant 2's pass-through rule. A tool's result keeps the first upstream
  *     page's top-level fields unchanged and holds every item of every page whole. Extra keys are allowed (additive
  *     enrichment); dropping, renaming or rewriting an upstream field fails. Auto-pagination as SPT's events tool does
@@ -82,6 +84,38 @@ export const requiredFailures = (body, required) => {
   return failures;
 };
 
+const DAY_MS = 86_400_000;
+/** When a daily bar dated `date` (YYYY-MM-DD) closed: the next day's 00:00 UTC. */
+const dayClose = (date) => Date.parse(`${date.slice(0, 10)}T00:00:00Z`) + DAY_MS;
+const MEASURED_AT = ['levelKnowableAt', 'valueKnowableAt'];
+const MEASURED_ON = ['levelDate', 'valueDate'];
+
+/**
+ * A reading's own time against what it shows (Block API DWLF-955, charter invariant 14; its `readingKnowableAt`). An
+ * item's `knowableAt` is when its reading became knowable; `values.sinceKnowableAt` is when its state began. So the
+ * reading is no earlier than: the state's start, any measurement's own knowable time, and the close of any day it shows
+ * (`levelDate`, `valueDate`, `since`). With no measurement shown (no dated level or value, no `distancePct` gap measured
+ * on the data day) nothing but the state dates it, so it is the state's start exactly.
+ */
+const readingFailures = (item, at, where) => {
+  const values = item.values;
+  if (!values || typeof values !== 'object' || !('sinceKnowableAt' in values)) { return []; }
+  const failures = [];
+  const floors = [['values.sinceKnowableAt', values.sinceKnowableAt, time(values.sinceKnowableAt)]];
+  for (const k of MEASURED_AT) { if (values[k] != null) { floors.push([`values.${k}`, values[k], time(values[k])]); } }
+  for (const k of [...MEASURED_ON, 'since']) { if (typeof values[k] === 'string') { floors.push([`the close of values.${k}`, values[k], dayClose(values[k])]); } }
+  for (const [name, raw, floor] of floors) {
+    if (Number.isNaN(floor)) { failures.push(`${where}: \`${name.replace(/^the close of /, '')}\` ${raw} is not a time or a date`); continue; }
+    if (at < floor) { failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is before ${name} (${raw})`); }
+  }
+  const measured = [...MEASURED_AT, ...MEASURED_ON].some((k) => values[k] != null) || typeof values.distancePct === 'number';
+  const start = time(values.sinceKnowableAt);
+  if (!measured && !Number.isNaN(start) && at !== start) {
+    failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is not \`values.sinceKnowableAt\` ${values.sinceKnowableAt}, and no dated measurement is shown`);
+  }
+  return failures;
+};
+
 /**
  * The knowableAt rules a body breaks. These are THIS repo's reading of DWLF-853 (the Block API publishes them as prose
  * in its OpenAPI descriptions, not as a schema), so a failure may be the Block API's regression or this copy gone stale:
@@ -104,8 +138,7 @@ export const knowableAtFailures = (body, { family } = {}) => {
     latest = Number.isNaN(latest) ? at : Math.max(latest, at);
     if (!Number.isNaN(top) && at > top) { failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is later than the envelope's ${body.knowableAt}`); }
     if (family === 'conditions' && at === asOf) { failures.push(`${where}: \`knowableAt\` is the response's \`asOf\` (the request time), not when its reading became knowable`); }
-    const since = item.values?.sinceKnowableAt;
-    if (since != null && time(since) !== at) { failures.push(`${where}: \`values.sinceKnowableAt\` ${since} is not its \`knowableAt\` ${item.knowableAt}`); }
+    failures.push(...readingFailures(item, at, where));
     if ((family === 'events' || family === 'occurrences') && typeof item.date === 'string' && at < Date.parse(`${item.date.slice(0, 10)}T00:00:00Z`)) {
       failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is before the event's date ${item.date}`);
     }

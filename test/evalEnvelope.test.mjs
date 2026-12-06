@@ -12,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { requiredFrom, requiredForPath, envelopeFailures, containmentFailures, dataFamily, selectionFailures, seriesCutFailures } from '../eval/envelope.mjs';
+import { requiredFrom, requiredForPath, envelopeFailures, containmentFailures, dataFamily, selectionFailures, seriesCutFailures, knowableAtFailures } from '../eval/envelope.mjs';
 import { startFixtureServer, fixtureKey, fixtureFile, routeFamily, schemaDrift, replayEnv } from '../eval/fixture-server.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -72,10 +72,34 @@ test('knowableAt rules (DWLF-853): request time on conditions, later than the en
   assert.ok(at(requestTime).some((f) => /is the response's `asOf`/.test(f)));
   assert.ok(at(requestTime).some((f) => /later than the envelope's/.test(f)));
   assert.deepEqual(at(conditions({ items: [item({ values: { sinceKnowableAt: '2023-01-13T00:00:00.000Z' } }), conditions().items[1]] })),
-    ['items[0] (costBasis.realised_price): `values.sinceKnowableAt` 2023-01-13T00:00:00.000Z is not its `knowableAt` 2023-01-14T00:46:06.000Z']);
+    ['items[0] (costBasis.realised_price): `knowableAt` 2023-01-14T00:46:06.000Z is not `values.sinceKnowableAt` 2023-01-13T00:00:00.000Z, and no dated measurement is shown']);
   assert.deepEqual(at(conditions({ knowableAt: '2026-11-16T05:00:00.000Z' })), ['envelope: `knowableAt` 2026-11-16T05:00:00.000Z is not the latest item\'s (2026-11-16T00:32:13.000Z)']);
   assert.ok(at(conditions({ asOf: '2026-11-15T00:00:00.000Z' })).some((f) => /later than `asOf`/.test(f)));
   assert.ok(at(conditions({ knowableAt: 'soon' })).includes('envelope: `knowableAt` is not a time'));
+});
+
+// Block API DWLF-955 (Block #85, 29-Nov): a reading is knowable when its latest measurement is, not when its state
+// began. The open item below is the shape /public/v1/conditions served on 6-Dec-2026.
+test('reading times (DWLF-955): a shown level or value dates the reading; each floor is checked; equal to the start only with nothing measured', () => {
+  const at = (it) => knowableAtFailures({ asOf: '2026-12-06T12:20:40.667Z', knowableAt: it.knowableAt, items: [it] }, { family: 'conditions' });
+  const level = (over = {}, values = {}) => item({ knowableAt: '2026-12-06T04:45:43.810Z', ...over,
+    values: { level: 1, levelDate: '2026-12-05', levelKnowableAt: '2026-12-06T04:45:43.810Z', since: '2026-12-04', sinceKnowableAt: '2026-12-05T00:51:55.000Z', ...values } });
+  assert.deepEqual(at(level()), [], 'the 6-Dec shape passes');
+  assert.deepEqual(at(level({}, { level: undefined, levelDate: undefined, levelKnowableAt: undefined, value: 0.9, valueDate: '2026-12-05', valueKnowableAt: '2026-12-06T04:45:43.810Z' })), [], 'a band value too');
+  assert.deepEqual(at(level({ knowableAt: '2026-12-06T00:00:00.000Z' })),
+    ['items[0] (costBasis.realised_price): `knowableAt` 2026-12-06T00:00:00.000Z is before values.levelKnowableAt (2026-12-06T04:45:43.810Z)']);
+  assert.deepEqual(at(level({ knowableAt: '2026-12-05T12:00:00.000Z' }, { levelKnowableAt: undefined })),
+    ['items[0] (costBasis.realised_price): `knowableAt` 2026-12-05T12:00:00.000Z is before the close of values.levelDate (2026-12-05)']);
+  assert.deepEqual(at(level({ knowableAt: '2026-12-05T00:30:00.000Z' }, { levelDate: '2026-12-03', levelKnowableAt: undefined })),
+    ['items[0] (costBasis.realised_price): `knowableAt` 2026-12-05T00:30:00.000Z is before values.sinceKnowableAt (2026-12-05T00:51:55.000Z)']);
+  assert.ok(at(level({}, { levelKnowableAt: 'later' })).includes('items[0] (costBasis.realised_price): `values.levelKnowableAt` later is not a time or a date'));
+  // Nothing measured: the state's start dates it exactly. A gap to the close (distancePct) is measured on the data day, so it may be later.
+  const bare = item({ knowableAt: '2026-11-06T00:18:47.000Z', values: { since: '2026-11-05', sinceKnowableAt: '2026-11-06T00:18:47.000Z' } });
+  assert.deepEqual(at(bare), []);
+  assert.match(at({ ...bare, knowableAt: '2026-12-06T04:45:43.810Z' }).join(), /is not `values.sinceKnowableAt` 2026-11-06T00:18:47.000Z, and no dated measurement is shown/);
+  assert.deepEqual(at({ ...bare, knowableAt: '2026-12-06T00:00:00.000Z', values: { ...bare.values, distancePct: 4.2 } }), []);
+  // A locked item shows no values: nothing to check against.
+  assert.deepEqual(at(item({ id: 'regime.daily', knowableAt: '2026-12-06T04:45:43.810Z', values: undefined })), []);
 });
 
 test('the asOf rule is for conditions only (the catalogue\'s definitions are knowable when asked); events must not predate their date', () => {

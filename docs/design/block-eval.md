@@ -162,7 +162,10 @@ neutral system prompt. Each answer is graded twice, and it passes only if both g
     response's `asOf` (the OpenAPI promises that for conditions only: the catalogue's definitions are knowable when
     asked, and live catalogue items carry `asOf`, 17-Nov);
   - the envelope's `knowableAt` is the latest item's and no later than `asOf`;
-  - where an item carries `values.sinceKnowableAt`, it equals the item's `knowableAt`;
+  - where an item carries `values.sinceKnowableAt` (when its state began), its `knowableAt` is no earlier than that,
+    than any `values.levelKnowableAt` / `values.valueKnowableAt`, or than the close of any `levelDate`, `valueDate` or
+    `since` it shows; with no dated measurement shown it equals `sinceKnowableAt` (Block API DWLF-955, #85, 29-Nov:
+    a reading is knowable when its latest measurement is; amended 6-Dec, DWLF-1043);
   - an event's `knowableAt` is no earlier than its `date`.
   
   Dates in answers are still graded by check 2 (each case names the fact's own date, e.g. 2023-01-13 for the

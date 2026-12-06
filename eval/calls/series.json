@@ -4,13 +4,17 @@
   {
    "id": "mvrv",
    "args": {
-    "id": "mvrv"
+    "id": "mvrv",
+    "from": "2026-11-12",
+    "to": "2026-11-18"
    }
   },
   {
    "id": "price-close",
    "args": {
-    "id": "price-close"
+    "id": "price-close",
+    "from": "2026-11-12",
+    "to": "2026-11-18"
    }
   },
   {

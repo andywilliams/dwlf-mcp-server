@@ -20,7 +20,9 @@
   {
    "tool": "dwlf_get_series",
    "args": {
-    "id": "mvrv"
+    "id": "mvrv",
+    "from": "2026-11-12",
+    "to": "2026-11-18"
    },
    "cutsPoints": true
   },

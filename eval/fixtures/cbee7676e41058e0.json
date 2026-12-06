@@ -1,31 +1,35 @@
 {
- "key": "GET /public/v1/series/price-close",
+ "key": "GET /public/v1/series/price-close?from=2026-11-12&to=2026-11-18",
  "status": 200,
- "recordedAt": "2026-11-19T16:54:35.398Z",
+ "recordedAt": "2026-12-06T12:36:56.063Z",
  "openapi": {
   "version": "1.0.0-draft",
-  "sha256": "8445a70202a71ceaa718efba8b0488fae06af38a057d50550759450c231e9295"
+  "sha256": "07b99728ac335b800fa7e595047b11ee1d9d5ae8eb5201bd0e1b68e8d7909e5f"
  },
  "body": {
   "responseVersion": 1,
-  "asOf": "2026-11-19T16:54:25.620Z",
-  "knowableAt": "2026-11-19T04:45:38.489Z",
-  "summary": "1 series for BTC on DWLF's own data. History starts 2026-11-12; no earlier day is held.",
+  "asOf": "2026-12-06T12:31:21.583Z",
+  "knowableAt": "2026-12-06T04:45:43.810Z",
+  "summary": "1 series for BTC on DWLF's own data.",
   "items": [
    {
     "seriesId": "price-close",
     "label": "BTC price (daily close)",
     "unit": "USD",
     "from": "2026-11-12",
-    "historyFrom": "2026-11-12",
+    "historyFrom": null,
     "id": "price-close",
     "family": "basics",
     "date": "2026-11-18",
-    "knowableAt": "2026-11-19T04:45:38.489Z",
-    "summary": "BTC price (daily close): 7 daily points to 2026-11-18. Its history starts 2026-11-12: no earlier day is held.",
+    "knowableAt": "2026-12-06T04:45:43.810Z",
+    "summary": "BTC price (daily close) was $62,443 on 18 Nov 2026.",
     "why": [
-     "Knowable from 2026-11-19T04:45:38.489Z."
+     "7 daily points from 12 Nov 2026.",
+     "Knowable from 6 Dec 2026, 04:45 UTC."
     ],
+    "lines": {
+     "rank": null
+    },
     "chartUrl": "https://block.dwlf.co.uk/chart/price-close/?at=2026-11-18",
     "locked": false,
     "values": {
@@ -63,6 +67,7 @@
    }
   ],
   "definitions": {},
+  "upgradeUrl": "https://block.dwlf.co.uk/pricing",
   "pricingUrl": "https://api.block.dwlf.co.uk/public/v1/pricing"
  }
 }

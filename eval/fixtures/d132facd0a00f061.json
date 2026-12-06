@@ -1,7 +1,7 @@
 {
  "key": "GET /public/v1/occurrences?latest=30&types=onchain.mvrv.deep_value.enter",
  "status": 200,
- "recordedAt": "2026-12-06T12:17:43.506Z",
+ "recordedAt": "2026-12-06T12:31:15.274Z",
  "openapi": {
   "version": "1.0.0-draft",
   "sha256": "07b99728ac335b800fa7e595047b11ee1d9d5ae8eb5201bd0e1b68e8d7909e5f"
