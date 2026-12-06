@@ -310,7 +310,7 @@ function registerCatalogueTools(server: McpServer, client: BlockApiClient, cache
       'one event type\'s recent occurrences use dwlf_explain_event; for every time an on-chain type happened over all ' +
       'history, and how long each lasted, dwlf_get_occurrences; for a series\' values, dwlf_get_series. ' + ENVELOPE,
     {
-      family: z.string().optional().describe('One family, e.g. "cost-basis", "mining", "cycles", "indicators".'),
+      family: z.string().optional().describe('One family, e.g. "cost-basis", "mining", "miner-capitulation", "oldcoin", "cycles", "indicators".'),
       search: z.string().optional().describe('Words to find in an id, name or definition, e.g. "hash ribbon".'),
       eventType: z.string().optional().describe('One exact id, e.g. "onchain.sth_sopr.lose".'),
     },
