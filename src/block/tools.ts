@@ -96,8 +96,8 @@ export function boundedEvents(body: unknown, narrowWith: string): unknown {
   };
 }
 
-// A series answer keeps at most this many daily points (one year, leap or not, so the keyless 365-day view is never
-// cut), so one tool result stays well under what an agent's client accepts.
+// A series answer keeps at most this many daily points (a year, leap or not), so one tool result stays well under
+// what an agent's client accepts; a longer read is cut (mcpCut).
 export const MAX_POINTS = 366;
 type Point = [string, unknown];
 const isPoint = (p: unknown): p is Point => Array.isArray(p) && typeof p[0] === 'string';

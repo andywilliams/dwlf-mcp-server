@@ -147,3 +147,20 @@ test('series recordings stay short: none holds more than the MCP cut (a year of 
     }
   }
 });
+
+// A windowed call reads what it asks only while the window is inside the keyless view (events: the last 30 days).
+// Once a re-record clamps it, the call silently tests a different window, and once the window empties its snapshot
+// shrinks to nothing and still passes. This fails that re-record instead: move the call's window into the view.
+test('windowed calls: no recording served a later start than its call asked for (the keyless view clamped it)', () => {
+  const dir = join(evalDir, 'fixtures');
+  const recordings = readdirSync(dir).filter((n) => n.endsWith('.json')).map((n) => readJson(join(dir, n)));
+  for (const file of readdirSync(join(evalDir, 'calls')).filter((n) => n.endsWith('.json'))) {
+    for (const { id, args = {} } of readJson(join(evalDir, 'calls', file)).calls) {
+      if (typeof args.from !== 'string') { continue; }
+      for (const { key, body } of recordings.filter((r) => new URL(r.key.replace(/^GET /, ''), 'http://fixture.local').searchParams.get('from') === args.from)) {
+        const served = body?.window?.from;
+        if (typeof served === 'string') { assert.equal(served, args.from, `${file} ${id}: ${key} served from ${served}: move the call's window into the keyless view`); }
+      }
+    }
+  }
+});

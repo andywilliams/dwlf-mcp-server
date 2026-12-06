@@ -6,10 +6,10 @@
  *     needs no edit here.
  *   - `envelopeFailures(body, required, { family })`: what a data-route body is missing, plus the `knowableAt` value
  *     rules (DWLF-853, live 16-Nov): no item later than the envelope, the envelope the latest item's and no later than
- *     `asOf`, a reading no earlier than its state's start (`values.sinceKnowableAt`), its measurements' knowable
- *     times or the close of each day it shows, and its start exactly when it shows no measurement (DWLF-955), an
- *     event no earlier than its date, and on conditions (where the Block API promises it: "never the time of the
- *     request") no item at `asOf`.
+ *     `asOf`, a reading exactly the latest time its values show (its state's start `values.sinceKnowableAt`, its
+ *     measurements' knowable times, the close of each day it shows; only no earlier with a `distancePct` gap)
+ *     (DWLF-955), an event no earlier than its date, and on conditions (where the Block API promises it: "never the
+ *     time of the request") no item at `asOf`.
  *   - `containmentFailures(result, pages)`: invariant 2's pass-through rule. A tool's result keeps the first upstream
  *     page's top-level fields unchanged and holds every item of every page whole. Extra keys are allowed (additive
  *     enrichment); dropping, renaming or rewriting an upstream field fails. Auto-pagination as SPT's events tool does

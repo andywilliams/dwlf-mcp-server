@@ -8,10 +8,10 @@
    }
   },
   {
-   "id": "sth-sopr-lose-from-nov-1",
+   "id": "sth-sopr-lose-from-nov-24",
    "args": {
     "eventType": "onchain.sth_sopr.lose",
-    "from": "2026-11-01"
+    "from": "2026-11-24"
    }
   },
   {
