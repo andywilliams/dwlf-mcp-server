@@ -114,3 +114,19 @@ test('mcpLayer pins a keyed map narrowed to whole upstream entries by its keys, 
     { added: { definitions: { $subsetOf: 'definitions', keys: ['x'] } } });
   assert.deepEqual(mcpLayer({ summary: 's', items: [], definitions: { x: 'changed' } }, [page]).added.definitions, { x: 'changed' }, 'a rewritten entry is copied, so it shows in the diff');
 });
+
+// The busy-and-locked call (eval/calls/occurrences.json) exists to cover a type the Free plan can't read. Its snapshot
+// carries no lock state, so a re-record after Block moves that type to Free would pass silently (DWLF-1042, when the
+// hash ribbon went Free). This fails that re-record instead: pick another Block-only type for the call.
+test('busy-and-locked: its recording still holds a type locked on the Free plan', () => {
+  const { calls } = readJson(join(evalDir, 'calls', 'occurrences.json'));
+  const { types } = calls.find((c) => c.id === 'busy-and-locked').args;
+  const recordings = readdirSync(join(evalDir, 'fixtures')).map((f) => readJson(join(evalDir, 'fixtures', f))).filter((f) => {
+    const url = new URL(f.key.replace(/^GET /, ''), 'http://fixture.local');
+    const sent = (url.searchParams.get('types') ?? '').split(',');
+    return url.pathname === '/public/v1/occurrences' && types.every((t) => sent.includes(t));
+  });
+  assert.equal(recordings.length, 1, 'one recording answers busy-and-locked');
+  const locked = Object.entries(recordings[0].body.byType ?? {}).filter(([, v]) => v?.locked === true).map(([t]) => t);
+  assert.ok(locked.length > 0, `no type in ${recordings[0].key} is locked on Free: swap the call's locked example for a Block-only type`);
+});
