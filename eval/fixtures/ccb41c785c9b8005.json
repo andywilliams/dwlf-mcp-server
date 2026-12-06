@@ -1,0 +1,23 @@
+{
+ "key": "GET /public/v1/events?from=2026-11-24&types=onchain.sth_sopr.lose",
+ "status": 200,
+ "recordedAt": "2026-12-06T12:54:19.134Z",
+ "openapi": {
+  "version": "1.0.0-draft",
+  "sha256": "07b99728ac335b800fa7e595047b11ee1d9d5ae8eb5201bd0e1b68e8d7909e5f"
+ },
+ "body": {
+  "responseVersion": 1,
+  "asOf": "2026-12-06T12:54:16.477Z",
+  "knowableAt": "2026-12-06T12:54:16.477Z",
+  "summary": "0 events for BTC on DWLF's own data. Recent history only. Accounts are not open yet; once they are, a free account shows all of it.",
+  "items": [],
+  "definitions": {},
+  "window": {
+   "from": "2026-11-24",
+   "to": "2026-12-06"
+  },
+  "upgradeUrl": "https://block.dwlf.co.uk/pricing",
+  "pricingUrl": "https://api.block.dwlf.co.uk/public/v1/pricing"
+ }
+}

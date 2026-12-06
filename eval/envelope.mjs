@@ -6,8 +6,10 @@
  *     needs no edit here.
  *   - `envelopeFailures(body, required, { family })`: what a data-route body is missing, plus the `knowableAt` value
  *     rules (DWLF-853, live 16-Nov): no item later than the envelope, the envelope the latest item's and no later than
- *     `asOf`, `values.sinceKnowableAt` equal to the item's own, an event no earlier than its date, and on conditions
- *     (where the Block API promises it: "never the time of the request") no item at `asOf`.
+ *     `asOf`, a reading exactly the latest time its values show (its state's start `values.sinceKnowableAt`, its
+ *     measurements' knowable times, the close of each day it shows; only no earlier with a `distancePct` gap)
+ *     (DWLF-955), an event no earlier than its date, and on conditions (where the Block API promises it: "never the
+ *     time of the request") no item at `asOf`.
  *   - `containmentFailures(result, pages)`: invariant 2's pass-through rule. A tool's result keeps the first upstream
  *     page's top-level fields unchanged and holds every item of every page whole. Extra keys are allowed (additive
  *     enrichment); dropping, renaming or rewriting an upstream field fails. Auto-pagination as SPT's events tool does
@@ -82,6 +84,44 @@ export const requiredFailures = (body, required) => {
   return failures;
 };
 
+const DAY_MS = 86_400_000;
+/** When a daily bar dated `date` (YYYY-MM-DD) closed: the next day's 00:00 UTC. */
+const dayClose = (date) => Date.parse(`${date.slice(0, 10)}T00:00:00Z`) + DAY_MS;
+/** A shown measurement's own knowable time, and the day it was measured on (Block's `readingKnowableAt` reads these). */
+const MEASURED_AT = ['levelKnowableAt', 'valueKnowableAt'];
+const MEASURED_ON = ['levelDate', 'valueDate'];
+
+/**
+ * A reading's own time against what it shows (Block API DWLF-955, dwlf-block-api charter invariant 14; its
+ * `readingKnowableAt`). An item's `knowableAt` is when its reading became knowable; `values.sinceKnowableAt` is when its
+ * state began. The reading is the latest of: the state's start, the close of `since`, the close of each measurement's
+ * day (`levelDate`, `valueDate`) and each measurement's own knowable time (`levelKnowableAt`, `valueKnowableAt`). So it
+ * is exactly that latest time, except with a gap to the close shown (`distancePct`, measured on the card's data day,
+ * which the item doesn't carry), when it is no earlier. A time later than that (the DWLF-853 class: a reading dated
+ * at read time) or earlier is refused. The fields are Block's own list; a dated measurement Block adds later makes
+ * the reading later than this copy expects, so it is refused, naming this copy, until the list here gains it.
+ * No start recorded (`sinceKnowableAt` null or absent): nothing here to check against.
+ */
+const readingFailures = (item, at, where) => {
+  const values = item.values;
+  if (!values || typeof values !== 'object' || values.sinceKnowableAt == null) { return []; }
+  const failures = [];
+  const floors = [['values.sinceKnowableAt', values.sinceKnowableAt, time(values.sinceKnowableAt)]];
+  for (const k of MEASURED_AT) { if (values[k] != null) { floors.push([`values.${k}`, values[k], time(values[k])]); } }
+  for (const k of ['since', ...MEASURED_ON]) { if (typeof values[k] === 'string') { floors.push([`the close of values.${k}`, values[k], dayClose(values[k])]); } }
+  let latest = -Infinity;
+  for (const [name, raw, floor] of floors) {
+    if (Number.isNaN(floor)) { failures.push(`${where}: \`${name.replace(/^the close of /, '')}\` ${raw} is not a time or a date`); continue; }
+    latest = Math.max(latest, floor);
+    if (at < floor) { failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is before ${name} (${raw})`); }
+  }
+  if (!failures.length && typeof values.distancePct !== 'number' && at > latest) {
+    failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is later than the latest time its values show (${new Date(latest).toISOString()}): ` +
+      'a reading dated after what it rests on, or a dated measurement this copy does not list yet (eval/envelope.mjs MEASURED_AT / MEASURED_ON)');
+  }
+  return failures;
+};
+
 /**
  * The knowableAt rules a body breaks. These are THIS repo's reading of DWLF-853 (the Block API publishes them as prose
  * in its OpenAPI descriptions, not as a schema), so a failure may be the Block API's regression or this copy gone stale:
@@ -104,8 +144,7 @@ export const knowableAtFailures = (body, { family } = {}) => {
     latest = Number.isNaN(latest) ? at : Math.max(latest, at);
     if (!Number.isNaN(top) && at > top) { failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is later than the envelope's ${body.knowableAt}`); }
     if (family === 'conditions' && at === asOf) { failures.push(`${where}: \`knowableAt\` is the response's \`asOf\` (the request time), not when its reading became knowable`); }
-    const since = item.values?.sinceKnowableAt;
-    if (since != null && time(since) !== at) { failures.push(`${where}: \`values.sinceKnowableAt\` ${since} is not its \`knowableAt\` ${item.knowableAt}`); }
+    failures.push(...readingFailures(item, at, where));
     if ((family === 'events' || family === 'occurrences') && typeof item.date === 'string' && at < Date.parse(`${item.date.slice(0, 10)}T00:00:00Z`)) {
       failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is before the event's date ${item.date}`);
     }

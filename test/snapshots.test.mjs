@@ -130,3 +130,37 @@ test('busy-and-locked: its recording still holds a type locked on the Free plan'
   const locked = Object.entries(recordings[0].body.byType ?? {}).filter(([, v]) => v?.locked === true).map(([t]) => t);
   assert.ok(locked.length > 0, `no type in ${recordings[0].key} is locked on Free: swap the call's locked example for a Block-only type`);
 });
+
+// Charter (ARCHITECTURE.md, the invariant-2 exceptions): since Block API #94 (1-Dec) a keyless series read reaches all
+// history, but no full value history is committed to this public repo, so a series recording stays short. A call
+// with no window would record the whole history on the next re-record (DWLF-1043 caught 4,336 points): give it `from`/`to`.
+// Signed-in `/v1/series/` recordings (none yet) are held to it too: a keyed read reaches all history as well.
+test('series recordings stay short: none holds more than the MCP cut (a year of points)', async () => {
+  const { MAX_POINTS } = await import('../dist/block/tools.js');
+  const dir = join(evalDir, 'fixtures');
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+    const { key, body } = readJson(join(dir, f));
+    if (!/^GET \/(?:public\/)?v1\/series\//.test(key)) { continue; }
+    for (const item of body?.items ?? []) {
+      const points = item?.values?.points ?? [];
+      assert.ok(points.length <= MAX_POINTS, `${key} holds ${points.length} points: bound the call with from/to`);
+    }
+  }
+});
+
+// A windowed call reads what it asks only while the window is inside the keyless view (events: the last 30 days).
+// Once a re-record clamps it, the call silently tests a different window, and once the window empties its snapshot
+// shrinks to nothing and still passes. This fails that re-record instead: move the call's window into the view.
+test('windowed calls: no recording served a later start than its call asked for (the keyless view clamped it)', () => {
+  const dir = join(evalDir, 'fixtures');
+  const recordings = readdirSync(dir).filter((n) => n.endsWith('.json')).map((n) => readJson(join(dir, n)));
+  for (const file of readdirSync(join(evalDir, 'calls')).filter((n) => n.endsWith('.json'))) {
+    for (const { id, args = {} } of readJson(join(evalDir, 'calls', file)).calls) {
+      if (typeof args.from !== 'string') { continue; }
+      for (const { key, body } of recordings.filter((r) => new URL(r.key.replace(/^GET /, ''), 'http://fixture.local').searchParams.get('from') === args.from)) {
+        const served = body?.window?.from;
+        if (typeof served === 'string') { assert.equal(served, args.from, `${file} ${id}: ${key} served from ${served}: move the call's window into the keyless view`); }
+      }
+    }
+  }
+});
