@@ -98,6 +98,11 @@ test('reading times (DWLF-955): a shown level or value dates the reading; each f
   assert.deepEqual(at(bare), []);
   assert.match(at({ ...bare, knowableAt: '2026-12-06T04:45:43.810Z' }).join(), /is not `values.sinceKnowableAt` 2026-11-06T00:18:47.000Z, and no dated measurement is shown/);
   assert.deepEqual(at({ ...bare, knowableAt: '2026-12-06T00:00:00.000Z', values: { ...bare.values, distancePct: 4.2 } }), []);
+  // A dated measurement Block adds later is found by its suffix, with no edit here: a floor, and it counts as measured.
+  const ratio = item({ knowableAt: '2026-12-06T04:45:43.810Z', values: { ratio: 2, ratioDate: '2026-12-05', ratioKnowableAt: '2026-12-06T04:45:43.810Z', since: '2026-11-05', sinceKnowableAt: '2026-11-06T00:18:47.000Z' } });
+  assert.deepEqual(at(ratio), []);
+  assert.deepEqual(at({ ...ratio, knowableAt: '2026-12-06T01:00:00.000Z' }),
+    ['items[0] (costBasis.realised_price): `knowableAt` 2026-12-06T01:00:00.000Z is before values.ratioKnowableAt (2026-12-06T04:45:43.810Z)']);
   // A locked item shows no values: nothing to check against.
   assert.deepEqual(at(item({ id: 'regime.daily', knowableAt: '2026-12-06T04:45:43.810Z', values: undefined })), []);
 });

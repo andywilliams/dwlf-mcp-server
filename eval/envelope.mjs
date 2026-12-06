@@ -87,28 +87,29 @@ export const requiredFailures = (body, required) => {
 const DAY_MS = 86_400_000;
 /** When a daily bar dated `date` (YYYY-MM-DD) closed: the next day's 00:00 UTC. */
 const dayClose = (date) => Date.parse(`${date.slice(0, 10)}T00:00:00Z`) + DAY_MS;
-const MEASURED_AT = ['levelKnowableAt', 'valueKnowableAt'];
-const MEASURED_ON = ['levelDate', 'valueDate'];
-
 /**
  * A reading's own time against what it shows (Block API DWLF-955, charter invariant 14; its `readingKnowableAt`). An
  * item's `knowableAt` is when its reading became knowable; `values.sinceKnowableAt` is when its state began. So the
- * reading is no earlier than: the state's start, any measurement's own knowable time, and the close of any day it shows
- * (`levelDate`, `valueDate`, `since`). With no measurement shown (no dated level or value, no `distancePct` gap measured
- * on the data day) nothing but the state dates it, so it is the state's start exactly.
+ * reading is no earlier than its state's start, than any other `values.*KnowableAt` (a measurement's own knowable time:
+ * `levelKnowableAt`, `valueKnowableAt` today) or than the close of any day it shows (`values.since` and any
+ * `values.*Date`: `levelDate`, `valueDate`). Fields are found by those suffixes, not by a list, so a dated measurement
+ * Block adds later is a floor here without an edit. With no measurement shown (no other `*KnowableAt` or `*Date`, no
+ * `distancePct` gap measured on the data day) nothing but the state dates it, so it is the state's start exactly.
  */
 const readingFailures = (item, at, where) => {
   const values = item.values;
   if (!values || typeof values !== 'object' || !('sinceKnowableAt' in values)) { return []; }
   const failures = [];
+  const measuredAt = Object.keys(values).filter((k) => k !== 'sinceKnowableAt' && k.endsWith('KnowableAt') && values[k] != null);
+  const measuredOn = Object.keys(values).filter((k) => k.endsWith('Date') && typeof values[k] === 'string');
   const floors = [['values.sinceKnowableAt', values.sinceKnowableAt, time(values.sinceKnowableAt)]];
-  for (const k of MEASURED_AT) { if (values[k] != null) { floors.push([`values.${k}`, values[k], time(values[k])]); } }
-  for (const k of [...MEASURED_ON, 'since']) { if (typeof values[k] === 'string') { floors.push([`the close of values.${k}`, values[k], dayClose(values[k])]); } }
+  for (const k of measuredAt) { floors.push([`values.${k}`, values[k], time(values[k])]); }
+  for (const k of [...measuredOn, ...(typeof values.since === 'string' ? ['since'] : [])]) { floors.push([`the close of values.${k}`, values[k], dayClose(values[k])]); }
   for (const [name, raw, floor] of floors) {
     if (Number.isNaN(floor)) { failures.push(`${where}: \`${name.replace(/^the close of /, '')}\` ${raw} is not a time or a date`); continue; }
     if (at < floor) { failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is before ${name} (${raw})`); }
   }
-  const measured = [...MEASURED_AT, ...MEASURED_ON].some((k) => values[k] != null) || typeof values.distancePct === 'number';
+  const measured = measuredAt.length > 0 || measuredOn.length > 0 || typeof values.distancePct === 'number';
   const start = time(values.sinceKnowableAt);
   if (!measured && !Number.isNaN(start) && at !== start) {
     failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is not \`values.sinceKnowableAt\` ${values.sinceKnowableAt}, and no dated measurement is shown`);
