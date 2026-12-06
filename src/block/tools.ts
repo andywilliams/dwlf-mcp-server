@@ -204,7 +204,7 @@ export function registerBlockApiTools(server: McpServer, client: BlockApiClient,
     'dwlf_get_series',
     'One daily Bitcoin series from DWLF Block (DWLF\'s own data), by id: for example `price-close`, `realized-price`, ' +
       '`sth-realized-price` or `mvrv` (dwlf_describe_onchain_events lists every series). ' +
-      'Without a key, a free series (`price-close` and the on-chain ones) covers its whole history. The item\'s `from` is its first point; `historyFrom` is set ' +
+      'Without a key, every Free-plan series, `price-close` included, covers its whole history. The item\'s `from` is its first point; `historyFrom` is set ' +
       'only when the series\' own history, not the view or your `from`, is what limits it (no earlier day exists), ' +
       'and is null otherwise. `from` and `to` (both inclusive) pick a window. ' +
       `At most ${MAX_POINTS} daily points come back, each as served: the newest (up to \`to\`), or with \`from\` ` +

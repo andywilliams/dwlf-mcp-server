@@ -1,15 +1,15 @@
 {
  "key": "GET /public/v1/events?types=onchain.sth_sopr.lose",
  "status": 200,
- "recordedAt": "2026-12-06T12:31:14.457Z",
+ "recordedAt": "2026-12-06T12:48:08.259Z",
  "openapi": {
   "version": "1.0.0-draft",
   "sha256": "07b99728ac335b800fa7e595047b11ee1d9d5ae8eb5201bd0e1b68e8d7909e5f"
  },
  "body": {
   "responseVersion": 1,
-  "asOf": "2026-12-06T12:20:42.904Z",
-  "knowableAt": "2026-12-06T12:20:42.904Z",
+  "asOf": "2026-12-06T12:31:14.773Z",
+  "knowableAt": "2026-12-06T12:31:14.773Z",
   "summary": "0 events for BTC on DWLF's own data. Recent history only. Accounts are not open yet; once they are, a free account shows all of it.",
   "items": [],
   "definitions": {},

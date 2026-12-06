@@ -134,14 +134,16 @@ test('busy-and-locked: its recording still holds a type locked on the Free plan'
 // Charter (ARCHITECTURE.md, the invariant-2 exceptions): since Block API #94 (1-Dec) a keyless series read reaches all
 // history, but no full value history is committed to this public repo, so a series recording stays short. A call
 // with no window would record the whole history on the next re-record (DWLF-1043 caught 4,336 points): give it `from`/`to`.
-test('series recordings stay short: none holds more than a year of points', () => {
+// Signed-in `/v1/series/` recordings (none yet) are held to it too: a keyed read reaches all history as well.
+test('series recordings stay short: none holds more than the MCP cut (a year of points)', async () => {
+  const { MAX_POINTS } = await import('../dist/block/tools.js');
   const dir = join(evalDir, 'fixtures');
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
     const { key, body } = readJson(join(dir, f));
-    if (!/^GET \/public\/v1\/series\//.test(key)) { continue; }
+    if (!/^GET \/(?:public\/)?v1\/series\//.test(key)) { continue; }
     for (const item of body?.items ?? []) {
       const points = item?.values?.points ?? [];
-      assert.ok(points.length <= 366, `${key} holds ${points.length} points: bound the call with from/to`);
+      assert.ok(points.length <= MAX_POINTS, `${key} holds ${points.length} points: bound the call with from/to`);
     }
   }
 });

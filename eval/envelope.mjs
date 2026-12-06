@@ -87,32 +87,37 @@ export const requiredFailures = (body, required) => {
 const DAY_MS = 86_400_000;
 /** When a daily bar dated `date` (YYYY-MM-DD) closed: the next day's 00:00 UTC. */
 const dayClose = (date) => Date.parse(`${date.slice(0, 10)}T00:00:00Z`) + DAY_MS;
+/** A shown measurement's own knowable time, and the day it was measured on (Block's `readingKnowableAt` reads these). */
+const MEASURED_AT = ['levelKnowableAt', 'valueKnowableAt'];
+const MEASURED_ON = ['levelDate', 'valueDate'];
+
 /**
- * A reading's own time against what it shows (Block API DWLF-955, charter invariant 14; its `readingKnowableAt`). An
- * item's `knowableAt` is when its reading became knowable; `values.sinceKnowableAt` is when its state began. So the
- * reading is no earlier than its state's start, than any other `values.*KnowableAt` (a measurement's own knowable time:
- * `levelKnowableAt`, `valueKnowableAt` today) or than the close of any day it shows (`values.since` and any
- * `values.*Date`: `levelDate`, `valueDate`). Fields are found by those suffixes, not by a list, so a dated measurement
- * Block adds later is a floor here without an edit. With no measurement shown (no other `*KnowableAt` or `*Date`, no
- * `distancePct` gap measured on the data day) nothing but the state dates it, so it is the state's start exactly.
+ * A reading's own time against what it shows (Block API DWLF-955, dwlf-block-api charter invariant 14; its
+ * `readingKnowableAt`). An item's `knowableAt` is when its reading became knowable; `values.sinceKnowableAt` is when its
+ * state began. The reading is the latest of: the state's start, the close of `since`, the close of each measurement's
+ * day (`levelDate`, `valueDate`) and each measurement's own knowable time (`levelKnowableAt`, `valueKnowableAt`). So it
+ * is exactly that latest time, except with a gap to the close shown (`distancePct`, measured on the card's data day,
+ * which the item doesn't carry), when it is no earlier. A time later than that (the DWLF-853 class: a reading dated
+ * at read time) or earlier is refused. The fields are Block's own list; a dated measurement Block adds later makes
+ * the reading later than this copy expects, so it is refused, naming this copy, until the list here gains it.
+ * No start recorded (`sinceKnowableAt` null or absent): nothing here to check against.
  */
 const readingFailures = (item, at, where) => {
   const values = item.values;
-  if (!values || typeof values !== 'object' || !('sinceKnowableAt' in values)) { return []; }
+  if (!values || typeof values !== 'object' || values.sinceKnowableAt == null) { return []; }
   const failures = [];
-  const measuredAt = Object.keys(values).filter((k) => k !== 'sinceKnowableAt' && k.endsWith('KnowableAt') && values[k] != null);
-  const measuredOn = Object.keys(values).filter((k) => k.endsWith('Date') && typeof values[k] === 'string');
   const floors = [['values.sinceKnowableAt', values.sinceKnowableAt, time(values.sinceKnowableAt)]];
-  for (const k of measuredAt) { floors.push([`values.${k}`, values[k], time(values[k])]); }
-  for (const k of [...measuredOn, ...(typeof values.since === 'string' ? ['since'] : [])]) { floors.push([`the close of values.${k}`, values[k], dayClose(values[k])]); }
+  for (const k of MEASURED_AT) { if (values[k] != null) { floors.push([`values.${k}`, values[k], time(values[k])]); } }
+  for (const k of ['since', ...MEASURED_ON]) { if (typeof values[k] === 'string') { floors.push([`the close of values.${k}`, values[k], dayClose(values[k])]); } }
+  let latest = -Infinity;
   for (const [name, raw, floor] of floors) {
     if (Number.isNaN(floor)) { failures.push(`${where}: \`${name.replace(/^the close of /, '')}\` ${raw} is not a time or a date`); continue; }
+    latest = Math.max(latest, floor);
     if (at < floor) { failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is before ${name} (${raw})`); }
   }
-  const measured = measuredAt.length > 0 || measuredOn.length > 0 || typeof values.distancePct === 'number';
-  const start = time(values.sinceKnowableAt);
-  if (!measured && !Number.isNaN(start) && at !== start) {
-    failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is not \`values.sinceKnowableAt\` ${values.sinceKnowableAt}, and no dated measurement is shown`);
+  if (!failures.length && typeof values.distancePct !== 'number' && at > latest) {
+    failures.push(`${where}: \`knowableAt\` ${item.knowableAt} is later than the latest time its values show (${new Date(latest).toISOString()}): ` +
+      'a reading dated after what it rests on, or a dated measurement this copy does not list yet (eval/envelope.mjs MEASURED_AT / MEASURED_ON)');
   }
   return failures;
 };

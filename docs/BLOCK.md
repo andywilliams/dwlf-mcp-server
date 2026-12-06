@@ -87,7 +87,7 @@ Six tools, each answering with the Block envelope (a `summary`, items with `why`
   parameters, each family's counts.
 - `dwlf_explain_event` (`eventType`, `from`, `to`): one event type in full, with its occurrences.
 
-Without a key, events cover the last 30 days, `price-close` the last 365, and the free series and the occurrences
+Without a key, events cover the last 30 days, and the free series (`price-close` included) and the occurrences
 all history. Items from a paid family come back `locked`, with the plan that reads them.
 
 ## On the DWLF platform (rollback, one release)

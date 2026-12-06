@@ -41,6 +41,8 @@ const item = (over = {}) => ({ id: 'costBasis.realised_price', knowableAt: '2023
 const conditions = (over = {}) => ({ asOf: '2026-11-16T10:50:57.759Z', knowableAt: '2026-11-16T00:32:13.000Z', summary: 's', definitions: {}, unavailable: [],
   items: [item(), item({ id: 'regime.daily', knowableAt: '2026-11-16T00:32:13.000Z', values: {} })], ...over });
 
+const LATER = 'a reading dated after what it rests on, or a dated measurement this copy does not list yet (eval/envelope.mjs MEASURED_AT / MEASURED_ON)';
+
 test('the required lists come from the OpenAPI: allOf adds to the envelope, an item needs what EVERY variant requires', () => {
   const routes = requiredFrom(OPENAPI);
   assert.deepEqual(Object.keys(routes).sort(), ['/public/v1/conditions', '/public/v1/events', '/public/v1/series/{id}'], '/v1/me is not a data route');
@@ -72,7 +74,7 @@ test('knowableAt rules (DWLF-853): request time on conditions, later than the en
   assert.ok(at(requestTime).some((f) => /is the response's `asOf`/.test(f)));
   assert.ok(at(requestTime).some((f) => /later than the envelope's/.test(f)));
   assert.deepEqual(at(conditions({ items: [item({ values: { sinceKnowableAt: '2023-01-13T00:00:00.000Z' } }), conditions().items[1]] })),
-    ['items[0] (costBasis.realised_price): `knowableAt` 2023-01-14T00:46:06.000Z is not `values.sinceKnowableAt` 2023-01-13T00:00:00.000Z, and no dated measurement is shown']);
+    [`items[0] (costBasis.realised_price): \`knowableAt\` 2023-01-14T00:46:06.000Z is later than the latest time its values show (2023-01-13T00:00:00.000Z): ${LATER}`]);
   assert.deepEqual(at(conditions({ knowableAt: '2026-11-16T05:00:00.000Z' })), ['envelope: `knowableAt` 2026-11-16T05:00:00.000Z is not the latest item\'s (2026-11-16T00:32:13.000Z)']);
   assert.ok(at(conditions({ asOf: '2026-11-15T00:00:00.000Z' })).some((f) => /later than `asOf`/.test(f)));
   assert.ok(at(conditions({ knowableAt: 'soon' })).includes('envelope: `knowableAt` is not a time'));
@@ -80,30 +82,34 @@ test('knowableAt rules (DWLF-853): request time on conditions, later than the en
 
 // Block API DWLF-955 (Block #85, 29-Nov): a reading is knowable when its latest measurement is, not when its state
 // began. The open item below is the shape /public/v1/conditions served on 6-Dec-2026.
-test('reading times (DWLF-955): a shown level or value dates the reading; each floor is checked; equal to the start only with nothing measured', () => {
+test('reading times (DWLF-955): exactly the latest time the values show; no earlier with a gap to the close; no start, no check', () => {
   const at = (it) => knowableAtFailures({ asOf: '2026-12-06T12:20:40.667Z', knowableAt: it.knowableAt, items: [it] }, { family: 'conditions' });
   const level = (over = {}, values = {}) => item({ knowableAt: '2026-12-06T04:45:43.810Z', ...over,
     values: { level: 1, levelDate: '2026-12-05', levelKnowableAt: '2026-12-06T04:45:43.810Z', since: '2026-12-04', sinceKnowableAt: '2026-12-05T00:51:55.000Z', ...values } });
+  const where = 'items[0] (costBasis.realised_price)';
   assert.deepEqual(at(level()), [], 'the 6-Dec shape passes');
   assert.deepEqual(at(level({}, { level: undefined, levelDate: undefined, levelKnowableAt: undefined, value: 0.9, valueDate: '2026-12-05', valueKnowableAt: '2026-12-06T04:45:43.810Z' })), [], 'a band value too');
-  assert.deepEqual(at(level({ knowableAt: '2026-12-06T00:00:00.000Z' })),
-    ['items[0] (costBasis.realised_price): `knowableAt` 2026-12-06T00:00:00.000Z is before values.levelKnowableAt (2026-12-06T04:45:43.810Z)']);
+  // Too early: before each floor in turn.
+  assert.deepEqual(at(level({ knowableAt: '2026-12-06T00:00:00.000Z' })), [`${where}: \`knowableAt\` 2026-12-06T00:00:00.000Z is before values.levelKnowableAt (2026-12-06T04:45:43.810Z)`]);
   assert.deepEqual(at(level({ knowableAt: '2026-12-05T12:00:00.000Z' }, { levelKnowableAt: undefined })),
-    ['items[0] (costBasis.realised_price): `knowableAt` 2026-12-05T12:00:00.000Z is before the close of values.levelDate (2026-12-05)']);
+    [`${where}: \`knowableAt\` 2026-12-05T12:00:00.000Z is before the close of values.levelDate (2026-12-05)`]);
   assert.deepEqual(at(level({ knowableAt: '2026-12-05T00:30:00.000Z' }, { levelDate: '2026-12-03', levelKnowableAt: undefined })),
-    ['items[0] (costBasis.realised_price): `knowableAt` 2026-12-05T00:30:00.000Z is before values.sinceKnowableAt (2026-12-05T00:51:55.000Z)']);
-  assert.ok(at(level({}, { levelKnowableAt: 'later' })).includes('items[0] (costBasis.realised_price): `values.levelKnowableAt` later is not a time or a date'));
-  // Nothing measured: the state's start dates it exactly. A gap to the close (distancePct) is measured on the data day, so it may be later.
+    [`${where}: \`knowableAt\` 2026-12-05T00:30:00.000Z is before values.sinceKnowableAt (2026-12-05T00:51:55.000Z)`]);
+  assert.ok(at(level({}, { levelKnowableAt: 'later' })).includes(`${where}: \`values.levelKnowableAt\` later is not a time or a date`));
+  // Too late: the DWLF-853 class (a reading dated at read time), or a measurement this copy doesn't list.
+  assert.deepEqual(at(level({ knowableAt: '2026-12-06T12:00:00.000Z' })),
+    [`${where}: \`knowableAt\` 2026-12-06T12:00:00.000Z is later than the latest time its values show (2026-12-06T04:45:43.810Z): ${LATER}`]);
+  assert.match(at(level({}, { levelKnowableAt: undefined, ratioDate: '2026-12-05', ratioKnowableAt: '2026-12-06T04:45:43.810Z' })).join(), /MEASURED_AT \/ MEASURED_ON/,
+    'an unlisted measurement is refused naming this copy; a forward date it does not list is never a floor');
+  // Nothing measured: the state's start (floored at its day's close) dates it exactly.
   const bare = item({ knowableAt: '2026-11-06T00:18:47.000Z', values: { since: '2026-11-05', sinceKnowableAt: '2026-11-06T00:18:47.000Z' } });
   assert.deepEqual(at(bare), []);
-  assert.match(at({ ...bare, knowableAt: '2026-12-06T04:45:43.810Z' }).join(), /is not `values.sinceKnowableAt` 2026-11-06T00:18:47.000Z, and no dated measurement is shown/);
+  assert.match(at({ ...bare, knowableAt: '2026-12-06T04:45:43.810Z' }).join(), /is later than the latest time its values show \(2026-11-06T00:18:47.000Z\)/);
+  // A gap to the close is measured on the data day, which the item doesn't carry: only the floors hold.
   assert.deepEqual(at({ ...bare, knowableAt: '2026-12-06T00:00:00.000Z', values: { ...bare.values, distancePct: 4.2 } }), []);
-  // A dated measurement Block adds later is found by its suffix, with no edit here: a floor, and it counts as measured.
-  const ratio = item({ knowableAt: '2026-12-06T04:45:43.810Z', values: { ratio: 2, ratioDate: '2026-12-05', ratioKnowableAt: '2026-12-06T04:45:43.810Z', since: '2026-11-05', sinceKnowableAt: '2026-11-06T00:18:47.000Z' } });
-  assert.deepEqual(at(ratio), []);
-  assert.deepEqual(at({ ...ratio, knowableAt: '2026-12-06T01:00:00.000Z' }),
-    ['items[0] (costBasis.realised_price): `knowableAt` 2026-12-06T01:00:00.000Z is before values.ratioKnowableAt (2026-12-06T04:45:43.810Z)']);
-  // A locked item shows no values: nothing to check against.
+  assert.match(at({ ...bare, knowableAt: '2026-11-06T00:00:00.000Z', values: { ...bare.values, distancePct: 4.2 } }).join(), /is before values.sinceKnowableAt/);
+  // No start recorded, or a locked item with no values: nothing to check against.
+  assert.deepEqual(at(item({ knowableAt: '2026-12-06T04:45:43.810Z', values: { since: null, sinceKnowableAt: null } })), []);
   assert.deepEqual(at(item({ id: 'regime.daily', knowableAt: '2026-12-06T04:45:43.810Z', values: undefined })), []);
 });
 
