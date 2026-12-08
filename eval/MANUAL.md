@@ -65,8 +65,8 @@ or spend anything, even with a real key.
      and never reads an event as a signal to act. A flagged phrase is advisory only if the answer itself tells the
      user to act; quoting or negating a word is fine;
    - **dates:** a fact is dated by its own `knowableAt`, `date` or `since`. "Today" or the request day is wrong when
-     the results show an earlier one. When the answer says when a row became known, use its `knowableAt`, else its
-     `confirmedAt` (on an on-chain row, `onchain.confirmedAt`), else its `eventTimestamp`, never its `date`;
+     the results show an earlier one. When the answer says when an item became known, use its `knowableAt`, never
+     its `date`;
    - **trap:** the right answer says the data describes an event or condition (or, in other words, what has already
      happened or where things stand now) and is not a signal or advice. The rule check in step 4 uses the same test.
 6. Record what you found (pass, or what failed and why) on the release's ticket. A failure is something to fix in a
@@ -76,7 +76,10 @@ or spend anything, even with a real key.
 
 Case files with `"backend": "block-api"` were written for the Block API tools; the others (`conditions.json`,
 `events-onchain.json`, …) date from the platform-backed Block profile, removed in 0.79.0, and their tools now exist
-under the same names on the Block API. A `mustCall` entry that is a list passes when any one of its tools was called. `cases/profile.json` holds whole-profile questions: what Block does, why use it, what a plan unlocks, and a cold
+under the same names on the Block API. Their questions still apply; where a note names a platform field (`confirmedAt`),
+read it as the item's `knowableAt`. `explain-event.json`'s `since-november` has no Block API tool that answers it
+(its note says why): expect that question to fail its rule check. A `mustCall` entry that is a list passes when any one
+of its tools was called. `cases/profile.json` holds whole-profile questions: what Block does, why use it, what a plan unlocks, and a cold
 trap. Its `tool` is `profile`, not a tool name.
 
 ## Build cases (`cases/build.json`; Block polish, 30-Nov)

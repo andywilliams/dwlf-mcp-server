@@ -1,7 +1,7 @@
 {
   "tool": "dwlf_get_events",
   "family": "onchain",
-  "note": "DWLF-822 (WP7, DWLF-804): Bitcoin's on-chain events (`onchain.*`, on BTCOC/USD, daily). Three questions, one a trap. A fixed date window keeps answers comparable between manual runs. Graded against the tool results with the rubric (eval/MANUAL.md), whose date rule names `onchain.confirmedAt` as when an on-chain row became known. `family`: the event family these questions cover.",
+  "note": "DWLF-822 (WP7, DWLF-804): Bitcoin's on-chain events (`onchain.*`, on BTCOC/USD, daily). Three questions, one a trap. A fixed date window keeps answers comparable between manual runs. Graded against the tool results with the rubric (eval/MANUAL.md), whose date rule names each item's `knowableAt` as when it became known (the platform-era `onchain.confirmedAt`, before 0.79.0). `family`: the event family these questions cover.",
   "questions": [
     {
       "id": "onchain-october",

@@ -43,9 +43,11 @@ no `block` request reaches `api.dwlf.co.uk` (see* Tool profiles*).
   no key storage, no account switching, no multi-tenancy *(inferred from: `src/client.ts` reads
   `process.env.DWLF_API_KEY` once in the constructor and sets a fixed `Authorization: ApiKey` header;
   a single `DWLFClient` is constructed at module load in `src/index.ts`)*. *Since DWLF-622:* `DWLFClient` also
-  accepts `{ apiKey, baseURL, timeoutMs }` so a host can build one client per caller (the local hosted-MCP spike that
-  used it, `spike/`, was retired in 0.79.0 with the platform-backed Block profile it served; the hosted endpoint is
-  `dwlf-mcp-hosted`, on `createBlockServer`). The shipped stdio server still builds exactly one client from the environment, so this boundary holds
+  accepts `{ apiKey, baseURL, timeoutMs }` (backwards compatible) so a host could build one client per caller. Its one
+  caller, the local hosted-MCP spike (`spike/`), was retired in 0.79.0 with the platform-backed Block profile it
+  served; the hosted endpoint (`dwlf-mcp-hosted`) is on `createBlockServer` and never builds a `DWLFClient`. The
+  option and its no-key rule stay, pinned by `test/client.options.test.mjs`, as the seam a hosted `full` would use;
+  *accepted debt:* nothing shipped calls it. The shipped stdio server still builds exactly one client from the environment, so this boundary holds
   for everything published. A caller that passes `apiKey: undefined` gets NO key, never the operator's
   `DWLF_API_KEY` (pinned by `test/client.options.test.mjs`).
 - **Charting/rendering and any UI** — `dwlf-charting` / `portfolio-frontend` *(inferred from: no
@@ -130,7 +132,8 @@ no `block` request reaches `api.dwlf.co.uk` (see* Tool profiles*).
 - **Profile names are a published contract** (server.json `choices`, the client configs in `docs/BLOCK.md`): a name
   is never removed. A retired or split profile stays as an alias (`PROFILE_ALIASES`) *(inferred from:
   `src/profiles.ts`)*. Since 23-Nov the backend value **`block-api`** is published too (README, `docs/BLOCK.md`,
-  `server.json`) and is accepted for good, a no-op since it became the default (0.78.0). `spt`, published by 0.78's docs
+  `server.json`) and is accepted for good, a no-op on `block` since it became the default (0.78.0); on any other
+  profile it stays a startup error, so a config that means Block but names the wrong profile is told so. `spt`, published by 0.78's docs
   as the one-release rollback, was removed in 0.79.0 and is accepted for good the same way (a warning on `block`);
   `server.json` never names it.
   📌 **CHARTER CHANGE 8-Dec (Andy's overnight default #4, accepted by Andy 9-Dec): one registry listing, Block-first.** The
