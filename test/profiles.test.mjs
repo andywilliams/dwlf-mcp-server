@@ -302,7 +302,12 @@ test('server.json (MCP Registry) agrees with package.json', () => {
   assert.equal(npm.version, pkg.version);
   assert.equal(npm.transport.type, 'stdio');
   const env = Object.fromEntries(npm.environmentVariables.map((v) => [v.name, v]));
-  assert.equal(env.DWLF_API_KEY.isRequired, true, 'the default profile and backend need it');
+  // Block-first listing (Andy's overnight default, 8-Dec): a registry client is offered the block profile, keyless.
+  assert.equal(srv.title, 'DWLF Block');
+  assert.equal(npm.environmentVariables[0].name, 'DWLF_TOOL_PROFILE', 'the profile is asked first');
+  assert.equal(env.DWLF_TOOL_PROFILE.default, 'block');
+  assert.equal(env.DWLF_API_KEY.isRequired, false, 'only the full profile uses it');
+  assert.match(env.DWLF_API_KEY.description, /Only for the full profile/);
   assert.doesNotMatch(env.DWLF_API_KEY.description, /agent\/register/, 'sign-up is closed');
   assert.deepEqual(env.DWLF_BLOCK_BACKEND.choices, ['block-api'], 'only the published value; spt is temporary');
   assert.equal(env.DWLF_BLOCK_BACKEND.default, undefined);

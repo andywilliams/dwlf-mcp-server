@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "uk.co.dwlf/mcp-server",
-  "title": "DWLF",
-  "description": "Market conditions, events, custom events and backtests as tools. Bitcoin on-chain via DWLF Block.",
-  "websiteUrl": "https://dwlf.co.uk",
+  "title": "DWLF Block",
+  "description": "Bitcoin on-chain conditions, events and series for agents, no key needed. Plus DWLF platform tools.",
+  "websiteUrl": "https://block.dwlf.co.uk/docs/agents/",
   "repository": {
     "url": "https://github.com/andywilliams/dwlf-mcp-server",
     "source": "github"
@@ -20,22 +20,22 @@
       },
       "environmentVariables": [
         {
-          "name": "DWLF_API_KEY",
-          "description": "Your DWLF platform API key (dwlf_sk_...); DWLF accounts are invite-only for now. For keyless DWLF Block instead, set DWLF_TOOL_PROFILE=block: this key is then not used.",
-          "isRequired": true,
-          "isSecret": true,
-          "format": "string"
-        },
-        {
           "name": "DWLF_TOOL_PROFILE",
-          "description": "Tool set: full (default, every tool) or block (the Bitcoin subset for DWLF Block).",
-          "isRequired": false,
+          "description": "Tool set. block: DWLF Block, Bitcoin on-chain conditions, events and series from the Block API (6 tools, no key needed). full: every DWLF platform tool (needs DWLF_API_KEY; invite-only).",
+          "isRequired": true,
           "format": "string",
-          "default": "full",
+          "default": "block",
           "choices": [
             "full",
             "block"
           ]
+        },
+        {
+          "name": "DWLF_API_KEY",
+          "description": "Only for the full profile: your DWLF platform API key (dwlf_sk_...); DWLF accounts are invite-only for now. Not used by the block profile.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
         },
         {
           "name": "DWLF_BLOCK_BACKEND",
