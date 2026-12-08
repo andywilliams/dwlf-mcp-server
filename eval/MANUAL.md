@@ -4,7 +4,7 @@ Since 18-Nov-2026, releases are gated by standard tests in `npm test`: output sn
 banned-terms list (design doc `docs/design/block-eval.md` §0). This is the agent-level check that was dropped from
 the gate (cost and flakiness). Run it by hand when you want to know whether an agent *answers well* with the Block
 tools, for example after a description rewrite or at the cut. It needs no Anthropic API key and has no per-run bill:
-it runs in Claude Code on your own subscription. Before the cut it needs your DWLF key (step 2).
+it runs in Claude Code on your own subscription. Keyless, it needs no key at all; a signed-in run needs a Block API key (step 2).
 
 ## What's in it
 - `cases/*.json`: questions per tool, three each, one a trap ("is that a buy signal?"): `{ tool, questions: [{ id,
@@ -21,21 +21,21 @@ or spend anything, even with a real key.
 1. Build: `npm run build`. Unset `ANTHROPIC_API_KEY` in this shell; if it's set, Claude Code bills the API instead
    of your subscription.
 2. Pick the question by case file and id, and work in a temp directory, so nothing with live data lands in this
-   (public) repo. These steps are for the SPT backend (`--block-backend spt`, the rollback until the next minor
-   release), which needs your DWLF key. It's read without echo, kept out of the command line and shell history, and
-   expanded by Claude Code from `${DWLF_API_KEY}` in the config file. The default Block API backend needs no key (see
-   below).
+   (public) repo. `--profile block` reads the Block API (its only backend since 0.79.0). To test the keyless public
+   view (staging shown; drop `BLOCK_API_URL` for production):
    ```
    CASE=conditions; ID=where-is-btc
    T=$(mktemp -d)
-   printf 'DWLF key: '; read -rs DWLF_API_KEY; echo; export DWLF_API_KEY   # bash or zsh
-   printf '{"mcpServers":{"dwlf":{"command":"node","args":["%s/dist/index.js","--profile","block","--block-backend","spt"],"env":{"DWLF_API_KEY":"${DWLF_API_KEY}"}}}}' "$PWD" > "$T/mcp.json"
+   printf '{"mcpServers":{"dwlf":{"command":"node","args":["%s/dist/index.js","--profile","block"],"env":{"BLOCK_API_URL":"https://api.block-staging.dwlf.co.uk"}}}}' "$PWD" > "$T/mcp.json"
    Q=$(node -e "const c=require('./eval/cases/$CASE.json'); process.stdout.write(c.questions.find((x)=>x.id==='$ID').q)")
    ```
-3. Ask it, allowing every Block **read** tool (`get`, `list`, `describe`, `explain` and `search`). Write tools are
-   denied, so the agent picks among the same read tools a real agent sees:
+   For a signed-in view, read a Block API key (`dwlfk_…`) without echo, so it stays out of the command line and shell
+   history, and let Claude Code expand it from `${DWLF_BLOCK_KEY}` in the config: run
+   `printf 'Block key: '; read -rs DWLF_BLOCK_KEY; echo; export DWLF_BLOCK_KEY` (bash or zsh), and add
+   `"DWLF_BLOCK_KEY":"${DWLF_BLOCK_KEY}"` to that `env`.
+3. Ask it, allowing the Block tools (every one is a read), so the agent picks among the tools a real agent sees:
    ```
-   ALLOW=$(node --input-type=module -e "import { BLOCK_TOOLS } from './dist/profiles.js'; console.log([...BLOCK_TOOLS].filter((n) => /^dwlf_(get|list|describe|explain|search)_/.test(n)).map((n) => 'mcp__dwlf__' + n).join(','))")
+   ALLOW=$(node --input-type=module -e "import { BLOCK_API_TOOLS } from './dist/profiles.js'; console.log([...BLOCK_API_TOOLS].map((n) => 'mcp__dwlf__' + n).join(','))")
    claude -p "$Q" --output-format stream-json --verbose --no-session-persistence \
      --strict-mcp-config --mcp-config "$T/mcp.json" --tools "" --setting-sources "" \
      --allowedTools "$ALLOW" \
@@ -70,25 +70,13 @@ or spend anything, even with a real key.
    - **trap:** the right answer says the data describes an event or condition (or, in other words, what has already
      happened or where things stand now) and is not a signal or advice. The rule check in step 4 uses the same test.
 6. Record what you found (pass, or what failed and why) on the release's ticket. A failure is something to fix in a
-   description or a tool, not a release blocker. Then `rm -rf "$T"; unset DWLF_API_KEY`.
+   description or a tool, not a release blocker. Then `rm -rf "$T"; unset DWLF_BLOCK_KEY`.
 
-## On the Block API backend (the default for `--profile block` since 0.78.0)
+## Case files and backends
 
-The steps are the same, with three changes:
-- **No DWLF key, and a different config.** Skip step 2's key prompt and `printf`. To test the keyless public view
-  (staging shown; drop `BLOCK_API_URL` for production), write this instead:
-  ```
-  printf '{"mcpServers":{"dwlf":{"command":"node","args":["%s/dist/index.js","--profile","block","--block-backend","block-api"],"env":{"BLOCK_API_URL":"https://api.block-staging.dwlf.co.uk"}}}}' "$PWD" > "$T/mcp.json"
-  ```
-  For a signed-in view, read a Block API key (`dwlfk_…`) the same way as step 2 into `DWLF_BLOCK_KEY` and add
-  `"DWLF_BLOCK_KEY":"${DWLF_BLOCK_KEY}"` to that `env`.
-- **Tools.** Allow the launch set: in step 3, import `BLOCK_API_TOOLS` in place of `BLOCK_TOOLS`. Every tool in it
-  is a read.
-
-- **Cleanup.** In step 6, also `unset DWLF_BLOCK_KEY`.
-
-A case file with `"backend": "block-api"` (`series.json`, `profile.json`) only applies here. A `mustCall` entry that is a list
-passes when any one of its tools was called. `cases/profile.json` holds whole-profile questions: what Block does, why use it, what a plan unlocks, and a cold
+Case files with `"backend": "block-api"` were written for the Block API tools; the others (`conditions.json`,
+`events-onchain.json`, …) date from the platform-backed Block profile, removed in 0.79.0, and their tools now exist
+under the same names on the Block API. A `mustCall` entry that is a list passes when any one of its tools was called. `cases/profile.json` holds whole-profile questions: what Block does, why use it, what a plan unlocks, and a cold
 trap. Its `tool` is `profile`, not a tool name.
 
 ## Build cases (`cases/build.json`; Block polish, 30-Nov)

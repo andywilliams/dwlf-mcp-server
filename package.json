@@ -1,6 +1,6 @@
 {
   "name": "@dwlf/mcp-server",
-  "version": "0.78.8",
+  "version": "0.79.0",
   "mcpName": "uk.co.dwlf/mcp-server",
   "description": "DWLF Block for AI agents: Bitcoin on-chain conditions, events and series over MCP, no key needed (--profile block). Plus the DWLF platform's market tools (full profile).",
   "type": "module",

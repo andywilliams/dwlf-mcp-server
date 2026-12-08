@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerThesisTools } from '../dist/tools/theses.js';
 import { registerAll } from '../dist/register.js';
-import { BLOCK_TOOLS } from '../dist/profiles.js';
+import { BLOCK_API_TOOLS } from '../dist/profiles.js';
 
 // DWLF-855: thesis alerts ("Waiting for"). The tools translate to SPT /v2/theses and add `agentHints` only.
 const setup = (reply = () => ({})) => {
@@ -179,7 +179,7 @@ test('registered in the full server, and not in the Block profile', () => {
   registerAll({ tool: (name) => names.push(name), resource: () => {} }, {});
   const theses = names.filter((n) => /thes/.test(n));
   assert.equal(theses.length, 13);
-  assert.deepEqual(theses.filter((n) => BLOCK_TOOLS.has(n)), []);
+  assert.deepEqual(theses.filter((n) => BLOCK_API_TOOLS.has(n)), []);
 });
 
 test('★ drift is visible, not lossy: an unknown status is named; a newer field or condition type reaches SPT unchanged', async () => {

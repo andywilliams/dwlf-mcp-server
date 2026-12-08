@@ -224,14 +224,17 @@ test('recordings checked against an older OpenAPI than the newest are listed (a 
   assert.deepEqual(schemaDrift(dir).map((d) => [d.key, d.openapi.sha256, d.newest.sha256]), [['GET /public/v1/events', 'old', 'new']]);
 });
 
-/** Replays `tool` through the built Block server against `dir`; returns the parsed result and the upstream bodies served. */
-const replayTool = async (dir, tool, args, backend = 'spt') => {
+/**
+ * Replays `tool` through the built server (`profile`: `block`, the Block API tools; `full`, the platform's) against
+ * `dir`; returns the parsed result and the upstream bodies served.
+ */
+const replayTool = async (dir, tool, args, profile = 'block') => {
   const fixtures = await startFixtureServer({ dir });
   const mcp = new Client({ name: 'eval-passthrough', version: '0' });
   try {
     // connect inside the try: a server that fails to start must still close the fixture server, or the file hangs.
-    await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', 'block'],
-      env: { ...replayEnv(fixtures.url), DWLF_BLOCK_BACKEND: backend }, stderr: 'ignore' }));
+    await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', profile],
+      env: replayEnv(fixtures.url), stderr: 'ignore' }));
     const r = await mcp.callTool({ name: tool, arguments: args });
     assert.notEqual(r.isError, true, r.content?.map((c) => c.text).join(' '));
     return { result: JSON.parse(r.content.map((c) => c.text).join('')), pages: fixtures.served.map((s) => s.body),
@@ -245,7 +248,7 @@ test('the pass-through check works end to end (proven on dwlf_get_divergences, a
   const body = { responseVersion: 2, asOf: '2026-11-16T00:00:00Z', summary: 'One divergence.', definitions: { regular: 'r' },
     items: [{ id: 'd1', summary: 's', knowableAt: '2026-11-10T00:00:00Z', chartUrl: 'u' }] };
   writeFileSync(fixtureFile(dir, key), JSON.stringify({ key, status: 200, recordedAt: new Date().toISOString(), body }));
-  const { result, pages, misses } = await replayTool(dir, 'dwlf_get_divergences', {});
+  const { result, pages, misses } = await replayTool(dir, 'dwlf_get_divergences', {}, 'full');
   assert.deepEqual(misses, []);
   assert.deepEqual(containmentFailures(result, pages), []);
 });
@@ -260,17 +263,17 @@ test('passthrough.json covers the launch set: each launch-set data tool is check
   const CUT_PENDING_BASELINE_2026_11_17 = ['dwlf_describe_onchain_events', 'dwlf_explain_event', 'dwlf_get_conditions', 'dwlf_get_events', 'dwlf_get_series'];
   assert.deepEqual(registry.cutPending.filter((t) => !CUT_PENDING_BASELINE_2026_11_17.includes(t)), [], 'a tool was ADDED to cutPending');
   assert.deepEqual(registry.cutPending.filter((t) => !launch.includes(t)), [], 'cutPending holds launch-set tools only');
-  // A renamed launch tool fails here; dwlf_get_series is the one the launch set adds (it arrives with its PR).
-  const { BLOCK_TOOLS } = await import('../dist/profiles.js');
-  assert.deepEqual(launch.filter((t) => !BLOCK_TOOLS.has(t) && t !== 'dwlf_get_series'), [], 'a launch-set tool is not a Block tool');
+  // A renamed launch tool fails here.
+  const { BLOCK_API_TOOLS } = await import('../dist/profiles.js');
+  assert.deepEqual(launch.filter((t) => !BLOCK_API_TOOLS.has(t)), [], 'a launch-set tool is not a Block tool');
 });
 
-test('check 4: every tool in eval/passthrough.json keeps its Block API body whole (on the block-api backend, DWLF-876)', async () => {
+test('check 4: every tool in eval/passthrough.json keeps its Block API body whole (DWLF-876)', async () => {
   const registry = JSON.parse(readFileSync(join(root, 'eval', 'passthrough.json'), 'utf8'));
   const { BLOCK_API_TOOLS } = await import('../dist/profiles.js');
   for (const { tool, args = {}, selects = false, cutsPoints = false } of registry.tools) {
     assert.ok(BLOCK_API_TOOLS.has(tool), `${tool} is not a block-api backend tool`);
-    const { result, pages, paths, misses } = await replayTool(join(root, 'eval', 'fixtures'), tool, args, 'block-api');
+    const { result, pages, paths, misses } = await replayTool(join(root, 'eval', 'fixtures'), tool, args);
     assert.deepEqual(misses, [], `${tool}: record its fixture first`);
     assert.ok(pages.length > 0, `${tool}: no upstream page`);
     assert.deepEqual(paths.filter((p) => routeFamily(p) !== 'block'), [], `${tool}: its upstream is not the Block API`);

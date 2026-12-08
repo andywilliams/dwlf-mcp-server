@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { DWLFClient } from './client.js';
 import { BlockApiClient } from './block/client.js';
 import { registerBlockApiTools } from './block/tools.js';
-import { profiledServer, type ProfileName, type BlockBackend } from './profiles.js';
+import { profiledServer, type ProfileName } from './profiles.js';
 import { registerMarketDataTools } from './tools/market-data.js';
 import { registerRangeTools } from './tools/ranges.js';
 import { registerCycleSetupTools } from './tools/cycle-setups.js';
@@ -101,17 +101,17 @@ export function registerAll(server: McpServer, client: DWLFClient): void {
 }
 
 /**
- * Where the stdio entry point gets its tools (DWLF-876 D3/D7): on the Block profile's `block-api` backend, the Block
- * API tools and nothing else; otherwise every module through the profile's view. `clients` are factories (tests pass
- * their own); without them the environment's clients are built here. A per-request host uses `createBlockServer`
- * (`src/block/server.ts`), which registers the same Block API tools without this module's SPT imports. The block-api backend is refused for any profile but `block` (`full` never sees the Block versions).
+ * Where the stdio entry point gets its tools (DWLF-876 D3/D7): `--profile block` gets the Block API tools and nothing
+ * else (its only backend since 0.79.0); `full` gets every platform module through `profiledServer`. `clients` are
+ * factories (tests pass their own); without them the environment's clients are built here. A per-request host uses
+ * `createBlockServer` (`src/block/server.ts`), which registers the same Block API tools without this module's SPT
+ * imports. `full` never sees the Block versions.
  */
-export function registerForProfile(server: McpServer, profile: ProfileName, backend: BlockBackend,
+export function registerForProfile(server: McpServer, profile: ProfileName,
   clients: { dwlf?: () => DWLFClient; block?: () => BlockApiClient } = {}): void {
-  if (backend === 'block-api') {
-    if (profile !== 'block') throw new Error('The block-api backend applies to --profile block only.');
+  if (profile === 'block') {
     registerBlockApiTools(server, (clients.block ?? (() => new BlockApiClient()))());
     return;
   }
-  registerAll(profiledServer(server, profile), (clients.dwlf ?? (() => new DWLFClient()))());
+  registerAll(profiledServer(server), (clients.dwlf ?? (() => new DWLFClient()))());
 }

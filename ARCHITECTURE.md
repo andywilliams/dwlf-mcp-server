@@ -23,15 +23,18 @@ tool bodies are `client.get/post/... ` + `JSON.stringify(data)`)*. Its real prod
 schema *(inferred from: multi-paragraph ⚠️ descriptions in `src/tools/evaluations.ts:14,49`,
 `src/tools/market-data.ts:162-209`)*.
 
-*Since 0.78.0 `--profile block` reads the Block API by default (see* Tool profiles*); this section's SPT-only wording
-is rewritten when `spt` is removed (design D8).*
+📌 *Amended 8-Dec-2026 (0.79.0, design D8):* it has a second product. **`--profile block` is DWLF Block's:** six tools
+on the **Block API** (`api.block.dwlf.co.uk`), keyless or with a `dwlfk_` key, and nothing from the platform; the
+library entry `@dwlf/mcp-server/block` (`createBlockServer`) gives a host the same tools. The paragraph above describes
+`full`, the default. Since 0.79.0 the platform-backed Block subset (39 tools on SPT, the 0.78 rollback) is gone, so
+no `block` request reaches `api.dwlf.co.uk` (see* Tool profiles*).
 
 **Not for:**
 - **Market/trading computation** — indicator math, event detection, cycle FSMs, strategy evaluation.
   Those live in `dwlf-indicators` and `dwlf-scheduled-jobs` *(inferred from: no indicator/compute
   dependency in `package.json`; no numeric analysis anywhere in `src/`)*.
-- **New platform capability.** A tool may only surface something `api.dwlf.co.uk/v2` already does;
-  capability is added in `serverless-portfolio-tracker` first *(inferred from: SYSTEM.md "API-first —
+- **New platform capability.** A tool may only surface something `api.dwlf.co.uk/v2` already does (for `block`,
+  the Block API); capability is added in `serverless-portfolio-tracker` (or `dwlf-block-api`) first *(inferred from: SYSTEM.md "API-first —
   no privileged client"; every tool is an HTTP call through `src/client.ts`)*.
 - **Auth, account or key management.** *(22-Nov-2026: the hosted endpoint, DWLF-622, is multi-tenant, and it lives
   in a private repo (Andy, Q4), so this line still holds here. The library entry `@dwlf/mcp-server/block`
@@ -40,8 +43,9 @@ is rewritten when `spt` is removed (design D8).*
   no key storage, no account switching, no multi-tenancy *(inferred from: `src/client.ts` reads
   `process.env.DWLF_API_KEY` once in the constructor and sets a fixed `Authorization: ApiKey` header;
   a single `DWLFClient` is constructed at module load in `src/index.ts`)*. *Since DWLF-622:* `DWLFClient` also
-  accepts `{ apiKey, baseURL, timeoutMs }` so the local hosted-MCP spike (`spike/`, not shipped) can build one client
-  per caller. The shipped stdio server still builds exactly one client from the environment, so this boundary holds
+  accepts `{ apiKey, baseURL, timeoutMs }` so a host can build one client per caller (the local hosted-MCP spike that
+  used it, `spike/`, was retired in 0.79.0 with the platform-backed Block profile it served; the hosted endpoint is
+  `dwlf-mcp-hosted`, on `createBlockServer`). The shipped stdio server still builds exactly one client from the environment, so this boundary holds
   for everything published. A caller that passes `apiKey: undefined` gets NO key, never the operator's
   `DWLF_API_KEY` (pinned by `test/client.options.test.mjs`).
 - **Charting/rendering and any UI** — `dwlf-charting` / `portfolio-frontend` *(inferred from: no
@@ -96,25 +100,18 @@ is rewritten when `spt` is removed (design D8).*
   subscriptions, onchain-catalogue, explain-event, theses), each wired by `registerAll` in `src/register.ts` via a
   `register*Tools(server, client)` call; `src/index.ts` builds the server and hands `registerAll` the profile's view
   *(inferred from: `src/register.ts` imports + phase comments; `server.tool(` counts per file)*.
-- **Tool profiles (DWLF-621):** `--profile <name>` / `DWLF_TOOL_PROFILE` selects `full` (default, every tool) or
-  `block` (the Bitcoin subset, `BLOCK_TOOLS` in `src/profiles.ts`), applied by a view over `server.tool`.
-  A profile hides tools, and `block` also sends its own wording for some shared ones (description, input schema, and
-  the node catalogue's answer limited to condition nodes and logic gates; `src/blockDescriptions.ts`, DWLF-835). It still never widens
-  what a call can do. It is never a permission boundary, because every call carries the same key to the same
-  backend checks. An unknown profile is a startup error, never a silent `full` *(inferred from: `src/profiles.ts`,
-  `test/profiles.test.mjs`)*.
-  ⚠️ **Two backends for one more release (DWLF-876, `docs/design/block-repoint.md`, 19-Nov; default flipped in
-  0.78.0, 30-Nov):** `block` runs on the Block API with the launch set (the default) or, with
-  `--block-backend spt` / `DWLF_BLOCK_BACKEND=spt`, on SPT `/v2` with 39 tools: the rollback, documented as temporary
-  in `docs/BLOCK.md`. Each launch-set tool is registered once per backend under the same `dwlf_*` name, never branched
-  inside a shared handler, and `full` never sees the Block versions. An unknown backend is a startup error, and
-  `full` still defaults to `spt` (its only backend). The next minor release removes `spt` and the 35 SPT-only tools;
-  it rewrites *Purpose*, *Not for*, invariants 1, 5 and 8 and the stdio decision's Block clause (design D8; 3 and 6
-  are scoped now). **`spt` stays accepted after that removal:** `docs/BLOCK.md` and the README tell platform members
-  to set it, so a config holding it starts on `block-api` with a start-up warning, never an exit. A client on
-  `block-api` that holds `DWLF_API_KEY` is told, in its instructions (`PLATFORM_KEY_NOTE`) as well as on stderr, where
-  the 39 tools went. On `block-api` the profile is
-  still not a permission boundary: the Block API decides what a caller's plan reads.
+- **Tool profiles (DWLF-621):** `--profile <name>` / `DWLF_TOOL_PROFILE` selects `full` (default, every platform tool,
+  applied through `profiledServer`, a view over `server.tool` that adds the hypothetical note) or `block` (the Block
+  API's tools, `BLOCK_API_TOOLS` in `src/profiles.ts`, registered by `registerBlockApiTools`). An unknown profile is a
+  startup error, never a silent `full` *(inferred from: `src/profiles.ts`, `test/profiles.test.mjs`)*.
+  📌 **One backend each since 0.79.0 (DWLF-876, `docs/design/block-repoint.md` §3 item 4, 8-Dec):** `block` reads the
+  Block API only; `full` reads SPT `/v2` only. The 0.78 rollback, `block` on SPT `/v2` with 39 tools (`BLOCK_TOOLS`,
+  with their Block wording in `src/blockDescriptions.ts`, DWLF-835), is removed; those tools stay in `full` with
+  their shared wording. `full` never sees the Block versions. **`spt` stays accepted** (0.78's `docs/BLOCK.md` and
+  README published it): `--block-backend spt` / `DWLF_BLOCK_BACKEND=spt` on `block` starts on the Block API with a
+  start-up warning (`SPT_BACKEND_REMOVED`), never an exit. A `block` client that holds `DWLF_API_KEY` is told, in its
+  instructions (`PLATFORM_KEY_NOTE`) as well as on stderr, that the platform's tools are in `full`. `block` is not a
+  permission boundary: the Block API decides what a caller's plan reads.
 - **`dwlf_describe_onchain_events` answers from the LIVE API** (DWLF-646): one read of `GET /v2/events/explain`, whose
   `typeSummaries` carries a line per type (cached 15 min), and `GET /v2/events/{type}/explain` for one type in full. Engine
   state (`inEngine`) comes from the same API, and the engine's own types are a pseudo-pack, `engine` (the bundle's
@@ -133,9 +130,10 @@ is rewritten when `spt` is removed (design D8).*
 - **Profile names are a published contract** (server.json `choices`, the client configs in `docs/BLOCK.md`): a name
   is never removed. A retired or split profile stays as an alias (`PROFILE_ALIASES`) *(inferred from:
   `src/profiles.ts`)*. Since 23-Nov the backend value **`block-api`** is published too (README, `docs/BLOCK.md`,
-  `server.json`) and is accepted for good, a no-op since it became the default (0.78.0); only `spt` is temporary, so
-  only `docs/BLOCK.md` and the README name it, as the one-release rollback, and `server.json` never does.
-  📌 **CHARTER CHANGE 8-Dec (Andy's overnight default #4, to confirm): one registry listing, Block-first.** The
+  `server.json`) and is accepted for good, a no-op since it became the default (0.78.0). `spt`, published by 0.78's docs
+  as the one-release rollback, was removed in 0.79.0 and is accepted for good the same way (a warning on `block`);
+  `server.json` never names it.
+  📌 **CHARTER CHANGE 8-Dec (Andy's overnight default #4, accepted by Andy 9-Dec): one registry listing, Block-first.** The
   permanent name `uk.co.dwlf/mcp-server` is titled "DWLF Block"; `server.json` asks `DWLF_TOOL_PROFILE` first
   (required, `block` offered first, no listed default) and `DWLF_API_KEY` is optional (the schema can't say "required
   for `full` only"). **The binary's own default stays `full`**, so no existing config changes. The listing names no
@@ -211,7 +209,8 @@ A reviewer should be able to test a diff against each of these:
 
 1. **Every user-supplied symbol passes through `normalizeSymbol()` before it reaches the API.** A new
    tool taking a symbol without calling it is a bug *(inferred from: 54 `normalizeSymbol` call sites
-   across `src/`; `src/client.ts` docstring)*.
+   across `src/`; `src/client.ts` docstring)*. 📌 *Scoped 8-Dec (0.79.0):* platform tools only. The `block` tools take
+   no symbol (the Block API is Bitcoin's on-chain symbol alone), so nothing on the Block path normalises one.
 2. **Responses are passed through, not re-enveloped.** Tools return `JSON.stringify(<backend data>)`;
    enrichment is *additive* alongside the backend shape (`agentHints`, `filtersApplied`), never a
    replacement wrapper *(inferred from: ~100 `JSON.stringify` returns in `src/tools/*`;
@@ -239,17 +238,15 @@ A reviewer should be able to test a diff against each of these:
 5. **The docstring is the contract.** A change to a tool's behaviour, default, or backend semantics
    must change its `description` in the same diff *(inferred from: PR #62 "auto-paginate … + document
    the footgun", #50 "doc-drift audit", #39 "echo filtersApplied so the 7-day default is visible")*.
-   ⚠️ **A tool can have TWO contracts since DWLF-835 (12-Nov-2026):** the shared one, and its Block wording in
-   `src/blockDescriptions.ts` (description, input schema, and for the node catalogue a handler that answers with
-   condition nodes and logic gates only), which `profiledServer` sends for the `block` profile (Block describes conditions, never calls,
-   and has no strategies, signals or backtests). A behaviour change updates BOTH. A test reads what the built server
-   lists under `--profile block` (descriptions and input schemas) and keeps it free of strategy/backtest/entry-exit
-   vocabulary and of references to hidden tools.
-6. **A new tool file is not shipped until it is registered in `registerAll` (`src/register.ts`)**, and **the same
-   PR decides whether it is in the `block` profile** (`BLOCK_TOOLS`, `src/profiles.ts`). Those are the two wiring
-   points; a Bitcoin-relevant tool left out of `BLOCK_TOOLS` is invisible to Block users. `test/profiles.test.mjs`
-   catches a profile entry whose tool no longer exists, but not a missing one; that half is the reviewer's
-   *(inferred from: `src/register.ts`, `src/profiles.ts`)*.
+   📌 *Amended 8-Dec (0.79.0):* one contract per tool again. DWLF-835's second one (a shared tool's Block wording in
+   `src/blockDescriptions.ts`, sent for the platform-backed `block` profile) went with that profile; the `block`
+   tools are their own implementations (`src/block/tools.ts`) with one description each. A test reads what the built
+   server lists under `--profile block` (descriptions, input schemas and instructions) and keeps it free of
+   strategy/backtest/entry-exit vocabulary, of the banned-terms list and of any tool name it does not offer.
+6. **A new tool file is not shipped until it is registered in `registerAll` (`src/register.ts`)**, the platform's
+   wiring point *(inferred from: `src/register.ts`)*. 📌 *Amended 8-Dec (0.79.0):* `BLOCK_TOOLS` (the second wiring
+   point, which platform tools a Block user saw) went with the platform-backed `block` profile; a platform tool is
+   now in `full` only, and a Block tool is a Block API tool (the third point, below).
    📌 **Scoped 19-Nov (DWLF-876, design D3):** `registerForProfile` (`src/register.ts`, the one entry for stdio and any
    per-request host) registers, on the `block-api` backend, `registerBlockApiTools` (`src/block/tools.ts`) **instead
    of** `registerAll`, so a name has one implementation per
@@ -264,8 +261,7 @@ A reviewer should be able to test a diff against each of these:
    #65 "→ 0.38.0", #64 "bump to 0.37.0")*.
 8. **No credential is *read from* the repo.** The key comes from `DWLF_API_KEY` (or `DWLF_BLOCK_KEY`) in the
    environment, or from the caller of `createBlockServer` (`@dwlf/mcp-server/block`, its `credential`), which holds it only in that
-   server's client and never logs or stores it (in the local hosted spike, from the caller's request, never stored;
-   the hosted endpoint, in its private repo, takes it per request in the same way: the credential is never logged or
+   server's client and never logs or stores it (the hosted endpoint, in its private repo, takes it per request in the same way: the credential is never logged or
    stored, and a token exchanged for it is held in memory only until it expires); publishing uses OIDC rather than a stored `NPM_TOKEN` *(inferred from: `src/client.ts`;
    `publish.yml` `id-token: write` and its "No NODE_AUTH_TOKEN" comment)*.
    ✅ **A hole here was found and CLOSED in this PR** *(2026-08-13)*: the rules were `.env`,
@@ -360,6 +356,8 @@ A reviewer should be able to test a diff against each of these:
      `eval/pending.json` is re-based to the launch set at the cut.
      📌 *Amended 1-Dec (DWLF-980):* a tool for a route the Block API adds after launch joins with its cases by the same
      rule: `dwlf_get_occurrences` (`eval/cases/occurrences.json`) is the first.
+     📌 *Amended 8-Dec (0.79.0):* the cut is complete: the 35 left with the `spt` backend, and the one case file for a
+     tool not on the Block API (`divergences.json`) went with them.
   6. *(Withdrawn 18-Nov, item 10.)* ~~`publish.yml` runs the eval in its own job (holding `ANTHROPIC_API_KEY`, no `id-token`). `publish` needs it,
      and it uploads the transcripts as a release asset beside the tag. The eval also runs as a PR check on any
      PR that bumps the version, so master never holds a bump the gate refuses. Each recording stores the OpenAPI
@@ -372,7 +370,8 @@ A reviewer should be able to test a diff against each of these:
   8. **Shared docstrings:** the list governs every Block-visible description. A shared docstring that trips it is
      reworded neutrally for both profiles. Only content that has to differ is forked into
      `blockDescriptions.ts`. A dispute with the list is settled by editing the list in block-site (its owner),
-     not by an exemption here.
+     not by an exemption here. 📌 *8-Dec (0.79.0):* no docstring is shared any more (`blockDescriptions.ts` is gone
+     with the `spt` backend); the list governs the Block API tools' own descriptions, parameters and instructions.
   9. **The `knowableAt` cut gate (DWLF-853) is met** (dwlf-block-api #27, live 16-Nov). Item 3's value checks keep
      it met: a response whose item `knowableAt` equals `asOf` fails the envelope check.
   📌 **Amended 18-Nov-2026: releases are gated by standard tests; the agent eval is a document** *(Andy, 17:03
@@ -420,7 +419,8 @@ A reviewer should be able to test a diff against each of these:
   📌 **20-Nov-2026: decided (Andy, 09:56): build the hosted endpoint, with two sign-in paths.** **OAuth with
   dwlf-identity as the authorization server** (primary: Claude.ai and ChatGPT connectors), and **a pasted `dwlfk_`
   Block API key** as the fallback for local clients (Claude Code, Cursor). stdio stays; one tool codebase. It serves
-  the Block profile on the `block-api` backend only. Design: `docs/design/hosted-auth.md`.
+  the Block profile on the `block-api` backend only (since 0.79.0 the profile's only backend, so stdio and hosted
+  serve the same six tools). Design: `docs/design/hosted-auth.md`.
   - 📌 **22-Nov-2026 (Andy, 11:20): the pasted key first, one-click sign-in (OAuth) later; no credential gets a
     clear `401` that says where to get a key (Q2); the hosted server's code lives in a private repo (Q4).** This repo
     publishes `@dwlf/mcp-server/block` for it (hosted-auth step 2a). H7 and H10 are superseded there.

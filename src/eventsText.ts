@@ -1,9 +1,9 @@
 /**
- * Shared phrases of dwlf_get_events' description (DWLF-1011), in their own module so blockDescriptions.ts can
- * replace them whole without importing an SPT tool module (test/blockServer.test.mjs).
+ * Shared phrases of dwlf_get_events' description (DWLF-1011), in their own module so more than one tool module can
+ * quote them without importing another (test/blockServer.test.mjs keeps SPT tool modules out of the Block server).
  */
 
-/** The SMC paragraph of dwlf_get_events (exported so the Block wording can replace it whole). */
+/** The SMC paragraph of dwlf_get_events. */
 export const SMC_EVENTS_TEXT =
   'SMC (smart money concepts; daily and weekly), 21 types. Order blocks: `smc.orderBlock.formed`, `.tested`, ' +
     '`.retested`, `.mitigated`, `.breaker`. Fair value gaps: `smc.fvg.formed`, `.tested`, `.retested`, `.partialFill`, ' +

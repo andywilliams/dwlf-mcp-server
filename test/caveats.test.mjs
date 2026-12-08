@@ -16,7 +16,7 @@ const PERFORMANCE = /win rate|winRate|P&L|average return|counterfactual|replay|b
 
 const descriptions = (profile) => {
   const server = new McpServer({ name: 't', version: '0' });
-  registerForProfile(server, profile, 'spt');
+  registerForProfile(server, profile);
   return Object.fromEntries(Object.entries(server._registeredTools).map(([name, t]) => [name, t.description ?? '']));
 };
 
