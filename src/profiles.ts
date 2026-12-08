@@ -2,10 +2,9 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { withHypotheticalNote } from './caveats.js';
 
 /**
- * Tool profiles (DWLF-621). `full` (the default) registers every tool on the DWLF platform (SPT /v2), exactly as
- * before. `block` is DWLF Block's: the Block API tools (BLOCK_API_TOOLS, `src/block/`), keyless or with
- * `DWLF_BLOCK_KEY`, and nothing from the platform. Since 0.79.0 that is its only backend: the platform-backed Block
- * subset (39 tools on SPT, the 0.78 rollback) is gone (DWLF-876, docs/design/block-repoint.md §3 item 4).
+ * Tool profiles (DWLF-621). `full` (the default) registers every tool on the DWLF platform (SPT /v2). `block` is DWLF
+ * Block's: the Block API tools (BLOCK_API_TOOLS, `src/block/`), keyless or with `DWLF_BLOCK_KEY`, and nothing from the
+ * platform (DWLF-876, docs/design/block-repoint.md).
  *
  * Selected by `--profile <name>` or `DWLF_TOOL_PROFILE`; the flag wins. An unknown name is a startup error, never a
  * silent fallback to `full`: an agent configured for Block must not quietly get the whole catalogue.

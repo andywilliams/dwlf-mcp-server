@@ -149,17 +149,19 @@ const listTools = (args, env = {}) => new Promise((resolve, reject) => {
   });
   let out = '';
   let err = '';
+  let answer;
   child.stdout.on('data', (c) => {
     out += c;
     const line = out.split('\n').find((l) => l.includes('"id":2'));
-    if (line) {
+    if (line && !answer) {
       const init = JSON.parse(out.split('\n').find((l) => l.includes('"id":1')));
-      resolve({ tools: JSON.parse(line).result.tools.map((t) => t.name), instructions: init.result.instructions, stderr: err });
+      answer = { tools: JSON.parse(line).result.tools.map((t) => t.name), instructions: init.result.instructions };
       child.kill();
     }
   });
   child.stderr.on('data', (c) => { err += c; });
-  child.on('exit', (code) => reject(new Error(`server exited (${code}): ${err}`)));
+  // 'close' fires once both pipes are drained, so `stderr` is all the server wrote, whatever order the pipes were read.
+  child.on('close', (code) => (answer ? resolve({ ...answer, stderr: err }) : reject(new Error(`server exited (${code}): ${err}`))));
   const send = (m) => child.stdin.write(`${JSON.stringify(m)}\n`);
   send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
   send({ jsonrpc: '2.0', method: 'notifications/initialized' });
