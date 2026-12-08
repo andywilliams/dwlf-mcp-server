@@ -24,10 +24,9 @@
           "description": "Tool set. block: DWLF Block, Bitcoin on-chain conditions, events and series from the Block API (6 tools, no key needed). full: every DWLF platform tool (needs DWLF_API_KEY; invite-only).",
           "isRequired": true,
           "format": "string",
-          "default": "block",
           "choices": [
-            "full",
-            "block"
+            "block",
+            "full"
           ]
         },
         {

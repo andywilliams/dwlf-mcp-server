@@ -137,9 +137,10 @@ is rewritten when `spt` is removed (design D8).*
   only `docs/BLOCK.md` and the README name it, as the one-release rollback, and `server.json` never does.
   📌 **CHARTER CHANGE 8-Dec (Andy's overnight default #4, to confirm): one registry listing, Block-first.** The
   permanent name `uk.co.dwlf/mcp-server` is titled "DWLF Block"; `server.json` asks `DWLF_TOOL_PROFILE` first
-  (required, default `block`) and `DWLF_API_KEY` is optional (the schema can't say "required for `full` only").
-  **The binary's own default stays `full`**, so no existing config changes; the listing and the binary have different
-  defaults on purpose until Andy decides whether a release flips the binary. Nothing is submitted to the registry
+  (required, `block` offered first, no listed default) and `DWLF_API_KEY` is optional (the schema can't say "required
+  for `full` only"). **The binary's own default stays `full`**, so no existing config changes. The listing names no
+  default, because a client may skip sending a defaulted variable and the process would then start `full` without a
+  key; requiring the choice means the profile always reaches it. Whether a release flips the binary is Andy's call. Nothing is submitted to the registry
   yet (0 entries, 8-Dec), and its versions are immutable, so the listing goes out with the release that carries it.
 - **Hypothetical figures:** every tool whose answer can carry a simulated figure ends its description with
   `HYPOTHETICAL_NOTE` (`src/caveats.ts`, listed in `HYPOTHETICAL_TOOLS`); `test/caveats.test.mjs` fails a new tool that

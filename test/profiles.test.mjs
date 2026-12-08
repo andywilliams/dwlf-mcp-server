@@ -288,7 +288,7 @@ test('an unknown profile exits non-zero with the reason', { timeout: 10_000 }, a
   await assert.rejects(listTools([], { DWLF_TOOL_PROFILE: 'nope' }), /exited \(1\).*Unknown DWLF tool profile "nope"/s);
 });
 
-test('server.json (MCP Registry) agrees with package.json', () => {
+test('server.json (MCP Registry) agrees with package.json', async () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const srv = JSON.parse(readFileSync(new URL('../server.json', import.meta.url), 'utf8'));
   assert.equal(srv.name, pkg.mcpName);
@@ -302,10 +302,14 @@ test('server.json (MCP Registry) agrees with package.json', () => {
   assert.equal(npm.version, pkg.version);
   assert.equal(npm.transport.type, 'stdio');
   const env = Object.fromEntries(npm.environmentVariables.map((v) => [v.name, v]));
-  // Block-first listing (Andy's overnight default, 8-Dec): a registry client is offered the block profile, keyless.
+  // The listing is Block-first: the profile is asked first, block offered first, and always passed to the process (the
+  // binary's own default is full, so the listing names no default a client could skip sending).
   assert.equal(srv.title, 'DWLF Block');
   assert.equal(npm.environmentVariables[0].name, 'DWLF_TOOL_PROFILE', 'the profile is asked first');
-  assert.equal(env.DWLF_TOOL_PROFILE.default, 'block');
+  assert.equal(env.DWLF_TOOL_PROFILE.isRequired, true);
+  assert.equal(env.DWLF_TOOL_PROFILE.default, undefined);
+  const { BLOCK_API_TOOLS } = await import('../dist/profiles.js');
+  assert.match(env.DWLF_TOOL_PROFILE.description, new RegExp(`\\(${BLOCK_API_TOOLS.size} tools, no key needed\\)`), 'the listed tool count is the real one');
   assert.equal(env.DWLF_API_KEY.isRequired, false, 'only the full profile uses it');
   assert.match(env.DWLF_API_KEY.description, /Only for the full profile/);
   assert.doesNotMatch(env.DWLF_API_KEY.description, /agent\/register/, 'sign-up is closed');
@@ -314,5 +318,5 @@ test('server.json (MCP Registry) agrees with package.json', () => {
   assert.equal(env.DWLF_BLOCK_KEY.isSecret, true);
   assert.equal(env.BLOCK_API_URL.isRequired, false);
   assert.equal(env.DWLF_API_KEY.isSecret, true);
-  assert.deepEqual(env.DWLF_TOOL_PROFILE.choices, ['full', 'block']);
+  assert.deepEqual(env.DWLF_TOOL_PROFILE.choices, ['block', 'full']);
 });
