@@ -79,9 +79,9 @@ test('createBlockServer gives the block-api tools and instructions the stdio ent
     assert.deepEqual(mcp.getServerVersion(), { name: 'dwlf', version: pkg.version }, 'serverInfo names the tool code that answered');
     const { tools } = await mcp.listTools();
     assert.deepEqual(tools.map((t) => t.name).sort(), [...BLOCK_API_TOOLS].sort());
-    // The same registrations as the stdio path (registerForProfile on block-api), description for description.
+    // The same registrations as the stdio path (registerForProfile, --profile block), description for description.
     const reference = new McpServer({ name: 'dwlf', version: '0' });
-    registerForProfile(reference, 'block', 'block-api');
+    registerForProfile(reference, 'block');
     const { tools: expected } = await (await connect(reference)).listTools();
     assert.deepEqual(tools, expected);
     await mcp.callTool({ name: 'dwlf_get_conditions', arguments: {} });

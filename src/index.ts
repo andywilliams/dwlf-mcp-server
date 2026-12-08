@@ -5,7 +5,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerForProfile } from './register.js';
 import { blockApiBase, blockApiKeyFromEnv } from './block/client.js';
-import { resolveProfile, resolveBlockBackend, PLATFORM_KEY_NOTE, blockApiInstructions, type ProfileName } from './profiles.js';
+import { resolveProfile, blockBackendWarning, PLATFORM_KEY_NOTE, blockApiInstructions, type ProfileName } from './profiles.js';
 
 // package.json sits one level above dist/ in both a clone and the published tarball.
 const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
@@ -15,7 +15,7 @@ let profile: ProfileName;
 let backendWarning: string | undefined;
 try {
   profile = resolveProfile(process.argv.slice(2), process.env);
-  ({ warning: backendWarning } = resolveBlockBackend(process.argv.slice(2), process.env, profile));
+  backendWarning = blockBackendWarning(process.argv.slice(2), process.env, profile);
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);

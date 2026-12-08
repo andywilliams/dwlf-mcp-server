@@ -1,6 +1,6 @@
 /**
- * Shared phrases of dwlf_get_events' description (DWLF-1011), in their own module so more than one tool module can
- * quote them without importing another (test/blockServer.test.mjs keeps SPT tool modules out of the Block server).
+ * Phrases of dwlf_get_events' description (DWLF-1011), kept in one place: `PIVOT_FILED_TYPES_TEXT` is quoted by two
+ * tool modules (market-data, event-catalogue), the others by market-data alone.
  */
 
 /** The SMC paragraph of dwlf_get_events. */
@@ -15,7 +15,7 @@ export const SMC_EVENTS_TEXT =
     '`rulesVersion`. An order block\'s lifecycle in one call: `types: ["smc.orderBlock.formed", "smc.orderBlock.tested", ' +
     '"smc.orderBlock.retested", "smc.orderBlock.mitigated", "smc.orderBlock.breaker"]` with a `fromDate`. ';
 
-/** Where dwlf_get_events sends an agent for the exact ids (a tool Block hides, so Block rewords it). */
+/** Where dwlf_get_events sends an agent for the exact ids. */
 export const EVENT_IDS_SOURCE_TEXT = 'dwlf_list_event_types lists every id';
 
 /**

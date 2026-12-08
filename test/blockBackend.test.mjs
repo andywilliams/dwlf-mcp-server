@@ -2,26 +2,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { resolveBlockBackend, BLOCK_API_TOOLS, SPT_BACKEND_REMOVED } from '../dist/profiles.js';
+import { blockBackendWarning, BLOCK_API_TOOLS, SPT_BACKEND_REMOVED } from '../dist/profiles.js';
 import { BlockApiClient, BlockApiError } from '../dist/block/client.js';
 
-test('block reads the Block API, every other profile SPT; spt on block is the removed rollback: a warning, never an exit (0.79.0); an unknown value or a non-block profile is refused', () => {
-  const api = { backend: 'block-api' };
-  const removed = { backend: 'block-api', warning: SPT_BACKEND_REMOVED };
-  assert.deepEqual(resolveBlockBackend([], {}, 'block'), api);
-  assert.deepEqual(resolveBlockBackend([], {}, 'full'), { backend: 'spt' });
-  assert.deepEqual(resolveBlockBackend(['--block-backend', 'spt'], {}, 'block'), removed);
-  assert.deepEqual(resolveBlockBackend([], { DWLF_BLOCK_BACKEND: 'SPT' }, 'block'), removed);
-  assert.deepEqual(resolveBlockBackend(['--block-backend=spt'], {}, 'block'), removed);
-  assert.deepEqual(resolveBlockBackend(['--block-backend', 'spt'], {}, 'full'), { backend: 'spt' }, 'full\'s only backend, no warning');
-  assert.deepEqual(resolveBlockBackend(['--block-backend', 'block-api'], {}, 'block'), api);
-  assert.deepEqual(resolveBlockBackend(['--block-backend=BLOCK-API'], {}, 'block'), api);
-  assert.deepEqual(resolveBlockBackend([], { DWLF_BLOCK_BACKEND: 'block-api' }, 'block'), api);
-  assert.deepEqual(resolveBlockBackend(['--block-backend', 'spt'], { DWLF_BLOCK_BACKEND: 'block-api' }, 'block'), removed, 'the flag wins');
-  assert.deepEqual(resolveBlockBackend([], { DWLF_BLOCK_BACKEND: '' }, 'block'), api, 'an empty env var is unset');
-  assert.throws(() => resolveBlockBackend(['--block-backend', 'sptt'], {}, 'block'), /Unknown Block backend/);
-  assert.throws(() => resolveBlockBackend(['--block-backend'], {}, 'block'), /needs a value/);
-  assert.throws(() => resolveBlockBackend([], { DWLF_BLOCK_BACKEND: 'block-api' }, 'full'), /--profile block only/);
+test('--block-backend chooses nothing since 0.79.0: spt on block is the removed rollback (a warning, never an exit); an unknown value or block-api off block is refused', () => {
+  const w = (argv, env, profile) => blockBackendWarning(argv, env, profile);
+  assert.equal(w([], {}, 'block'), undefined);
+  assert.equal(w([], {}, 'full'), undefined);
+  assert.equal(w(['--block-backend', 'spt'], {}, 'block'), SPT_BACKEND_REMOVED);
+  assert.equal(w([], { DWLF_BLOCK_BACKEND: 'SPT' }, 'block'), SPT_BACKEND_REMOVED);
+  assert.equal(w(['--block-backend=spt'], {}, 'block'), SPT_BACKEND_REMOVED);
+  assert.equal(w(['--block-backend', 'spt'], {}, 'full'), undefined, 'full reads the platform anyway: nothing to warn');
+  assert.equal(w(['--block-backend', 'block-api'], {}, 'block'), undefined);
+  assert.equal(w(['--block-backend=BLOCK-API'], {}, 'block'), undefined);
+  assert.equal(w([], { DWLF_BLOCK_BACKEND: 'block-api' }, 'block'), undefined);
+  assert.equal(w(['--block-backend', 'spt'], { DWLF_BLOCK_BACKEND: 'block-api' }, 'block'), SPT_BACKEND_REMOVED, 'the flag wins');
+  assert.equal(w(['--block-backend', 'block-api'], { DWLF_BLOCK_BACKEND: 'spt' }, 'block'), undefined, 'the flag wins');
+  assert.equal(w([], { DWLF_BLOCK_BACKEND: '' }, 'block'), undefined, 'an empty env var is unset');
+  assert.throws(() => w(['--block-backend', 'sptt'], {}, 'block'), /Unknown Block backend/);
+  assert.throws(() => w(['--block-backend'], {}, 'block'), /needs a value/);
+  assert.throws(() => w([], { DWLF_BLOCK_BACKEND: 'block-api' }, 'full'), /--profile block only/);
 });
 
 test('block offers the launch set, six tools', () => {

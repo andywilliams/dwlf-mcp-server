@@ -18,14 +18,6 @@ const PROFILE_ALIASES: Record<string, ProfileName> = {};
 
 const PROFILE_NAMES: readonly ProfileName[] = ['full', 'block'];
 
-/**
- * Which API a profile reads (DWLF-876, docs/design/block-repoint.md D1): `block` reads the Block API (`block-api`),
- * every other profile the DWLF platform (`spt`). `--block-backend` / `DWLF_BLOCK_BACKEND` no longer chooses: `block-api`
- * is published (the README's keyless set-up) and accepted for good, and `spt` (published as the 0.78 rollback) is
- * accepted with a start-up warning, never an exit (resolveBlockBackend).
- */
-export type BlockBackend = 'spt' | 'block-api';
-
 /** The tools `--profile block` offers on the `block-api` backend (the launch set as it lands; D2). */
 export const BLOCK_API_TOOLS: ReadonlySet<string> = new Set(['dwlf_get_conditions', 'dwlf_get_events', 'dwlf_get_series',
   'dwlf_get_occurrences', 'dwlf_describe_onchain_events', 'dwlf_explain_event']);
@@ -97,13 +89,14 @@ export const SPT_BACKEND_REMOVED =
   'Block API. The DWLF platform\'s tools are in the full profile (run without --profile block).';
 
 /**
- * The backend for `profile`, from `--block-backend X` / `--block-backend=X`, else `DWLF_BLOCK_BACKEND`: `block-api` for
- * `block`, `spt` for every other profile, whatever is named. `warning` is set when `block` was named `spt` (the removed
- * rollback: a config holding it starts, with a warning, never an exit). Throws on an unknown value, and on `block-api`
- * for any profile but `block` (it would otherwise be silently ignored).
+ * The check on `--block-backend X` / `--block-backend=X`, else `DWLF_BLOCK_BACKEND` (DWLF-876, docs/design/block-repoint.md
+ * D1). It no longer chooses anything: `block` reads the Block API, every other profile the DWLF platform. The values stay
+ * accepted because docs published them: `block-api` (the README's keyless set-up) for good, and `spt` (the 0.78
+ * rollback) on `block` with a start-up warning, returned here, never an exit. Throws on an unknown value, and on
+ * `block-api` for any profile but `block` (a config that means Block but names the wrong profile).
  */
-export function resolveBlockBackend(argv: readonly string[], env: Record<string, string | undefined>,
-  profile: ProfileName): { backend: BlockBackend; warning?: string } {
+export function blockBackendWarning(argv: readonly string[], env: Record<string, string | undefined>,
+  profile: ProfileName): string | undefined {
   let named: string | undefined;
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--block-backend') {
@@ -112,11 +105,11 @@ export function resolveBlockBackend(argv: readonly string[], env: Record<string,
     } else if (argv[i].startsWith('--block-backend=')) named = argv[i].slice('--block-backend='.length);
   }
   const fromEnv = env.DWLF_BLOCK_BACKEND?.trim() ? env.DWLF_BLOCK_BACKEND : undefined;
-  const raw = (named ?? fromEnv ?? (profile === 'block' ? 'block-api' : 'spt')).trim().toLowerCase();
+  const raw = (named ?? fromEnv)?.trim().toLowerCase();
+  if (raw === undefined) return undefined;
   if (raw !== 'spt' && raw !== 'block-api') throw new Error(`Unknown Block backend "${raw}". Use block-api (or leave it out).`);
   if (raw === 'block-api' && profile !== 'block') throw new Error('The block-api backend applies to --profile block only.');
-  if (profile === 'block') return raw === 'spt' ? { backend: 'block-api', warning: SPT_BACKEND_REMOVED } : { backend: 'block-api' };
-  return { backend: 'spt' };
+  return raw === 'spt' && profile === 'block' ? SPT_BACKEND_REMOVED : undefined;
 }
 
 /** The profile named by `--profile X` / `--profile=X`, else `DWLF_TOOL_PROFILE`, else `full`. Throws on an unknown name. */

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolveProfile, profiledServer, BLOCK_API_TOOLS, PLATFORM_KEY_NOTE, blockApiInstructions, keysPageFor } from '../dist/profiles.js';
+import { resolveProfile, profiledServer, BLOCK_API_TOOLS, PLATFORM_KEY_NOTE, SPT_BACKEND_REMOVED, blockApiInstructions, keysPageFor } from '../dist/profiles.js';
 
 const BLOCK_API_INSTRUCTIONS = blockApiInstructions('https://api.block.dwlf.co.uk', false);
 import { registerAll } from '../dist/register.js';
@@ -154,7 +154,7 @@ const listTools = (args, env = {}) => new Promise((resolve, reject) => {
     const line = out.split('\n').find((l) => l.includes('"id":2'));
     if (line) {
       const init = JSON.parse(out.split('\n').find((l) => l.includes('"id":1')));
-      resolve({ tools: JSON.parse(line).result.tools.map((t) => t.name), instructions: init.result.instructions });
+      resolve({ tools: JSON.parse(line).result.tools.map((t) => t.name), instructions: init.result.instructions, stderr: err });
       child.kill();
     }
   });
@@ -180,6 +180,7 @@ test('the built server honours --profile block end to end: the Block API only; a
     const r = await listTools(removed, { DWLF_BLOCK_BACKEND: removed.length === 2 ? 'spt' : '', BLOCK_API_URL: '', DWLF_BLOCK_KEY: '', DWLF_API_KEY: '' });
     assert.deepEqual(r.tools.sort(), [...BLOCK_API_TOOLS].sort(), removed.join(' '));
     assert.equal(r.instructions, BLOCK_API_INSTRUCTIONS);
+    assert.ok(r.stderr.includes(SPT_BACKEND_REMOVED), `the removed-backend warning is printed: ${r.stderr}`);
   }
 });
 

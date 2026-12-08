@@ -173,9 +173,8 @@ no `block` request reaches `api.dwlf.co.uk` (see* Tool profiles*).
 - **`serverless-portfolio-tracker` v2 REST API** — `https://api.dwlf.co.uk/v2` (override:
   `DWLF_API_URL`), contract = HTTP + `Authorization: ApiKey <DWLF_API_KEY>`, response shapes consumed
   as-is *(inferred from: `src/client.ts` `baseURL`/headers, 30 s timeout)*.
-- **The Block API** (`https://api.block.dwlf.co.uk`, override `BLOCK_API_URL`), **only when `--profile block` runs
-  on the `block-api` backend** (`DWLF_BLOCK_BACKEND`, the default for `block` since 0.78.0; DWLF-876,
-  `docs/design/block-repoint.md`). Keyless reads go to `/public/v1/*`. With `DWLF_BLOCK_KEY` (a personal `dwlfk_` key,
+- **The Block API** (`https://api.block.dwlf.co.uk`, override `BLOCK_API_URL`), **for `--profile block`**, its only
+  backend since 0.79.0 (DWLF-876, `docs/design/block-repoint.md`; `DWLF_BLOCK_BACKEND` no longer chooses). Keyless reads go to `/public/v1/*`. With `DWLF_BLOCK_KEY` (a personal `dwlfk_` key,
   once keys ship) it reads `/v1/*` with `Bearer`. Responses are the Block envelope, passed through (D4), or a bounded selection of it that says so in `mcpCut` (check 2: an events answer past 30 items, a series past 366 points; occurrences are bounded by the Block API's own `latest`). The data routes it reads: catalogue, conditions, events, series and, since 1-Dec (DWLF-980), occurrences. The instructions
   say whether the connection has a key (so an agent never infers it from a summary) and name the site pages of the same
   base (`blockSiteFor`: `https://api.<site>` on a DWLF Block site gives `https://<site>`, anything else production's,
