@@ -126,7 +126,8 @@ the Block launch set. `BLOCK_TOOLS` stays as the `spt` rollback's list for that 
   Block **test** account's key.
 - **The install migration at the cut:** a `--profile block` client holding only `DWLF_API_KEY` gets the keyless
   Free view and keeps working. On the `block-api` backend `DWLF_API_KEY` is ignored, with one stderr line saying
-  so. `server.json` declares no required variable for the Block profile.
+  so. `server.json` declares no required credential for the Block profile (since 8-Dec it requires the profile choice
+  itself, `DWLF_TOOL_PROFILE`, and `DWLF_API_KEY` is optional).
 
 **D7 · The key-taking hosted endpoint: a decision for Andy, not made here; nothing hosted is built in this work.**
 > **Decided 20-Nov-2026 (Andy, 09:56): both.** OAuth is the primary path (A; how the upstream credential works is

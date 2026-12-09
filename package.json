@@ -2,7 +2,7 @@
   "name": "@dwlf/mcp-server",
   "version": "0.78.8",
   "mcpName": "uk.co.dwlf/mcp-server",
-  "description": "MCP server for DWLF market analysis platform — exposes market data, indicators, signals, strategies, backtests, portfolio, trade journal, and more as AI-accessible tools",
+  "description": "DWLF Block for AI agents: Bitcoin on-chain conditions, events and series over MCP, no key needed (--profile block). Plus the DWLF platform's market tools (full profile).",
   "type": "module",
   "main": "dist/index.js",
   "exports": {
@@ -31,6 +31,10 @@
   },
   "keywords": [
     "mcp",
+    "bitcoin",
+    "on-chain",
+    "onchain",
+    "dwlf-block",
     "model-context-protocol",
     "dwlf",
     "trading",

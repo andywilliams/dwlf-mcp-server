@@ -135,6 +135,13 @@ is rewritten when `spt` is removed (design D8).*
   `src/profiles.ts`)*. Since 23-Nov the backend value **`block-api`** is published too (README, `docs/BLOCK.md`,
   `server.json`) and is accepted for good, a no-op since it became the default (0.78.0); only `spt` is temporary, so
   only `docs/BLOCK.md` and the README name it, as the one-release rollback, and `server.json` never does.
+  📌 **CHARTER CHANGE 8-Dec (Andy's overnight default #4, to confirm): one registry listing, Block-first.** The
+  permanent name `uk.co.dwlf/mcp-server` is titled "DWLF Block"; `server.json` asks `DWLF_TOOL_PROFILE` first
+  (required, `block` offered first, no listed default) and `DWLF_API_KEY` is optional (the schema can't say "required
+  for `full` only"). **The binary's own default stays `full`**, so no existing config changes. The listing names no
+  default, because a client may skip sending a defaulted variable and the process would then start `full` without a
+  key; requiring the choice means the profile always reaches it. Whether a release flips the binary is Andy's call. Nothing is submitted to the registry
+  yet (0 entries, 8-Dec), and its versions are immutable, so the listing goes out with the release that carries it.
 - **Hypothetical figures:** every tool whose answer can carry a simulated figure ends its description with
   `HYPOTHETICAL_NOTE` (`src/caveats.ts`, listed in `HYPOTHETICAL_TOOLS`); `test/caveats.test.mjs` fails a new tool that
   describes win rates, P&L or replays without being listed (retail readiness audit, 23-Nov).
