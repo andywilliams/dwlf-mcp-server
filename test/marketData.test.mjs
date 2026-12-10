@@ -47,7 +47,7 @@ test('smc table: a blank symbol is a usage error, and nothing is called', async 
   const { calls, handlers } = setup();
   const res = await handlers.dwlf_get_smc_table({ symbols: ['SPY', ' '] });
   assert.equal(res.isError, true);
-  assert.match(res.content[0].text, /blank/);
+  assert.match(res.content[0].text, /none blank/);
   assert.deepEqual(calls, []);
 });
 
@@ -58,4 +58,15 @@ test('smc table: an API error comes back as a tool error naming the symbols', as
   const res = await handlers.dwlf_get_smc_table({ symbols: ['BTCOC'] });
   assert.equal(res.isError, true);
   assert.match(res.content[0].text, /SMC table for BTCOC.*HTTP 403/);
+});
+
+test('smc table: a comma-joined entry is split, so each symbol is normalised and counted', async () => {
+  const { calls, handlers } = setup();
+  await handlers.dwlf_get_smc_table({ symbols: ['btc,eur/usd', 'SPY'] });
+  assert.deepEqual(calls, [{ path: '/smc', params: { symbols: 'BTC-USD,EUR-USD,SPY' } }]);
+  const many = Array.from({ length: 11 }, (_, i) => `S${i}`).join(',');
+  const res = await handlers.dwlf_get_smc_table({ symbols: [many] });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /1 to 10 symbols.*\(11 given\)/);
+  assert.equal(calls.length, 1);
 });
