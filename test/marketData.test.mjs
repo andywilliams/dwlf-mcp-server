@@ -34,3 +34,39 @@ test('cycle setups: depth: true adds depth=1; without it the request is unchange
     { path: '/screener/cycle-setups', params: undefined },
   ]);
 });
+
+// DWLF-1058: dwlf_get_smc_table reads up to 10 symbols in one /smc call.
+test('smc table: one /smc call with the normalised, de-duplicated list', async () => {
+  const { calls, handlers } = setup();
+  const res = await handlers.dwlf_get_smc_table({ symbols: ['eur/usd', 'XAU-USD', ' EUR-USD ', 'SPY'] });
+  assert.equal(res.isError, undefined);
+  assert.deepEqual(calls, [{ path: '/smc', params: { symbols: 'EUR-USD,XAU-USD,SPY' } }]);
+});
+
+test('smc table: a blank symbol is a usage error, and nothing is called', async () => {
+  const { calls, handlers } = setup();
+  const res = await handlers.dwlf_get_smc_table({ symbols: ['SPY', ' '] });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /none blank/);
+  assert.deepEqual(calls, []);
+});
+
+test('smc table: an API error comes back as a tool error naming the symbols', async () => {
+  const handlers = {};
+  const server = { tool: (name, _d, _s, fn) => { handlers[name] = fn; } };
+  registerMarketDataTools(server, { get: async () => { throw new Error('HTTP 403 — plan required'); } });
+  const res = await handlers.dwlf_get_smc_table({ symbols: ['BTCOC'] });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /SMC table for BTCOC.*HTTP 403/);
+});
+
+test('smc table: a comma-joined entry is split, so each symbol is normalised and counted', async () => {
+  const { calls, handlers } = setup();
+  await handlers.dwlf_get_smc_table({ symbols: ['btc,eur/usd', 'SPY'] });
+  assert.deepEqual(calls, [{ path: '/smc', params: { symbols: 'BTC-USD,EUR-USD,SPY' } }]);
+  const many = Array.from({ length: 11 }, (_, i) => `S${i}`).join(',');
+  const res = await handlers.dwlf_get_smc_table({ symbols: [many] });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /1 to 10 symbols.*\(11 given\)/);
+  assert.equal(calls.length, 1);
+});
