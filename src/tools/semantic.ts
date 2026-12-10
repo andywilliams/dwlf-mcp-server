@@ -102,14 +102,13 @@ export function registerSemanticTools(server: McpServer, client: DWLFClient) {
       '/ dwlf_get_events). Use `symbols` to extend coverage beyond your watchlist + briefing list. ' +
       'Pass depth:true for crossAsset.depth: each symbol\'s weekly cycle window depth band ' +
       '(where the last close sits in the move past cycles made; lead with in-zone). ' +
-      'SECTOR RATINGS: `crossAsset.sectorSentiment` rates each sector by its symbols in THIS briefing (your watchlist ' +
-      'and the briefing list; `symbols` only adds), so it moves when that set does: `trend` is bullish when more than ' +
-      'half of them have a `regime.trend.state` (the briefing\'s EMA trend, not dwlf_get_regime\'s) of strong_uptrend ' +
-      'or weakening_uptrend, bearish when more than half have strong_downtrend or weakening_downtrend, otherwise ' +
-      'neutral, with `bullishCount` / `bearishCount`. A rating over every tracked symbol, the same for every caller, ' +
-      'is the API\'s keyless GET /v2/public/briefing. Agents use it to filter a symbol\'s own events, e.g. reading a ' +
-      'bearish structure event as agreeing with its sector only when that sector\'s trend is bearish too. The ' +
-      '`sector` that names a symbol\'s rating is on its view:"summary" and view:"full" entries (the overview line ' +
+      'SECTOR RATINGS: `crossAsset.sectorSentiment` rates each sector by the symbols THIS briefing assembled (your ' +
+      'watchlist and the briefing list, plus any `symbols`), so it moves when that set does: `trend` is bullish when ' +
+      'more than half of them have a `regime.trend.state` (the briefing\'s EMA trend, not dwlf_get_regime\'s) of ' +
+      'strong_uptrend or weakening_uptrend, bearish when more than half have strong_downtrend or weakening_downtrend, ' +
+      'otherwise neutral, with `bullishCount` / `bearishCount`. Agents use it to filter a symbol\'s own events, e.g. ' +
+      'reading a bearish structure event as agreeing with its sector only when that sector\'s trend is bearish too. ' +
+      'The `sector` that names a symbol\'s rating is on its view:"summary" and view:"full" entries (the overview line ' +
       'omits it; dwlf_list_symbols\' `sector` is a different classification). It counts trend states; it is not a forecast.',
     {
       symbols: z
