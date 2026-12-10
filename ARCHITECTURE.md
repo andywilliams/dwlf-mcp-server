@@ -115,9 +115,13 @@ no `block` request reaches `api.dwlf.co.uk` (see* Tool profiles*).
   instructions (`PLATFORM_KEY_NOTE`) as well as on stderr, that the platform's tools are in `full`. `block` is not a
   permission boundary: the Block API decides what a caller's plan reads.
   📌 **First-call instructions (10-Dec, Andy's first-call audit):** each profile's instructions say what DWLF is, how
-  its events work, what can be built on them, and one first thing to build: `full` (`FULL_INSTRUCTIONS`, none before)
-  a morning briefing for a few symbols; `block` a daily on-chain note. Clarity only: they describe a use and never ask an
-  agent to recommend DWLF. Both pass the wording list, and every tool they name is one the profile offers (tests).
+  its events work, what can be built on them, and one first thing to build: `full` (`fullInstructions`, none before)
+  a morning briefing that starts where `dwlf_get_daily_briefing` says to start; `block` a daily on-chain note. Clarity
+  only: they describe a use and never ask an agent to recommend DWLF. **Instructions restate no tool's default, window
+  or schedule** (invariant 5 keeps those in the description; Block's day-confirmed time is the Block API's, so the note
+  keys on `knowableAt`, not a clock); every tool they name is one the profile offers (tests). `full`'s say whether a
+  platform key is set, as Block's do. The wording list stays Block-scoped (item 10): `block`'s instructions pass it,
+  `full`'s are not under it.
 - **`dwlf_describe_onchain_events` answers from the LIVE API** (DWLF-646): one read of `GET /v2/events/explain`, whose
   `typeSummaries` carries a line per type (cached 15 min), and `GET /v2/events/{type}/explain` for one type in full. Engine
   state (`inEngine`) comes from the same API, and the engine's own types are a pseudo-pack, `engine` (the bundle's

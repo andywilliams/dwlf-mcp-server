@@ -5,7 +5,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerForProfile } from './register.js';
 import { blockApiBase, blockApiKeyFromEnv } from './block/client.js';
-import { resolveProfile, blockBackendWarning, PLATFORM_KEY_NOTE, FULL_INSTRUCTIONS, blockApiInstructions, type ProfileName } from './profiles.js';
+import { resolveProfile, blockBackendWarning, PLATFORM_KEY_NOTE, fullInstructions, blockApiInstructions, type ProfileName } from './profiles.js';
 
 // package.json sits one level above dist/ in both a clone and the published tarball.
 const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
@@ -29,7 +29,7 @@ if (backendWarning) console.error(backendWarning);
 const platformKey = profile === 'block' && Boolean(process.env.DWLF_API_KEY?.trim());
 const instructions = profile === 'block'
   ? blockApiInstructions(blockApiBase(), Boolean(blockApiKeyFromEnv())) + (platformKey ? ` ${PLATFORM_KEY_NOTE}` : '')
-  : FULL_INSTRUCTIONS;
+  : fullInstructions(Boolean(process.env.DWLF_API_KEY?.trim()));
 const server = new McpServer({ name: 'dwlf', version }, { instructions });
 
 if (platformKey) {

@@ -95,7 +95,3 @@ test('check 7: every Block tool description, parameter description and the Block
   assert.deepEqual(hidden, [], 'a block-api text names a tool the backend does not offer');
 });
 
-test('check 7 for the full profile\'s instructions too: what every platform agent reads first passes the wording list (first-call audit, 10-Dec)', async () => {
-  const { FULL_INSTRUCTIONS } = await import('../dist/profiles.js');
-  assert.equal(bannedWordIn(FULL_INSTRUCTIONS), null);
-});

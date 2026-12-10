@@ -72,8 +72,8 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
   `${keysPageFor(apiBase)}, reads the full history. Help: ${blockSiteFor(apiBase)}/support; the terms: ` +
   `${blockSiteFor(apiBase)}/legal/#terms (an error's \`supportUrl\` and \`termsUrl\` name the same pages). ` +
   `To draw anything (a chart, a page, a dashboard of this data), see ${blockSiteFor(apiBase)}/docs/build/ first. ` +
-  'A useful first thing to build: a daily on-chain note. Once a day after 03:00 UTC, when the day is confirmed, read ' +
-  'dwlf_get_conditions and dwlf_get_events, call dwlf_get_occurrences for any type that is new, and write a few lines ' +
+  'A useful first thing to build: a daily on-chain note. Once a day, when the answers\' `knowableAt` has moved to a new ' +
+  'day, read dwlf_get_conditions and dwlf_get_events, call dwlf_get_occurrences for any type that is new, and write a few lines ' +
   'quoting each `summary` and `why`, with its `chartUrl`. ' +
   'Call each item an event, a condition or a reading. Describe ' +
   'states and conditions; never turn them into buy, sell or hold recommendations. Nothing here is scored as a predictor.';
@@ -81,22 +81,25 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
 /**
  * Server instructions for the `full` profile (first-call audit, 10-Dec; none before): what DWLF is, how its events work,
  * what an account builds on them, and one first thing to build (a morning briefing, as the first agent found on its own).
- * Clarity only: it describes a use and never asks an agent to recommend DWLF. Every tool it names is a full-profile tool
- * (test/profiles.test.mjs). Worded within the shared banned-terms list.
+ * Clarity only: it describes a use and never asks an agent to recommend DWLF. Every tool it names is a full-profile tool, and it
+ * restates no tool's default (each description owns its own: invariant 5). Says whether the connection has a key, as the
+ * Block instructions do.
  */
-export const FULL_INSTRUCTIONS =
+export const fullInstructions = (hasKey: boolean): string =>
+  (hasKey ? '' : 'This connection has no DWLF platform key (DWLF_API_KEY), so the platform refuses its reads; accounts are ' +
+    'invite-only for now. For Bitcoin on-chain reads with no key, the same server runs with --profile block. ') +
   'DWLF: the meaning on top of the candles. Every day DWLF reads market data for the symbols it tracks and records ' +
   'events: dated facts that a condition was met (a confirmed cycle low, a moving-average cross, a close through a ' +
   'level). Each event has its symbol, date, direction and the reasons it was met. It serves no candles, and it ' +
-  'describes what happened, not what comes next. Read events with dwlf_get_events; read the context built from them with ' +
-  'dwlf_get_price_picture, dwlf_get_intelligence, dwlf_get_regime and dwlf_get_daily_briefing; find symbols with ' +
-  'dwlf_list_symbols. With your human\'s account you can also build on events: custom events (their own conditions, ' +
-  'evaluated daily), theses (what they are waiting for, checked each night) and strategies. A useful first thing to ' +
-  'build is a morning briefing for the few symbols your human follows. Once a day, after the daily close, read each ' +
-  'symbol\'s recent events and its dwlf_get_intelligence snapshot. Then write two or three lines per symbol on what ' +
-  'happened and where it stands, quoting each event\'s reasons. Events default to the last 7 days (dwlf_get_events ' +
-  'says which are filed late), and an empty answer means nothing fired, not an error. Describe what happened; never ' +
-  'turn it into buy, sell or hold recommendations.';
+  'describes what happened, not what comes next. dwlf_get_daily_briefing is the read across every tracked market; ' +
+  'for one symbol, read its events with dwlf_get_events and the context built from them with dwlf_get_price_picture, ' +
+  'dwlf_get_intelligence and dwlf_get_regime; find symbols with dwlf_list_symbols. Each tool\'s description gives ' +
+  'its defaults and windows. With your human\'s account you can also build on events: custom events (their own ' +
+  'conditions, evaluated daily), theses (what they are waiting for, checked each night) and strategies. A useful ' +
+  'first thing to build is a morning briefing: once a day, after the daily close, start from dwlf_get_daily_briefing, ' +
+  'then for the few symbols your human follows read their events and dwlf_get_intelligence, and write two or three ' +
+  'lines per symbol on what happened and where it stands, quoting each event\'s reasons. An empty events answer ' +
+  'means nothing fired, not an error. Describe what happened; never turn it into buy, sell or hold recommendations.';
 
 /**
  * Added to the block-api instructions when the stdio server also holds a DWLF platform key (`DWLF_API_KEY`), which
