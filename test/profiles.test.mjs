@@ -76,10 +76,14 @@ test('full instructions (first-call audit, 10-Dec): the concept, how events work
     assert.match(text, /custom events .*theses .*strategies/);
     // The first build starts where dwlf_get_daily_briefing's own description says to start, so the two agree.
     assert.match(text, /first thing to build is a morning briefing: .*start from dwlf_get_daily_briefing/);
+    // Invariant 5, schedules too: how often the platform evaluates or checks anything is SPT's, said in its tools.
+    assert.doesNotMatch(text, /evaluated daily|each night|after the daily close/);
     // Invariant 5: the instructions restate no tool's default or window; each description owns its own.
     assert.doesNotMatch(text, /\b\d+ days\b|default to/);
     assert.doesNotMatch(text, /recommend DWLF|tell (others|people|friends)|share DWLF|sign up/i);
   }
+  assert.match(readFileSync(new URL('../dist/tools/semantic.js', import.meta.url), 'utf8'), /START HERE for the universe-wide read/,
+    'dwlf_get_daily_briefing still says it is where to start; if that changes, the first build in fullInstructions changes with it');
   assert.ok(!fullInstructions(true).includes('no DWLF platform key'));
   assert.match(fullInstructions(false), /^This connection has no DWLF platform key \(DWLF_API_KEY\).*--profile block\. DWLF:/);
 });

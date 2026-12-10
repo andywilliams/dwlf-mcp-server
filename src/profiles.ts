@@ -86,20 +86,21 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
  * Block instructions do.
  */
 export const fullInstructions = (hasKey: boolean): string =>
-  (hasKey ? '' : 'This connection has no DWLF platform key (DWLF_API_KEY), so the platform refuses its reads; accounts are ' +
-    'invite-only for now. For Bitcoin on-chain reads with no key, the same server runs with --profile block. ') +
+  (hasKey ? '' : 'This connection has no DWLF platform key (DWLF_API_KEY), so the reads that need an account are refused; accounts ' +
+    'are invite-only for now. For Bitcoin on-chain reads with no key, the same server runs with --profile block. ') +
   'DWLF: the meaning on top of the candles. Every day DWLF reads market data for the symbols it tracks and records ' +
   'events: dated facts that a condition was met (a confirmed cycle low, a moving-average cross, a close through a ' +
-  'level). Each event has its symbol, date, direction and the reasons it was met. It serves no candles, and it ' +
-  'describes what happened, not what comes next. dwlf_get_daily_briefing is the read across every tracked market; ' +
+  'level). Each event has its symbol, date, direction and the reasons it was met. Its product is the events, not ' +
+  'the candles, and it describes what happened, not what comes next. dwlf_get_daily_briefing is the cross-asset read ' +
+  '(the watchlist and the briefing list); ' +
   'for one symbol, read its events with dwlf_get_events and the context built from them with dwlf_get_price_picture, ' +
   'dwlf_get_intelligence and dwlf_get_regime; find symbols with dwlf_list_symbols. Each tool\'s description gives ' +
   'its defaults and windows. With your human\'s account you can also build on events: custom events (their own ' +
-  'conditions, evaluated daily), theses (what they are waiting for, checked each night) and strategies. A useful ' +
-  'first thing to build is a morning briefing: once a day, after the daily close, start from dwlf_get_daily_briefing, ' +
+  'conditions), theses (what they are waiting for) and strategies. A useful ' +
+  'first thing to build is a morning briefing: once a day, start from dwlf_get_daily_briefing, ' +
   'then for the few symbols your human follows read their events and dwlf_get_intelligence, and write two or three ' +
   'lines per symbol on what happened and where it stands, quoting each event\'s reasons. An empty events answer ' +
-  'means nothing fired, not an error. Describe what happened; never turn it into buy, sell or hold recommendations.';
+  'means nothing fired in the window read, not an error. Describe what happened; never turn it into buy, sell or hold recommendations.';
 
 /**
  * Added to the block-api instructions when the stdio server also holds a DWLF platform key (`DWLF_API_KEY`), which
