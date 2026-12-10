@@ -2,26 +2,31 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { resolveBlockBackend, BLOCK_API_TOOLS, BLOCK_TOOLS } from '../dist/profiles.js';
+import { blockBackendWarning, BLOCK_API_TOOLS, SPT_BACKEND_REMOVED } from '../dist/profiles.js';
 import { BlockApiClient, BlockApiError } from '../dist/block/client.js';
 
-test('block defaults to block-api (0.78.0), every other profile to spt; spt by flag or env is the rollback; an unknown value or a non-block profile is refused', () => {
-  assert.equal(resolveBlockBackend([], {}, 'block'), 'block-api');
-  assert.equal(resolveBlockBackend([], {}, 'full'), 'spt');
-  assert.equal(resolveBlockBackend(['--block-backend', 'spt'], {}, 'block'), 'spt');
-  assert.equal(resolveBlockBackend([], { DWLF_BLOCK_BACKEND: 'SPT' }, 'block'), 'spt');
-  assert.equal(resolveBlockBackend(['--block-backend', 'block-api'], {}, 'block'), 'block-api');
-  assert.equal(resolveBlockBackend(['--block-backend=BLOCK-API'], {}, 'block'), 'block-api');
-  assert.equal(resolveBlockBackend([], { DWLF_BLOCK_BACKEND: 'block-api' }, 'block'), 'block-api');
-  assert.equal(resolveBlockBackend(['--block-backend', 'spt'], { DWLF_BLOCK_BACKEND: 'block-api' }, 'block'), 'spt', 'the flag wins');
-  assert.equal(resolveBlockBackend([], { DWLF_BLOCK_BACKEND: '' }, 'block'), 'block-api', 'an empty env var is unset');
-  assert.throws(() => resolveBlockBackend(['--block-backend', 'sptt'], {}, 'block'), /Unknown Block backend/);
-  assert.throws(() => resolveBlockBackend(['--block-backend'], {}, 'block'), /needs a value/);
-  assert.throws(() => resolveBlockBackend([], { DWLF_BLOCK_BACKEND: 'block-api' }, 'full'), /--profile block only/);
+test('--block-backend chooses nothing since 0.79.0: spt on block is the removed rollback (a warning, never an exit); an unknown value or block-api off block is refused', () => {
+  const w = (argv, env, profile) => blockBackendWarning(argv, env, profile);
+  assert.equal(w([], {}, 'block'), undefined);
+  assert.equal(w([], {}, 'full'), undefined);
+  assert.equal(w(['--block-backend', 'spt'], {}, 'block'), SPT_BACKEND_REMOVED);
+  assert.equal(w([], { DWLF_BLOCK_BACKEND: 'SPT' }, 'block'), SPT_BACKEND_REMOVED);
+  assert.equal(w(['--block-backend=spt'], {}, 'block'), SPT_BACKEND_REMOVED);
+  assert.equal(w(['--block-backend', 'spt'], {}, 'full'), undefined, 'full reads the platform anyway: nothing to warn');
+  assert.equal(w(['--block-backend', 'block-api'], {}, 'block'), undefined);
+  assert.equal(w(['--block-backend=BLOCK-API'], {}, 'block'), undefined);
+  assert.equal(w([], { DWLF_BLOCK_BACKEND: 'block-api' }, 'block'), undefined);
+  assert.equal(w(['--block-backend', 'spt'], { DWLF_BLOCK_BACKEND: 'block-api' }, 'block'), SPT_BACKEND_REMOVED, 'the flag wins');
+  assert.equal(w(['--block-backend', 'block-api'], { DWLF_BLOCK_BACKEND: 'spt' }, 'block'), undefined, 'the flag wins');
+  assert.equal(w([], { DWLF_BLOCK_BACKEND: '' }, 'block'), undefined, 'an empty env var is unset');
+  assert.throws(() => w(['--block-backend', 'sptt'], {}, 'block'), /Unknown Block backend/);
+  assert.throws(() => w(['--block-backend'], {}, 'block'), /needs a value/);
+  assert.throws(() => w([], { DWLF_BLOCK_BACKEND: 'block-api' }, 'full'), /--profile block only/);
 });
 
-test('block-api offers only launch-set tools: every one but the new series and occurrences tools exists on spt too', () => {
-  assert.deepEqual([...BLOCK_API_TOOLS].filter((t) => !BLOCK_TOOLS.has(t)), ['dwlf_get_series', 'dwlf_get_occurrences']);
+test('block offers the launch set, six tools', () => {
+  assert.deepEqual([...BLOCK_API_TOOLS].sort(), ['dwlf_describe_onchain_events', 'dwlf_explain_event', 'dwlf_get_conditions',
+    'dwlf_get_events', 'dwlf_get_occurrences', 'dwlf_get_series']);
 });
 
 /** A local stand-in for the Block API that records what it was asked. */
@@ -55,10 +60,13 @@ test('BlockApiClient: an unreachable API is an error with no status, not a hang 
     (e) => e instanceof BlockApiError && e.status === null && /unreachable/.test(e.message));
 });
 
-test('registerForProfile refuses the block-api backend on any profile but block', async () => {
+test('registerForProfile goes by the profile alone: block gets the Block API tools only, full every platform tool', async () => {
   const { registerForProfile } = await import('../dist/register.js');
   const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
-  assert.throws(() => registerForProfile(new McpServer({ name: 't', version: '0' }), 'full', 'block-api'), /--profile block only/);
+  const names = (profile) => { const s = new McpServer({ name: 't', version: '0' }); registerForProfile(s, profile); return Object.keys(s._registeredTools); };
+  assert.deepEqual(names('block').sort(), [...BLOCK_API_TOOLS].sort());
+  const full = names('full');
+  assert.ok(full.length > 100 && !full.includes('dwlf_get_series') && !full.includes('dwlf_get_occurrences'), 'full never sees the Block versions');
 });
 
 test('dwlf_explain_event on block-api: an events read that fails still answers with the definition and says why', async () => {

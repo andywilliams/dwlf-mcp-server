@@ -10,7 +10,6 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { bannedWordIn } from '../eval/wording/bannedWords.mjs';
-import { BLOCK_TOOLS } from '../dist/profiles.js';
 
 const wording = new URL('../eval/wording/', import.meta.url);
 const pins = JSON.parse(readFileSync(new URL('SOURCES.json', wording), 'utf8'));
@@ -67,32 +66,7 @@ const schemaTexts = (schema, path) => {
   return [...own, ...nested];
 };
 
-test('check 7: every Block tool description, parameter description and the Block instructions pass the wording list', async () => {
-  // What a Block agent is actually sent: the built server's tool listing and instructions, over MCP.
-  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const mcp = new Client({ name: 'wording-gate', version: '0' });
-  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'dist/index.js'), '--profile', 'block', '--block-backend', 'spt'],
-    env: { PATH: process.env.PATH || '', DWLF_API_KEY: 'wording-gate' }, stderr: 'ignore' }));
-  let listed;
-  let instructions;
-  try {
-    listed = (await mcp.listTools()).tools;
-    instructions = mcp.getInstructions();
-  } finally { await mcp.close(); }
-  assert.deepEqual(listed.map((t) => t.name).sort(), [...BLOCK_TOOLS].sort());
-  assert.ok(instructions, 'the Block profile sends server instructions');
-  const texts = { '(block instructions)': instructions };
-  for (const tool of listed) {
-    texts[tool.name] = tool.description || '';
-    for (const [path, text] of schemaTexts(tool.inputSchema, '')) { texts[`${tool.name} (${path})`] = text; }
-  }
-  assert.ok(Object.keys(texts).length > BLOCK_TOOLS.size * 2, 'parameter descriptions were read');
-  assert.ok('dwlf_get_events (timeframe)' in texts, 'a known parameter description was read');
-  const hits = Object.entries(texts).map(([name, text]) => [name, bannedWordIn(text)]).filter(([, hit]) => hit !== null);
-  assert.deepEqual(hits, [], `reword these neutrally (shared text where the change is neutral, blockDescriptions.ts where it is not): ${JSON.stringify(hits)}`);
-});
-
-test('check 7 on the block-api backend (DWLF-876): its tool descriptions, parameter descriptions and instructions pass the list', async () => {
+test('check 7: every Block tool description, parameter description and the Block instructions pass the wording list (the Block API tools, DWLF-876)', async () => {
   const { BLOCK_API_TOOLS } = await import('../dist/profiles.js');
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const mcp = new Client({ name: 'wording-gate-block-api', version: '0' });
@@ -105,13 +79,14 @@ test('check 7 on the block-api backend (DWLF-876): its tool descriptions, parame
     instructions = mcp.getInstructions();
   } finally { await mcp.close(); }
   assert.deepEqual(listed.map((t) => t.name).sort(), [...BLOCK_API_TOOLS].sort());
-  const { PLATFORM_KEY_NOTE } = await import('../dist/profiles.js');
-  // The note a platform-key client's agent is also sent (0.78.0) is held to the same list.
-  const texts = { '(block-api instructions)': instructions, '(platform-key note)': PLATFORM_KEY_NOTE };
+  const { PLATFORM_KEY_NOTE, SPT_BACKEND_REMOVED } = await import('../dist/profiles.js');
+  // The note a platform-key client's agent is also sent, and the removed-backend warning, are held to the same list.
+  const texts = { '(block-api instructions)': instructions, '(platform-key note)': PLATFORM_KEY_NOTE, '(spt removed)': SPT_BACKEND_REMOVED };
   for (const tool of listed) {
     texts[tool.name] = tool.description || '';
     for (const [path, text] of schemaTexts(tool.inputSchema, '')) { texts[`${tool.name} (${path})`] = text; }
   }
+  assert.ok(Object.keys(texts).length > BLOCK_API_TOOLS.size * 2, 'parameter descriptions were read');
   const hits = Object.entries(texts).map(([name, text]) => [name, bannedWordIn(text)]).filter(([, hit]) => hit !== null);
   assert.deepEqual(hits, []);
   // Invariant 5 on this backend too: no text sends an agent to a tool this backend does not offer.
@@ -119,3 +94,4 @@ test('check 7 on the block-api backend (DWLF-876): its tool descriptions, parame
     .filter((t) => !BLOCK_API_TOOLS.has(t)).map((t) => `${name} → ${t}`));
   assert.deepEqual(hidden, [], 'a block-api text names a tool the backend does not offer');
 });
+

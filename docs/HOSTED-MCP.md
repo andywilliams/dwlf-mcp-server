@@ -206,6 +206,9 @@ OAuth scopes are SPT's API-key scopes, so one vocabulary does both jobs. `scopes
 
 ## 10 · Spike (local only): `spike/hosted-http.mjs`
 
+📌 *Retired 8-Dec-2026 (0.79.0):* the spike served the platform-backed Block profile, removed in 0.79.0, and the real
+endpoint (`dwlf-mcp-hosted`, on `createBlockServer`) has replaced it. The record below is kept as history.
+
 `npm run build && node spike/hosted-http.mjs [--port 8787]` serves the **Block profile** over stateless Streamable
 HTTP on `127.0.0.1`. It isn't shipped (`spike/` is outside `files`).
 - **Proved** (`test/hostedSpike.test.mjs`, 5 passing):

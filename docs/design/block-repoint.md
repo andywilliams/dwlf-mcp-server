@@ -199,3 +199,10 @@ the Block launch set. `BLOCK_TOOLS` stays as the `spt` rollback's list for that 
    39 tools back, in its instructions as well as on stderr. **When `spt` is removed it stays accepted** (it is published
    in `docs/BLOCK.md` and the README as the rollback): a config holding it starts on `block-api` with a warning, never
    an exit, as `block-api` itself is accepted for good. Andy accepts the flip with its tap.
+
+   📌 *Amended 8-Dec (0.79.0, the second half):* `spt` is removed from `--profile block`, with `BLOCK_TOOLS`,
+   `PROFILE_INSTRUCTIONS.block` and `src/blockDescriptions.ts`; the 35 platform tools stay in `full` with their shared
+   wording. `--block-backend spt` / `DWLF_BLOCK_BACKEND=spt` starts on `block-api` with a start-up warning
+   (`SPT_BACKEND_REMOVED`), and `PLATFORM_KEY_NOTE` now points a platform-key client to `full`. The local hosted spike
+   (`spike/`), which served the platform-backed profile, is retired; `dwlf-mcp-hosted` is the endpoint. The D8
+   charter lines are rewritten in the same PR.

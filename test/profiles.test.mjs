@@ -3,20 +3,19 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolveProfile, profiledServer, BLOCK_TOOLS, PROFILE_INSTRUCTIONS, PLATFORM_KEY_NOTE, blockApiInstructions, keysPageFor } from '../dist/profiles.js';
+import { resolveProfile, profiledServer, BLOCK_API_TOOLS, PLATFORM_KEY_NOTE, SPT_BACKEND_REMOVED, fullInstructions, blockApiInstructions, keysPageFor } from '../dist/profiles.js';
 
 const BLOCK_API_INSTRUCTIONS = blockApiInstructions('https://api.block.dwlf.co.uk', false);
 import { registerAll } from '../dist/register.js';
-import { BLOCK_DESCRIPTIONS, BLOCK_SCHEMAS, BLOCK_HANDLERS, NOTED_TOOLS, READING_NOTE } from '../dist/blockDescriptions.js';
 
-// DWLF-621: tool profiles. `full` is unchanged; `block` is the Bitcoin subset.
+// DWLF-621: tool profiles. `full` is every platform tool; `block` is the Block API's tools (its only backend since 0.79.0).
 const fakeServer = () => {
   const tools = [];
   const resources = [];
   return { tools, resources, server: { tool: (name) => { tools.push(name); }, resource: (name) => { resources.push(name); } } };
 };
 
-// Call vocabulary a Block agent is never sent (DWLF-835, invariant 5), on either backend.
+// Call vocabulary a Block agent is never sent (DWLF-835, invariant 5).
 const CALL_VOCAB = /\b(?:backtests?|strategy\.(?:entry|exit|stop)\b|strategyId|stop[- ]?loss|stopLoss|take[- ]?profit|takeProfit|SL\/TP|entry[- ]freshness|fresher entries|trigger has fired|planned Trade|think twice|entering here|entry timing|riskPerTrade\w*|sl_below\w*)/i;
 
 test('profile resolution: flag beats env, default full, unknown is an error (never a silent full)', () => {
@@ -40,91 +39,12 @@ test('full registers every tool, exactly as registerAll offers them', () => {
   const direct = fakeServer();
   registerAll(direct.server, {});
   const viaFull = fakeServer();
-  registerAll(profiledServer(viaFull.server, 'full'), {});
+  registerAll(profiledServer(viaFull.server), {});
   assert.deepEqual(viaFull.tools, direct.tools);
   assert.ok(direct.tools.length > 100);
 });
 
-test('every Block tool exists (a renamed tool fails here, not silently in the profile)', () => {
-  const offered = new Set();
-  const f = fakeServer();
-  registerAll(profiledServer(f.server, 'block', offered), {});
-  const missing = [...BLOCK_TOOLS].filter((t) => !offered.has(t));
-  assert.deepEqual(missing, []);
-  assert.deepEqual([...f.tools].sort(), [...BLOCK_TOOLS].sort());
-  assert.ok(f.resources.length > 0, 'resources pass through the profile');
-});
-
-test('no Block tool sends the agent to a tool the profile hides', () => {
-  const desc = {};
-  registerAll({ tool: (name, d) => { desc[name] = String(d); }, resource: () => {} }, {});
-  // What a Block agent actually reads, as profiledServer registers it (DWLF-835).
-  const seenBlock = {};
-  registerAll(profiledServer({ tool: (name, d) => { seenBlock[name] = String(d); }, resource: () => {} }, 'block'), {});
-  const blockDesc = (t) => seenBlock[t];
-  const hiddenRefs = [];
-  for (const t of BLOCK_TOOLS) {
-    for (const ref of blockDesc(t).match(/dwlf_[a-z_]+/g) || []) {
-      if (desc[ref] !== undefined && !BLOCK_TOOLS.has(ref)) {hiddenRefs.push(`${t} → ${ref}`);}
-    }
-  }
-  assert.deepEqual(hiddenRefs, []);
-  const refsInInstructions = (PROFILE_INSTRUCTIONS.block.match(/dwlf_[a-z_]+/g) || []).filter((r) => !BLOCK_TOOLS.has(r));
-  assert.deepEqual(refsInInstructions, []);
-});
-
-test('Block has no strategy signals, strategies or backtests; what a Block agent is SENT never speaks their language (DWLF-835)', async () => {
-  for (const t of ['dwlf_get_recent_signals', 'dwlf_list_strategies', 'dwlf_create_strategy', 'dwlf_evaluate_strategy', 'dwlf_run_backtest',
-    'dwlf_get_backtest_results', 'dwlf_activate_strategy_symbols']) {
-    assert.equal(BLOCK_TOOLS.has(t), false, t);
-  }
-  // Every Block override (wording, schema or handler) is for a tool Block offers: a stale one would silently stop applying.
-  const overridden = [...Object.keys(BLOCK_DESCRIPTIONS), ...Object.keys(BLOCK_SCHEMAS), ...Object.keys(BLOCK_HANDLERS)];
-  assert.deepEqual(overridden.filter((t) => !BLOCK_TOOLS.has(t)), []);
-  const all = {};
-  registerAll({ tool: (name) => { all[name] = true; }, resource: () => {} }, {});
-  const hidden = new Set(Object.keys(all).filter((t) => !BLOCK_TOOLS.has(t)));
-  // What the built server lists under --profile block: descriptions AND input schemas (parameters speak too).
-  const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
-  const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
-  const mcp = new Client({ name: 'profile-test', version: '0' });
-  await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL('../dist/index.js', import.meta.url)), '--profile', 'block', '--block-backend', 'spt'],
-    env: { PATH: process.env.PATH || '', DWLF_API_URL: 'http://127.0.0.1:9', DWLF_API_KEY: 'x' }, stderr: 'ignore' }));
-  try {
-    const listed = (await mcp.listTools()).tools;
-    const offenders = [];
-    for (const t of listed) {
-      const sent = `${t.description}\n${JSON.stringify(t.inputSchema)}`;
-      const m = sent.match(CALL_VOCAB);
-      if (m) { offenders.push(`${t.name}: ${m[0]}`); }
-      for (const ref of sent.match(/dwlf_[a-z_]+/g) || []) { if (hidden.has(ref)) { offenders.push(`${t.name} → ${ref}`); } }
-    }
-    assert.deepEqual(offenders, []);
-    // WP7: a market reading says what it is (each noted tool carries the note), every description is long enough to say
-    // what the tool returns (the audit's line: 120 characters), and none still sends an agent to a compile step that
-    // saving already does.
-    const byName = Object.fromEntries(listed.map((t) => [t.name, t.description]));
-    assert.deepEqual(NOTED_TOOLS.filter((n) => !byName[n]?.includes(READING_NOTE)), []);
-    assert.doesNotMatch(byName.dwlf_get_quote, /trade\/skip/);
-    assert.doesNotMatch(byName.dwlf_get_indicators, /cross signals/);
-    assert.deepEqual(listed.filter((t) => t.description.length < 120).map((t) => `${t.name} (${t.description.length})`), []);
-    assert.deepEqual(listed.filter((t) => /\bCompile\b\s*→|re-call dwlf_compile_custom_event|after compiling/i.test(t.description)).map((t) => t.name), []);
-    // The node catalogue answers with condition nodes and logic gates only: a stop-loss node is refused, the gates a
-    // custom event needs are reachable, and the default listing carries no strategy node.
-    const text = (r) => r.content.map((c) => c.text).join(' ');
-    const sl = await mcp.callTool({ name: 'dwlf_describe_strategy_nodes', arguments: { nodeType: 'sl_below_recent_low' } });
-    assert.equal(sl.isError, true);
-    assert.doesNotMatch(text(sl), /Place SL|bufferPct/);
-    const gate = await mcp.callTool({ name: 'dwlf_describe_strategy_nodes', arguments: { nodeType: 'not_gate' } });
-    assert.notEqual(gate.isError, true, text(gate));
-    const listing = JSON.parse(text(await mcp.callTool({ name: 'dwlf_describe_strategy_nodes', arguments: {} })));
-    assert.ok(listing.nodes.length > 0 && listing.nodes.every((n) => ['condition', 'logic'].includes(n.category)), JSON.stringify(listing.nodes.map((n) => n.category)));
-  } finally {
-    await mcp.close();
-  }
-});
-
-test('the default block listing (block-api, 0.78.0), its instructions and the platform-key note never speak call vocabulary', async () => {
+test('the block listing, its instructions and the platform-key note never speak call vocabulary, nor name a tool it lacks', async () => {
   const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
   const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
   const mcp = new Client({ name: 'profile-test-default', version: '0' });
@@ -133,34 +53,58 @@ test('the default block listing (block-api, 0.78.0), its instructions and the pl
   try {
     const listed = (await mcp.listTools()).tools;
     const sent = [mcp.getInstructions(), PLATFORM_KEY_NOTE, ...listed.map((t) => `${t.description}\n${JSON.stringify(t.inputSchema)}`)];
-    assert.ok(mcp.getInstructions().includes(PLATFORM_KEY_NOTE), 'the default backend, with a platform key');
+    assert.ok(mcp.getInstructions().includes(PLATFORM_KEY_NOTE), 'with a platform key');
     assert.deepEqual(sent.map((t) => t.match(CALL_VOCAB)?.[0]).filter(Boolean), []);
+    // Nothing sent names a tool this profile doesn't offer (a platform tool, or one removed with the spt backend).
+    const elsewhere = sent.flatMap((t) => t.match(/dwlf_[a-z_]+/g) || []).filter((r) => !BLOCK_API_TOOLS.has(r));
+    assert.deepEqual([...new Set(elsewhere)], []);
   } finally {
     await mcp.close();
   }
 });
 
-test('the Block wording reaches a Block agent; full keeps the shared wording', async () => {
-  const seen = { block: {}, full: {} };
-  for (const profile of ['block', 'full']) {
-    const fake = { tool: (name, d) => { seen[profile][name] = d; }, resource: () => {} };
-    registerAll(profiledServer(fake, profile), {});
+test('full instructions (first-call audit, 10-Dec): the concept, how events work, what to build, a first app; every tool named is a full tool', () => {
+  const direct = fakeServer();
+  registerAll(direct.server, {});
+  for (const hasKey of [true, false]) {
+    const text = fullInstructions(hasKey);
+    const named = [...new Set(text.match(/dwlf_[a-z_]+/g))];
+    assert.ok(named.length >= 5);
+    assert.deepEqual(named.filter((t) => !direct.tools.includes(t)), [], 'names a tool the full profile lacks');
+    assert.match(text, /DWLF: the meaning on top of the candles\./);
+    assert.match(text, /records events: dated facts that a condition was met/);
+    assert.match(text, /custom events .*theses .*strategies/);
+    // The first build starts where dwlf_get_daily_briefing's own description says to start, so the two agree.
+    assert.match(text, /first thing to build is a morning briefing: .*start from dwlf_get_daily_briefing/);
+    // Invariant 5, schedules too: how often the platform evaluates or checks anything is SPT's, said in its tools.
+    assert.doesNotMatch(text, /evaluated daily|each night|after the daily close/);
+    // Invariant 5: the instructions restate no tool's default or window; each description owns its own.
+    assert.doesNotMatch(text, /\b\d+ days\b|default to/);
+    assert.doesNotMatch(text, /recommend DWLF|tell (others|people|friends)|share DWLF|sign up/i);
   }
-  assert.equal(seen.block.dwlf_create_subscription, BLOCK_DESCRIPTIONS.dwlf_create_subscription);
-  assert.match(seen.full.dwlf_create_subscription, /strategy\.entry\.triggered/);
+  assert.match(readFileSync(new URL('../dist/tools/semantic.js', import.meta.url), 'utf8'), /START HERE for the universe-wide read/,
+    'dwlf_get_daily_briefing still says it is where to start; if that changes, the first build in fullInstructions changes with it');
+  assert.ok(!fullInstructions(true).includes('no DWLF platform key'));
+  assert.match(fullInstructions(false), /^This connection has no DWLF platform key \(DWLF_API_KEY\).*--profile block\. DWLF:/);
 });
 
-test('block leaves out the retail, metals and trade-journal tools', () => {
-  // dwlf_get_intelligence: SPT refuses it to a Block key (403 NOT_ON_BLOCK; DWLF-686 decision D).
-  for (const t of ['dwlf_create_trade', 'dwlf_get_portfolio', 'dwlf_get_daily_briefing', 'dwlf_add_to_watchlist', 'dwlf_get_holdings',
-    'dwlf_get_intelligence']) {
-    assert.equal(BLOCK_TOOLS.has(t), false, t);
+test('block instructions say what an event is and suggest a first thing to build, in both views', () => {
+  for (const signedIn of [false, true]) {
+    const text = blockApiInstructions('https://api.block.dwlf.co.uk', signedIn);
+    assert.match(text, /An event is a dated change on the chain: .*dated by the block that made it knowable/);
+    assert.match(text, /A useful first thing to build: a daily on-chain note\. Once a day, when the answers' `knowableAt` has moved/);
+    // The Block API's pipeline owns when a day is confirmed: no clock time here.
+    assert.doesNotMatch(text, /\d{2}:\d{2} UTC/);
+    assert.doesNotMatch(text, /recommend DWLF|tell (others|people|friends)|share DWLF/i);
   }
-  assert.match(PROFILE_INSTRUCTIONS.block, /conditions, not calls/i);
-  // The plan→family map is the API's (G22): the instructions point to it and never restate it.
-  assert.match(PROFILE_INSTRUCTIONS.block, /\/v2\/public\/block\/pricing/);
-  assert.doesNotMatch(PROFILE_INSTRUCTIONS.block, /Free: |cost basis and simple TA/);
-  assert.equal(PROFILE_INSTRUCTIONS.full, null);
+});
+
+test('block leaves out the platform: retail, metals, trade journal, strategies and custom events', () => {
+  for (const t of ['dwlf_create_trade', 'dwlf_get_portfolio', 'dwlf_get_daily_briefing', 'dwlf_add_to_watchlist', 'dwlf_get_holdings',
+    'dwlf_get_intelligence', 'dwlf_get_recent_signals', 'dwlf_list_strategies', 'dwlf_run_backtest', 'dwlf_create_custom_event',
+    'dwlf_create_subscription']) {
+    assert.equal(BLOCK_API_TOOLS.has(t), false, t);
+  }
 });
 
 test('block-api instructions: a keyless view sends the human to the keys page, keyed on the Block API\'s own keyless summary', () => {
@@ -172,11 +116,9 @@ test('block-api instructions: a keyless view sends the human to the keys page, k
   assert.ok(summaries.some((s) => typeof s === 'string' && s.includes(phrase)), `no keyless recording's summary says "${phrase}"`);
 });
 
-test('both Block instructions send a person to upgradeUrl (the plans page) and keep pricingUrl for a program', () => {
-  for (const text of [PROFILE_INSTRUCTIONS.block, BLOCK_API_INSTRUCTIONS]) {
-    assert.match(text, /give them `upgradeUrl` \(the plans page\)/);
-    assert.match(text, /`pricingUrl` is the price list for a program, not a page for a person/);
-  }
+test('block instructions send a person to upgradeUrl (the plans page) and keep pricingUrl for a program', () => {
+  assert.match(BLOCK_API_INSTRUCTIONS, /give them `upgradeUrl` \(the plans page\)/);
+  assert.match(BLOCK_API_INSTRUCTIONS, /`pricingUrl` is the price list for a program, not a page for a person/);
 });
 
 test('the keys page follows the Block API\'s stage; anything that is not a DWLF Block API host gets production\'s', () => {
@@ -213,11 +155,11 @@ test('the help and terms pages the instructions name are the ones the Block API\
   }
 });
 
-test('the docs give the platform-backed block profile its real tool count', () => {
+test('the docs give the block profile its real tool count, and no longer offer the platform-backed one (0.79.0)', () => {
   for (const file of ['../README.md', '../docs/BLOCK.md']) {
     const text = readFileSync(new URL(file, import.meta.url), 'utf8');
-    assert.match(text, new RegExp(`\\b${BLOCK_TOOLS.size} tools\\b`), file);
-    assert.doesNotMatch(text, /about 50 tools/, file);
+    assert.match(text, new RegExp(`\\b${BLOCK_API_TOOLS.size} tools\\b`), file);
+    assert.doesNotMatch(text, /about 50 tools|\b39 tools\b|for one more release/, file);
   }
 });
 
@@ -243,35 +185,41 @@ const listTools = (args, env = {}) => new Promise((resolve, reject) => {
   });
   let out = '';
   let err = '';
+  let answer;
   child.stdout.on('data', (c) => {
     out += c;
     const line = out.split('\n').find((l) => l.includes('"id":2'));
-    if (line) {
+    if (line && !answer) {
       const init = JSON.parse(out.split('\n').find((l) => l.includes('"id":1')));
-      resolve({ tools: JSON.parse(line).result.tools.map((t) => t.name), instructions: init.result.instructions });
+      answer = { tools: JSON.parse(line).result.tools.map((t) => t.name), instructions: init.result.instructions };
       child.kill();
     }
   });
   child.stderr.on('data', (c) => { err += c; });
-  child.on('exit', (code) => reject(new Error(`server exited (${code}): ${err}`)));
+  // 'close' fires once both pipes are drained, so `stderr` is all the server wrote, whatever order the pipes were read.
+  child.on('close', (code) => (answer ? resolve({ ...answer, stderr: err }) : reject(new Error(`server exited (${code}): ${err}`))));
   const send = (m) => child.stdin.write(`${JSON.stringify(m)}\n`);
   send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
   send({ jsonrpc: '2.0', method: 'notifications/initialized' });
   send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
 });
 
-test('the built server honours --profile block end to end: block-api by default (0.78.0), the 39 SPT tools with --block-backend spt', { timeout: 20_000 }, async () => {
-  const { BLOCK_API_TOOLS } = await import('../dist/profiles.js');
+test('the built server honours --profile block end to end: the Block API only; a platform key is told where its tools went; spt still starts (0.79.0)', { timeout: 20_000 }, async () => {
   const byDefault = await listTools(['--profile', 'block'], { DWLF_BLOCK_BACKEND: '', BLOCK_API_URL: '', DWLF_BLOCK_KEY: '', DWLF_API_KEY: '' });
   assert.deepEqual(byDefault.tools.sort(), [...BLOCK_API_TOOLS].sort());
   assert.equal(byDefault.instructions, BLOCK_API_INSTRUCTIONS);
-  // A client set up with a platform key before 0.78.0: its agent is told where the 39 tools went.
+  // A client set up with a platform key for the old platform-backed Block tools: its agent is told where they are.
   const platform = await listTools(['--profile', 'block'], { DWLF_BLOCK_BACKEND: '', BLOCK_API_URL: '', DWLF_BLOCK_KEY: '', DWLF_API_KEY: 'dwlf_sk_test' });
   assert.equal(platform.instructions, `${BLOCK_API_INSTRUCTIONS} ${PLATFORM_KEY_NOTE}`);
-  assert.match(PLATFORM_KEY_NOTE, /--block-backend spt/);
-  const rollback = await listTools(['--profile', 'block', '--block-backend', 'spt'], { DWLF_BLOCK_BACKEND: '' });
-  assert.deepEqual(rollback.tools.sort(), [...BLOCK_TOOLS].sort());
-  assert.equal(rollback.instructions, PROFILE_INSTRUCTIONS.block);
+  assert.match(PLATFORM_KEY_NOTE, /since version 0\.79\.0 those are only in the full profile/);
+  assert.doesNotMatch(PLATFORM_KEY_NOTE, /--block-backend/);
+  // The removed rollback, as published in 0.78: it starts, on the Block API.
+  for (const removed of [['--profile', 'block', '--block-backend', 'spt'], ['--profile', 'block']]) {
+    const r = await listTools(removed, { DWLF_BLOCK_BACKEND: removed.length === 2 ? 'spt' : '', BLOCK_API_URL: '', DWLF_BLOCK_KEY: '', DWLF_API_KEY: '' });
+    assert.deepEqual(r.tools.sort(), [...BLOCK_API_TOOLS].sort(), removed.join(' '));
+    assert.equal(r.instructions, BLOCK_API_INSTRUCTIONS);
+    assert.ok(r.stderr.includes(SPT_BACKEND_REMOVED), `the removed-backend warning is printed: ${r.stderr}`);
+  }
 });
 
 test('the built server on block-api names the keys page of BLOCK_API_URL\'s stage, production by default', { timeout: 20_000 }, async () => {
@@ -282,6 +230,14 @@ test('the built server on block-api names the keys page of BLOCK_API_URL\'s stag
   assert.equal(prod.instructions, BLOCK_API_INSTRUCTIONS);
   const keyed = await listTools(args, { BLOCK_API_URL: '', DWLF_BLOCK_KEY: ' dwlfk_test ', DWLF_API_KEY: '' });
   assert.equal(keyed.instructions, blockApiInstructions('https://api.block.dwlf.co.uk', true));
+});
+
+test('the built server sends the full instructions without --profile block (none before 0.79.x)', { timeout: 20_000 }, async () => {
+  const full = await listTools([], { DWLF_TOOL_PROFILE: '', DWLF_API_KEY: 'dwlf_sk_test' });
+  assert.equal(full.instructions, fullInstructions(true));
+  assert.ok(full.tools.length > 100);
+  const keyless = await listTools([], { DWLF_TOOL_PROFILE: '', DWLF_API_KEY: '' });
+  assert.equal(keyless.instructions, fullInstructions(false));
 });
 
 test('an unknown profile exits non-zero with the reason', { timeout: 10_000 }, async () => {
@@ -313,7 +269,7 @@ test('server.json (MCP Registry) agrees with package.json', async () => {
   assert.equal(env.DWLF_API_KEY.isRequired, false, 'only the full profile uses it');
   assert.match(env.DWLF_API_KEY.description, /Only for the full profile/);
   assert.doesNotMatch(env.DWLF_API_KEY.description, /agent\/register/, 'sign-up is closed');
-  assert.deepEqual(env.DWLF_BLOCK_BACKEND.choices, ['block-api'], 'only the published value; spt is temporary');
+  assert.deepEqual(env.DWLF_BLOCK_BACKEND.choices, ['block-api'], 'only the published value (spt was removed in 0.79.0)');
   assert.equal(env.DWLF_BLOCK_BACKEND.default, undefined);
   assert.equal(env.DWLF_BLOCK_KEY.isSecret, true);
   assert.equal(env.BLOCK_API_URL.isRequired, false);
