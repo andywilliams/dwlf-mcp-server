@@ -105,9 +105,9 @@ export function registerMarketDataTools(
   server.tool(
     'dwlf_list_symbols',
     'List all available trading symbols with metadata. Use this to discover what symbols are available on DWLF. ' +
-      'Each symbol carries a `sector` (with `subSector` and `assetClass`) from a finer classification (e.g. ' +
-      'technology, forex) than the sector ratings in dwlf_get_daily_briefing\'s `crossAsset.sectorSentiment` ' +
-      '(equities, fx, …): to match a symbol to its rating, read that symbol\'s `sector` in the briefing.',
+      'Each symbol carries a `sector` (with `subSector` and `assetClass`) from a finer classification than the ' +
+      'sector ratings in dwlf_get_daily_briefing\'s `crossAsset.sectorSentiment`, so it is not a rating key: to match ' +
+      'a symbol to its rating, read that symbol\'s `sector` in the briefing.',
     {},
     async () => {
       try {
