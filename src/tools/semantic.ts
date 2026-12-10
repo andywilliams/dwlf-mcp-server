@@ -101,7 +101,14 @@ export function registerSemanticTools(server: McpServer, client: DWLFClient) {
       '"full" scoped, or dwlf_get_price_picture / dwlf_get_trendlines / dwlf_get_support_resistance ' +
       '/ dwlf_get_events). Use `symbols` to extend coverage beyond your watchlist + briefing list. ' +
       'Pass depth:true for crossAsset.depth: each symbol\'s weekly cycle window depth band ' +
-      '(where the last close sits in the move past cycles made; lead with in-zone).',
+      '(where the last close sits in the move past cycles made; lead with in-zone). ' +
+      'SECTOR RATINGS: `crossAsset.sectorSentiment` rates each sector by its symbols in THIS briefing: `trend` is ' +
+      'bullish when more than half of them are in a daily uptrend state, bearish when more than half are in a ' +
+      'downtrend state, otherwise neutral, with `bullishCount` / `bearishCount` (the rest are neutral or ranging). ' +
+      'Use it as a filter on a symbol\'s own events, e.g. read a bearish structure event as agreeing with its ' +
+      'sector only when that sector\'s trend is bearish too. Each symbol\'s own `sector` in this briefing names its ' +
+      'rating (the sectors are /v2/meta\'s: crypto, equities, metals, commodities, indices, fx; dwlf_list_symbols\' ' +
+      '`sector` is a finer classification and does not match these keys). It counts trend states; it is not a forecast.',
     {
       symbols: z
         .array(z.string())
