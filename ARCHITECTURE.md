@@ -322,8 +322,10 @@ A reviewer should be able to test a diff against each of these:
      the 366 from that day. Every other field (the item's `from`, `historyFrom`, `values.rank`, the envelope) is as
      served, plus one added key, `mcpCut` (`matched`, `shown`, the days shown, `monthEnds`: the last served point of
      each month outside the run, and `narrow`). Why: a full history read with a key came back as ~310k characters
-     (4,330 daily points), and a series has one item, so a selection of items can't bound it. 366 keeps the keyless
-     365-day view uncut. Since Block API #95 (DWLF-977) series take `to` (inclusive), passed through as given, so
+     (4,330 daily points), and a series has one item, so a selection of items can't bound it. 366 (a year) keeps one
+     result well under what an agent's client accepts; since Block API #94 (1-Dec) a keyless read reaches all history
+     too, so a keyless default read of a long series is cut the same way, with `mcpCut` and month ends (amended 8-Dec,
+     DWLF-1043). Since Block API #95 (DWLF-977) series take `to` (inclusive), passed through as given, so
      `from` and `to` pick any window exactly; the cut stays only as the bound on a read with no window, or one longer
      than 366 days (the API takes no `limit`, by agreement with WP2). A test refuses `cutsPoints` on any other tool.
      📌 *Amended 1-Dec (DWLF-980), then narrowed 1-Dec (DWLF-995):* **`dwlf_get_occurrences`** (Block API
