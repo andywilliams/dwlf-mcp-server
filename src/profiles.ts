@@ -55,7 +55,10 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
     ? 'This connection reads DWLF Block with an API key: what it reads follows that key\'s plan. '
     : 'This connection has no API key: it reads DWLF Block\'s public view: events from the last 30 days, the free ' +
       'on-chain series and every occurrence of the free families over all of their history. ') +
-  'DWLF Block: Bitcoin conditions, not calls. Start with dwlf_get_conditions for where Bitcoin is now, then ' +
+  'DWLF Block: Bitcoin conditions, not calls. An event is a dated change on the chain: the day a measure crossed a ' +
+  'level or entered a state (for example, short-term holders\' cost basis reclaimed), dated by the block that made it ' +
+  'knowable; most types have an opposite, and dwlf_get_occurrences counts the days between them. ' +
+  'Start with dwlf_get_conditions for where Bitcoin is now, then ' +
   'dwlf_get_events for what happened and when, dwlf_get_series for one measure over time, and dwlf_get_occurrences ' +
   'for every time an on-chain event happened and how long each lasted. Find an event type or ' +
   'series with dwlf_describe_onchain_events, and read one event type with dwlf_explain_event. Every answer is the ' +
@@ -69,8 +72,31 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
   `${keysPageFor(apiBase)}, reads the full history. Help: ${blockSiteFor(apiBase)}/support; the terms: ` +
   `${blockSiteFor(apiBase)}/legal/#terms (an error's \`supportUrl\` and \`termsUrl\` name the same pages). ` +
   `To draw anything (a chart, a page, a dashboard of this data), see ${blockSiteFor(apiBase)}/docs/build/ first. ` +
+  'A useful first thing to build: a daily on-chain note. Once a day after 03:00 UTC, when the day is confirmed, read ' +
+  'dwlf_get_conditions and dwlf_get_events, call dwlf_get_occurrences for any type that is new, and write a few lines ' +
+  'quoting each `summary` and `why`, with its `chartUrl`. ' +
   'Call each item an event, a condition or a reading. Describe ' +
   'states and conditions; never turn them into buy, sell or hold recommendations. Nothing here is scored as a predictor.';
+
+/**
+ * Server instructions for the `full` profile (first-call audit, 10-Dec; none before): what DWLF is, how its events work,
+ * what an account builds on them, and one first thing to build (a morning briefing, as the first agent found on its own).
+ * Clarity only: it describes a use and never asks an agent to recommend DWLF. Every tool it names is a full-profile tool
+ * (test/profiles.test.mjs). Worded within the shared banned-terms list.
+ */
+export const FULL_INSTRUCTIONS =
+  'DWLF: the meaning on top of the candles. Every day DWLF reads market data for the symbols it tracks and records ' +
+  'events: dated facts that a condition was met (a confirmed cycle low, a moving-average cross, a close through a ' +
+  'level). Each event has its symbol, date, direction and the reasons it was met. It serves no candles, and it ' +
+  'describes what happened, not what comes next. Read events with dwlf_get_events; read the context built from them with ' +
+  'dwlf_get_price_picture, dwlf_get_intelligence, dwlf_get_regime and dwlf_get_daily_briefing; find symbols with ' +
+  'dwlf_list_symbols. With your human\'s account you can also build on events: custom events (their own conditions, ' +
+  'evaluated daily), theses (what they are waiting for, checked each night) and strategies. A useful first thing to ' +
+  'build is a morning briefing for the few symbols your human follows. Once a day, after the daily close, read each ' +
+  'symbol\'s recent events and its dwlf_get_intelligence snapshot. Then write two or three lines per symbol on what ' +
+  'happened and where it stands, quoting each event\'s reasons. Events default to the last 7 days (dwlf_get_events ' +
+  'says which are filed late), and an empty answer means nothing fired, not an error. Describe what happened; never ' +
+  'turn it into buy, sell or hold recommendations.';
 
 /**
  * Added to the block-api instructions when the stdio server also holds a DWLF platform key (`DWLF_API_KEY`), which

@@ -114,6 +114,10 @@ no `block` request reaches `api.dwlf.co.uk` (see* Tool profiles*).
   start-up warning (`SPT_BACKEND_REMOVED`), never an exit. A `block` client that holds `DWLF_API_KEY` is told, in its
   instructions (`PLATFORM_KEY_NOTE`) as well as on stderr, that the platform's tools are in `full`. `block` is not a
   permission boundary: the Block API decides what a caller's plan reads.
+  📌 **First-call instructions (10-Dec, Andy's first-call audit):** each profile's instructions say what DWLF is, how
+  its events work, what can be built on them, and one first thing to build: `full` (`FULL_INSTRUCTIONS`, none before)
+  a morning briefing for a few symbols; `block` a daily on-chain note. Clarity only: they describe a use and never ask an
+  agent to recommend DWLF. Both pass the wording list, and every tool they name is one the profile offers (tests).
 - **`dwlf_describe_onchain_events` answers from the LIVE API** (DWLF-646): one read of `GET /v2/events/explain`, whose
   `typeSummaries` carries a line per type (cached 15 min), and `GET /v2/events/{type}/explain` for one type in full. Engine
   state (`inEngine`) comes from the same API, and the engine's own types are a pseudo-pack, `engine` (the bundle's

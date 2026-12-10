@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolveProfile, profiledServer, BLOCK_API_TOOLS, PLATFORM_KEY_NOTE, SPT_BACKEND_REMOVED, blockApiInstructions, keysPageFor } from '../dist/profiles.js';
+import { resolveProfile, profiledServer, BLOCK_API_TOOLS, PLATFORM_KEY_NOTE, SPT_BACKEND_REMOVED, FULL_INSTRUCTIONS, blockApiInstructions, keysPageFor } from '../dist/profiles.js';
 
 const BLOCK_API_INSTRUCTIONS = blockApiInstructions('https://api.block.dwlf.co.uk', false);
 import { registerAll } from '../dist/register.js';
@@ -60,6 +60,30 @@ test('the block listing, its instructions and the platform-key note never speak 
     assert.deepEqual([...new Set(elsewhere)], []);
   } finally {
     await mcp.close();
+  }
+});
+
+test('full instructions (first-call audit, 10-Dec): the concept, how events work, what to build, a first app; every tool named is a full tool', () => {
+  const direct = fakeServer();
+  registerAll(direct.server, {});
+  const named = [...new Set(FULL_INSTRUCTIONS.match(/dwlf_[a-z_]+/g))];
+  assert.ok(named.length >= 5);
+  assert.deepEqual(named.filter((t) => !direct.tools.includes(t)), [], 'names a tool the full profile lacks');
+  assert.match(FULL_INSTRUCTIONS, /^DWLF: the meaning on top of the candles\./);
+  assert.match(FULL_INSTRUCTIONS, /records events: dated facts that a condition was met/);
+  assert.match(FULL_INSTRUCTIONS, /custom events .*theses .*strategies/);
+  assert.match(FULL_INSTRUCTIONS, /first thing to build is a morning briefing/);
+  assert.match(FULL_INSTRUCTIONS, /an empty answer means nothing fired, not an error/);
+  // Clarity, never instructed promotion (design-for-agents-too): nothing asks the agent to recommend or share DWLF.
+  assert.doesNotMatch(FULL_INSTRUCTIONS, /recommend DWLF|tell (others|people|friends)|share DWLF|sign up/i);
+});
+
+test('block instructions say what an event is and suggest a first thing to build, in both views', () => {
+  for (const signedIn of [false, true]) {
+    const text = blockApiInstructions('https://api.block.dwlf.co.uk', signedIn);
+    assert.match(text, /An event is a dated change on the chain: .*dated by the block that made it knowable/);
+    assert.match(text, /A useful first thing to build: a daily on-chain note\. Once a day after 03:00 UTC/);
+    assert.doesNotMatch(text, /recommend DWLF|tell (others|people|friends)|share DWLF/i);
   }
 });
 
@@ -194,6 +218,12 @@ test('the built server on block-api names the keys page of BLOCK_API_URL\'s stag
   assert.equal(prod.instructions, BLOCK_API_INSTRUCTIONS);
   const keyed = await listTools(args, { BLOCK_API_URL: '', DWLF_BLOCK_KEY: ' dwlfk_test ', DWLF_API_KEY: '' });
   assert.equal(keyed.instructions, blockApiInstructions('https://api.block.dwlf.co.uk', true));
+});
+
+test('the built server sends the full instructions without --profile block (none before 0.79.x)', { timeout: 20_000 }, async () => {
+  const full = await listTools([], { DWLF_TOOL_PROFILE: '', DWLF_API_KEY: 'dwlf_sk_test' });
+  assert.equal(full.instructions, FULL_INSTRUCTIONS);
+  assert.ok(full.tools.length > 100);
 });
 
 test('an unknown profile exits non-zero with the reason', { timeout: 10_000 }, async () => {
