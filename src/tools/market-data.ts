@@ -163,11 +163,66 @@ export function registerMarketDataTools(
     }
   );
 
+  // 3b. The SMC table for several symbols in one call (DWLF-1058)
+  server.tool(
+    'dwlf_get_smc_table',
+    'The smart money concepts (SMC) table for up to 10 symbols in ONE call, from each one\'s closed daily bars: ' +
+      '`premiumDiscount` (the dealing range: `state` premium | discount | equilibrium, `pct` 0 at the low and 1 at the ' +
+      'high, `high`, `low`, `equilibrium`; the same shape as dwlf_get_daily_briefing\'s), and the nearest live ' +
+      '`orderBlocks` (active or tested), `fairValueGaps` (open or partial) and resting `liquidity` pools, each as ' +
+      '`{ at, above, below }`: `at` holds the zones the close sits inside, `above` / `below` the nearest two each side, ' +
+      'with `distancePct`. Also `trend`, `trendStatus`, `strongWeak`, `close` and `lastClose` (the date of that close). ' +
+      'Use it instead of one dwlf_get_intelligence or dwlf_get_support_resistance call per symbol whenever you need SMC ' +
+      'levels for a watchlist (e.g. a morning structure table). For one symbol\'s whole picture (regime, stage, swing ' +
+      'ladder, key levels), use dwlf_get_intelligence; dwlf_get_support_resistance\'s levels are a different read (cycle ' +
+      'pivots and period highs/lows). How these zones formed, were tested and filled over time are the `smc.*` events ' +
+      'in dwlf_get_events. ' +
+      'SHAPE: `{ timeframe: "1d", rulesVersion, symbols: { SYMBOL: table }, unavailable: [{ symbol, reason }], ' +
+      'freshness, note }`. A symbol it could not read (e.g. too little history) is listed in `unavailable`; an unknown ' +
+      'one fails the call (404 UNKNOWN_SYMBOL), or is named in `_meta.unknownSymbols` when others are known. Quote ' +
+      '`freshness` / `lastClose` as the date of the read. Each symbol costs one compute unit (at least 2 a call). The ' +
+      'Levels family: on a plan without it, a list naming BTCOC/USD is refused whole (403 PLAN_REQUIRED), so on such a ' +
+      'plan leave BTCOC out. Zones as they stand, not a call: never turn them into buy, sell or hold recommendations.',
+    {
+      symbols: z
+        .array(z.string().min(1))
+        .min(1)
+        .max(10)
+        .describe('1 to 10 symbols, e.g. ["EUR-USD", "XAU-USD", "SPY"]; each accepts BTC, BTC/USD, BTC-USD, BTCUSD or a ticker'),
+    },
+    async ({ symbols }) => {
+      // A blank entry is a mistake (an unfilled value): say so rather than quietly read the rest.
+      if (symbols.some((s) => !s.trim())) {
+        return {
+          isError: true,
+          content: [{ type: 'text', text: 'Usage: a symbol was blank. Give 1 to 10 symbols, e.g. ["EUR-USD", "XAU-USD"].' }],
+        };
+      }
+      const list = [...new Set(symbols.map((s) => normalizeSymbol(s.trim())))];
+      try {
+        const data = await client.get('/smc', { symbols: list.join(',') });
+        return {
+          content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+        };
+      } catch (error) {
+        return {
+          content: [
+            {
+              type: 'text',
+              text: `Error fetching the SMC table for ${list.join(', ')}: ${error instanceof Error ? error.message : String(error)}`,
+            },
+          ],
+          isError: true,
+        };
+      }
+    }
+  );
+
   // 4. Get indicator events
   server.tool(
     'dwlf_get_events',
     'Get indicator events (cycle lows/highs, crossovers, breakouts, divergences, smart money concepts (SMC), etc.). ' +
-      'Filter by a single `symbol` or a `symbols` watchlist, by `types` (several exact ids in ONE call, e.g. an order ' +
+      'Filter by a single `symbol` or a `symbols` watchlist (a whole watchlist in ONE call: never one call per symbol), by `types` (several exact ids in ONE call, e.g. an order ' +
       'block\'s whole lifecycle) or one `type` (e.g. `cycle.low.confirmed`), ' +
       'by `timeframe` (1w / 1d / 1h — without this the response is dominated by hourly noise), ' +
       'and by FILED date via `days` or explicit `fromDate` / `toDate` (default: the last 7 days). `limit` defaults to ' +
@@ -216,7 +271,7 @@ export function registerMarketDataTools(
         .optional()
         .describe(
           'Filter by multiple symbols at once. Each accepts the same shapes as `symbol`. ' +
-            'Use this for watchlist queries (e.g. "what cycle lows fired across my watchlist today").'
+            'Use this for watchlist queries (e.g. "what cycle lows fired across my watchlist today"): one call for the whole list, not one per symbol.'
         ),
       types: z
         .array(z.string().min(1))
