@@ -44,6 +44,36 @@ export function withLatestMovingAverages(data: unknown) {
   };
 }
 
+// The /chart-indicators query for the newest `days` values per average. `points` is the count of values (DWLF-1084:
+// one stored item can hold up to 500, so `limit`, a count of items, no longer is). `limit` goes too, for an API
+// that predates `points`; that one may hand back whole 500-value items, so newestPerAverage trims the answer here.
+export function indicatorsQuery(days: number | undefined) {
+  const n = days ?? 1;
+  return { types: MA_TYPES.join(','), points: n, limit: n, combine: 'true' };
+}
+
+// Each average's rows cut to its newest `n` points, oldest first, whatever the API sent back.
+export function newestPerAverage(data: unknown, n: number) {
+  const rows = (data as { indicators?: unknown })?.indicators;
+  if (!Array.isArray(rows)) { return data; }
+  const rowOf = (row: unknown) => ({ type: (row as { type?: unknown })?.type, points: (row as { data?: unknown })?.data });
+  const datesByType = new Map<string, Set<string>>();
+  for (const { type, points } of rows.map(rowOf)) {
+    if (typeof type !== 'string' || !Array.isArray(points)) { continue; }
+    const dates = datesByType.get(type) ?? new Set<string>();
+    for (const p of points) { if (typeof p?.date === 'string') { dates.add(p.date); } }
+    datesByType.set(type, dates);
+  }
+  // Each type's oldest date to keep: its n-th newest.
+  const cutoff = new Map([...datesByType].map(([type, dates]) => [type, [...dates].sort().slice(-n)[0] ?? '']));
+  const trimmed = rows.map((row) => {
+    const { type, points } = rowOf(row);
+    if (typeof type !== 'string' || !Array.isArray(points)) { return row; }
+    return { ...(row as object), data: points.filter((p) => typeof p?.date === 'string' && p.date >= (cutoff.get(type) ?? '')) };
+  });
+  return { ...(data as object), indicators: trimmed };
+}
+
 export function registerIndicatorTools(
   server: McpServer,
   client: DWLFClient
@@ -81,11 +111,7 @@ export function registerIndicatorTools(
     async ({ symbol, days }) => {
       try {
         const sym = normalizeSymbol(symbol);
-        const data = await client.get(`/chart-indicators/${sym}`, {
-          types: MA_TYPES.join(','),
-          limit: days ?? 1,
-          combine: 'true',
-        });
+        const data = newestPerAverage(await client.get(`/chart-indicators/${sym}`, indicatorsQuery(days)), days ?? 1);
         return {
           content: [{ type: 'text', text: JSON.stringify(withLatestMovingAverages(data), null, 2) }],
         };

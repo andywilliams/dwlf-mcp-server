@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { withLatestMovingAverages, MA_TYPES } from '../dist/tools/indicators.js';
+import { withLatestMovingAverages, MA_TYPES, indicatorsQuery, registerIndicatorTools } from '../dist/tools/indicators.js';
 
 // DWLF-329: dwlf_get_indicators passes the backend response through and adds
 // the newest value per stored moving average.
@@ -47,4 +47,36 @@ test('an unexpected response shape is an error, not "no averages"', () => {
 
 test('MA_TYPES are the ten stored averages', () => {
   assert.deepEqual([...MA_TYPES].sort(), ['ema10', 'ema100', 'ema20', 'ema200', 'ema50', 'sma10', 'sma100', 'sma20', 'sma200', 'sma50']);
+});
+
+// DWLF-1084: a stored item can hold up to 500 values, so `days` is sent as `points` (values), with `limit` kept
+// for an API that predates it.
+test('days is asked for as points (values per average), limit kept for older APIs', () => {
+  assert.deepEqual(indicatorsQuery(undefined), { types: MA_TYPES.join(','), points: 1, limit: 1, combine: 'true' });
+  assert.deepEqual(indicatorsQuery(30), { types: MA_TYPES.join(','), points: 30, limit: 30, combine: 'true' });
+});
+
+// The handler: it sends that query, and an API that ignores `points` (500-value items) is cut to `days` values.
+const setup = (reply) => {
+  const calls = [];
+  const handlers = {};
+  const server = { tool: (name, _desc, _schema, fn) => { handlers[name] = fn; } };
+  const client = { get: async (path, params) => { calls.push({ path, params }); return reply; } };
+  registerIndicatorTools(server, client);
+  return { calls, call: async (args) => JSON.parse((await handlers.dwlf_get_indicators(args)).content[0].text) };
+};
+const day = (i) => new Date(Date.UTC(2025, 0, 1) + i * 86400000).toISOString().slice(0, 10);
+const series = (from, n) => Array.from({ length: n }, (_, k) => ({ date: day(from + k), value: from + k }));
+
+test('dwlf_get_indicators sends points and limit, and returns at most days values per average', async () => {
+  const reply = { combined: true, indicators: [{ type: 'sma50', data: series(0, 500) }, { type: 'sma50', data: series(500, 20) }] };
+  const { calls, call } = setup(reply);
+  const one = await call({ symbol: 'btc/usd' });
+  const three = await call({ symbol: 'BTC-USD', days: 3 });
+  assert.deepEqual(calls.map((c) => c.params.points), [1, 3]);
+  assert.deepEqual(calls.map((c) => c.params.limit), [1, 3]);
+  assert.equal(calls[0].path, '/chart-indicators/BTC-USD');
+  assert.deepEqual(one.indicators.flatMap((r) => r.data.map((p) => p.date)), [day(519)]);
+  assert.deepEqual(three.indicators.flatMap((r) => r.data.map((p) => p.date)).sort(), [day(517), day(518), day(519)]);
+  assert.deepEqual(three.latest.sma50, { date: day(519), value: 519 });
 });
