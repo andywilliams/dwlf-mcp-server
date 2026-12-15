@@ -44,6 +44,14 @@ export function withLatestMovingAverages(data: unknown) {
   };
 }
 
+// The /chart-indicators query for the newest `days` values per average. `points` is the count of values (DWLF-1084:
+// one stored item can hold up to 500, so `limit`, a count of items, no longer is). `limit` goes too, so an API
+// that predates `points` still answers as before; one that knows `points` reads at least points + 1 items anyway.
+export function indicatorsQuery(days: number | undefined) {
+  const n = days ?? 1;
+  return { types: MA_TYPES.join(','), points: n, limit: n, combine: 'true' };
+}
+
 export function registerIndicatorTools(
   server: McpServer,
   client: DWLFClient
@@ -81,11 +89,7 @@ export function registerIndicatorTools(
     async ({ symbol, days }) => {
       try {
         const sym = normalizeSymbol(symbol);
-        const data = await client.get(`/chart-indicators/${sym}`, {
-          types: MA_TYPES.join(','),
-          limit: days ?? 1,
-          combine: 'true',
-        });
+        const data = await client.get(`/chart-indicators/${sym}`, indicatorsQuery(days));
         return {
           content: [{ type: 'text', text: JSON.stringify(withLatestMovingAverages(data), null, 2) }],
         };

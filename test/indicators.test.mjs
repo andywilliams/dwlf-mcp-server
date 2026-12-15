@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { withLatestMovingAverages, MA_TYPES } from '../dist/tools/indicators.js';
+import { withLatestMovingAverages, MA_TYPES, indicatorsQuery } from '../dist/tools/indicators.js';
 
 // DWLF-329: dwlf_get_indicators passes the backend response through and adds
 // the newest value per stored moving average.
@@ -47,4 +47,11 @@ test('an unexpected response shape is an error, not "no averages"', () => {
 
 test('MA_TYPES are the ten stored averages', () => {
   assert.deepEqual([...MA_TYPES].sort(), ['ema10', 'ema100', 'ema20', 'ema200', 'ema50', 'sma10', 'sma100', 'sma20', 'sma200', 'sma50']);
+});
+
+// DWLF-1084: a stored item can hold up to 500 values, so `days` is sent as `points` (values), with `limit` kept
+// for an API that predates it.
+test('days is asked for as points (values per average), limit kept for older APIs', () => {
+  assert.deepEqual(indicatorsQuery(undefined), { types: MA_TYPES.join(','), points: 1, limit: 1, combine: 'true' });
+  assert.deepEqual(indicatorsQuery(30), { types: MA_TYPES.join(','), points: 30, limit: 30, combine: 'true' });
 });
