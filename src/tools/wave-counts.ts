@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { DWLFClient, normalizeSymbol } from '../client.js';
 
 /**
- * Elliott wave counts (DWLF-179). Backed by GET /v2/wave-counts/{symbol}, which is off by default and admin only.
+ * Elliott wave counts (DWLF-179). Backed by GET /v2/wave-counts/{symbol}.
  * Pass-through: the engine owns the counts, their order and the statement that goes with them.
  */
 export function registerWaveCountTools(server: McpServer, client: DWLFClient) {
@@ -23,8 +23,8 @@ export function registerWaveCountTools(server: McpServer, client: DWLFClient) {
       'that turn could first be seen), `live` (the wave under way), `ruledOutBy` (prices that end the count, with the ' +
       'reason), `relabelAt` (nearer prices that only move a label), `usualZone` (where the usual ratios put the end of ' +
       'the live wave: not a target) and `guidelines` (how it measures up, in words).\n\n' +
-      'Being tried out: a 404 WAVE_COUNTS_DISABLED means the feature is off, and a 403 means this key may not read it. ' +
-      'Neither says anything about the chart.',
+      'An error says nothing about the chart. "Wave counts are not available yet" means the feature is switched off, a 403 ' +
+      'that this key may not read it, and "Unknown symbol" that the symbol is not one DWLF tracks.',
     {
       symbol: z
         .string()
