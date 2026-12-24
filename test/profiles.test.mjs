@@ -85,6 +85,8 @@ test('full instructions (first-call audit, 10-Dec): the concept, how events work
   assert.match(readFileSync(new URL('../dist/tools/semantic.js', import.meta.url), 'utf8'), /START HERE for the universe-wide read/,
     'dwlf_get_daily_briefing still says it is where to start; if that changes, the first build in fullInstructions changes with it');
   assert.ok(!fullInstructions(true).includes('no DWLF platform key'));
+  // Block is open to anyone, so the invite-only line names the platform.
+  assert.match(fullInstructions(false), /DWLF platform accounts are invite-only for now\./);
   assert.match(fullInstructions(false), /^This connection has no DWLF platform key \(DWLF_API_KEY\).*--profile block\. DWLF:/);
 });
 
@@ -160,6 +162,8 @@ test('the docs give the block profile its real tool count, and no longer offer t
     const text = readFileSync(new URL(file, import.meta.url), 'utf8');
     assert.match(text, new RegExp(`\\b${BLOCK_API_TOOLS.size} tools\\b`), file);
     assert.doesNotMatch(text, /about 50 tools|\b39 tools\b|for one more release/, file);
+    // npm shows a version's README until the next release, so it can't say whether Block accounts are open: the site does.
+    assert.doesNotMatch(text, /(?<!whether\s)accounts\s+(?:aren['’]t|are(?:\s+(?:not|now))?)\s+open/i, file);
   }
 });
 

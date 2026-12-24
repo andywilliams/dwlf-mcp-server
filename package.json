@@ -1,6 +1,6 @@
 {
   "name": "@dwlf/mcp-server",
-  "version": "0.80.1",
+  "version": "0.80.2",
   "mcpName": "uk.co.dwlf/mcp-server",
   "description": "DWLF Block for AI agents: Bitcoin on-chain conditions, events and series over MCP, no key needed (--profile block). Plus the DWLF platform's market tools (full profile).",
   "type": "module",
@@ -46,7 +46,7 @@
   ],
   "author": "DWLF <hello@dwlf.co.uk>",
   "license": "MIT",
-  "homepage": "https://www.dwlf.co.uk",
+  "homepage": "https://block.dwlf.co.uk/docs/agents/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/andywilliams/dwlf-mcp-server.git"
