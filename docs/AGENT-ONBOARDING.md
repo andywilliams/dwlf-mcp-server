@@ -53,7 +53,7 @@ Edit `claude_desktop_config.json`:
   "mcpServers": {
     "dwlf": {
       "command": "npx",
-      "args": ["-y", "@dwlf/mcp-server"],
+      "args": ["-y", "@dwlf/mcp-server@latest"],
       "env": {
         "DWLF_API_KEY": "dwlf_sk_abc123..."
       }
@@ -71,7 +71,7 @@ Edit `.cursor/mcp.json`:
   "mcpServers": {
     "dwlf": {
       "command": "npx",
-      "args": ["-y", "@dwlf/mcp-server"],
+      "args": ["-y", "@dwlf/mcp-server@latest"],
       "env": {
         "DWLF_API_KEY": "dwlf_sk_abc123..."
       }
@@ -86,14 +86,12 @@ Edit `.vscode/mcp.json`:
 
 ```json
 {
-  "mcp": {
-    "servers": {
-      "dwlf": {
-        "command": "npx",
-        "args": ["-y", "@dwlf/mcp-server"],
-        "env": {
-          "DWLF_API_KEY": "dwlf_sk_abc123..."
-        }
+  "servers": {
+    "dwlf": {
+      "command": "npx",
+      "args": ["-y", "@dwlf/mcp-server@latest"],
+      "env": {
+        "DWLF_API_KEY": "dwlf_sk_abc123..."
       }
     }
   }
@@ -222,7 +220,7 @@ cat > ~/Library/Application\ Support/Claude/claude_desktop_config.json <<EOF
   "mcpServers": {
     "dwlf": {
       "command": "npx",
-      "args": ["-y", "@dwlf/mcp-server"],
+      "args": ["-y", "@dwlf/mcp-server@latest"],
       "env": {
         "DWLF_API_KEY": "$API_KEY"
       }
