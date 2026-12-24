@@ -254,6 +254,42 @@ export function registerMarketDataTools(
     }
   );
 
+  // 3d. Share counts from SEC filings (DWLF-1113)
+  server.tool(
+    'dwlf_get_share_counts',
+    'How many shares a US company has, from its own SEC filings, and how that changed: is it issuing shares (dilution) or ' +
+      'buying them back? Use it for "is MSTR diluting?", "how many shares has MARA issued?" or "does Apple still buy back ' +
+      'stock?". No `symbol` = where every covered company stands; with `symbol` = that company and every count since 2018. ' +
+      'One compute unit. A symbol that is not covered is an error naming the list. ' +
+      'SHAPE: `{ companies: [company], agentHints }`, or `{ company, history: { counts, splits }, agentHints }`. Per company: ' +
+      '`latest` (`shares`, `countedOn` = the date it is for, `filed` = when it became public: quote both), `yearChange` and ' +
+      '`sinceFirst` (`pct`, and `from`, the date it is measured from: not always exactly a year), `reportIsOld`, and ' +
+      '`basis`: front_page (a count for one date) | quarter_average (the average over a quarter, for a company that files ' +
+      'no front-page count, such as MSTR; it runs behind the real number, so say "average"). `quarterAverage` stands beside ' +
+      'a front-page count, which can include shares staff have not earned yet. ' +
+      '`status`: current | held (a new file contradicts the stored counts and is being checked) | stale (the nightly job ' +
+      'has not run). Unless it is current, say so. ' +
+      'Splits are taken out, except that between a split and the next report the count is still on the old basis: so never ' +
+      'multiply a count by a price to give a market value. Shares that may be issued later (convertible debt, options) are ' +
+      'not counted. Say how many, as of when, and the change. Never call it bearish or a signal: DWLF has not tested that. ' +
+      'Never turn it into buy, sell or hold recommendations.',
+    {
+      symbol: z.string().trim().min(1).optional().describe('Stock ticker, e.g. MSTR. Leave out for every covered company.'),
+    },
+    async ({ symbol }) => {
+      try {
+        const path = symbol ? `/markets/share-counts/${encodeURIComponent(symbol.trim().toUpperCase())}` : '/markets/share-counts';
+        const data = await client.get(path);
+        return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return {
+          content: [{ type: 'text', text: `Error fetching share counts: ${error instanceof Error ? error.message : String(error)}` }],
+          isError: true,
+        };
+      }
+    }
+  );
+
   // 4. Get indicator events
   server.tool(
     'dwlf_get_events',
