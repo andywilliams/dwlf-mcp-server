@@ -76,6 +76,7 @@ test('families: one /families call, passed through; an API error is a tool error
   const { calls, handlers } = setup();
   const res = await handlers.dwlf_get_families({});
   assert.equal(res.isError, undefined);
+  assert.deepEqual(JSON.parse(res.content[0].text), { candles: [] });
   assert.deepEqual(calls, [{ path: '/families', params: undefined }]);
 
   const failing = {};
