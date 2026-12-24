@@ -13,6 +13,7 @@ import { registerCotTools } from './tools/cot.js';
 import { registerEventCatalogueTools } from './tools/event-catalogue.js';
 import { registerDivergenceTools } from './tools/divergences.js';
 import { registerStageTools } from './tools/stages.js';
+import { registerWaveCountTools } from './tools/wave-counts.js';
 import { registerConditionsTools } from './tools/conditions.js';
 import { registerIndicatorTools } from './tools/indicators.js';
 import { registerSignalTools } from './tools/signals.js';
@@ -51,6 +52,7 @@ export function registerAll(server: McpServer, client: DWLFClient): void {
   registerEventCatalogueTools(server, client);
   registerDivergenceTools(server, client);
   registerStageTools(server, client);
+  registerWaveCountTools(server, client);
   registerConditionsTools(server, client);
   registerIndicatorTools(server, client);
   registerSignalTools(server, client);
