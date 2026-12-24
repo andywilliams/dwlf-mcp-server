@@ -92,3 +92,25 @@ test('families: the description tells an agent what a pair is, and what not to s
   const text = descriptions.dwlf_get_families;
   for (const word of ['one asset divided by another', 'lastSession', 'NOT a symbol', 'no reliable lead', 'not missing data']) { assert.ok(text.includes(word), word); }
 });
+
+// DWLF-1113: share counts from SEC filings.
+test('share counts: every company, or one by symbol; an API error is a tool error', async () => {
+  const { calls, handlers } = setup();
+  const res = await handlers.dwlf_get_share_counts({});
+  assert.deepEqual(JSON.parse(res.content[0].text), { candles: [] });
+  await handlers.dwlf_get_share_counts({ symbol: ' mstr ' });
+  assert.deepEqual(calls.map(({ path }) => path), ['/markets/share-counts', '/markets/share-counts/MSTR']);
+
+  const failing = {};
+  registerMarketDataTools({ tool: (name, _d, _s, fn) => { failing[name] = fn; } }, { get: async () => { throw new Error('HTTP 404'); } });
+  const failed = await failing.dwlf_get_share_counts({ symbol: 'GDX' });
+  assert.equal(failed.isError, true);
+  assert.match(failed.content[0].text, /share counts: HTTP 404/);
+});
+
+test('share counts: the description says which date is which, and what not to do with a count', () => {
+  const descriptions = {};
+  registerMarketDataTools({ tool: (name, description) => { descriptions[name] = description; } }, {});
+  const text = descriptions.dwlf_get_share_counts;
+  for (const word of ['countedOn', 'when it became public', 'say "average"', 'never multiply a count by a price', 'has not tested that']) { assert.ok(text.includes(word), word); }
+});
