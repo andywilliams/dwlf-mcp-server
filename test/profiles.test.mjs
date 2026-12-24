@@ -160,6 +160,8 @@ test('the docs give the block profile its real tool count, and no longer offer t
     const text = readFileSync(new URL(file, import.meta.url), 'utf8');
     assert.match(text, new RegExp(`\\b${BLOCK_API_TOOLS.size} tools\\b`), file);
     assert.doesNotMatch(text, /about 50 tools|\b39 tools\b|for one more release/, file);
+    // npm shows a version's README until the next release, so it can't say whether Block accounts are open: the site does.
+    assert.doesNotMatch(text, /accounts\s+aren['’]t open|accounts are(?: not)? open yet/i, file);
   }
 });
 

@@ -1,44 +1,73 @@
 # @dwlf/mcp-server
 
-MCP server for the [DWLF](https://www.dwlf.co.uk) market analysis platform. It gives AI agents dated events and conditions they can reason about: indicator events, support/resistance, market regime, cycle timing, on-chain readings, strategies, backtests, portfolios, trade journals, and more. It describes what happened and where things stand; it doesn't forecast prices or give trading advice.
+One MCP server, two separate products:
 
-Works with Claude Desktop, Cursor, VS Code, and any MCP-compatible client.
-
-## Who can use it today (status 23 Nov 2026)
-
-| You are | What works | Key |
+| | **DWLF Block** | **DWLF platform** |
 |---|---|---|
-| Anyone curious about Bitcoin | **DWLF Block, keyless:** `--profile block`. The 6 Block tools read Bitcoin conditions, events, on-chain series and every time an on-chain event happened from the public Block API: events from the last 30 days, the free series and the occurrences over all history. | None. Block accounts aren't open yet (live status: `accounts.open` in [the pricing document](https://api.block.dwlf.co.uk/public/v1/pricing)); once they are, a free account's key (`DWLF_BLOCK_KEY`, from [block.dwlf.co.uk/account](https://block.dwlf.co.uk/account/)) reads the full history. |
-| A DWLF platform member | Every tool (`full`, the default). Since 0.79.0 the platform's custom events and alerts are in `full` only: `--profile block` is the Block API alone. | A `dwlf_sk_` key from your DWLF account. DWLF is in **private beta**: accounts are invite-only, and sign-up (including `dwlf_register_agent`) is closed for now. |
+| What it is | Bitcoin on-chain data: conditions, dated events and daily series, computed from DWLF's own Bitcoin node | Market analysis across stocks, crypto, forex and more: indicator events, cycles, strategies, backtests, portfolios, trade journals |
+| Run it with | `--profile block` | no flag (the `full` profile, the default) |
+| Tools | 6, all reads | every platform tool |
+| Key | **None needed.** Optional Block key (`dwlfk_…`) | A DWLF platform key (`dwlf_sk_…`) is required |
+| Who can use it | **Anyone, today** | Invited members only: the platform is in private beta |
+| Site | [block.dwlf.co.uk](https://block.dwlf.co.uk) | [dwlf.co.uk](https://www.dwlf.co.uk) |
 
-Set-up for DWLF Block, client by client: [docs/BLOCK.md](docs/BLOCK.md).
+Both describe what happened and where things stand. Neither forecasts prices or gives trading advice.
+
+It runs on your machine over stdio (Node 20 or later) and works with Claude Code, Claude Desktop, Cursor, VS Code and any MCP-compatible client. There is no hosted address.
+
+## DWLF Block: Bitcoin on-chain data, no key
+
+Claude Code:
+
+```bash
+claude mcp add dwlf -- npx -y @dwlf/mcp-server@latest --profile block
+```
+
+Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "dwlf": {
+      "command": "npx",
+      "args": ["-y", "@dwlf/mcp-server@latest", "--profile", "block"]
+    }
+  }
+}
+```
+
+Then ask: "What are Bitcoin's on-chain conditions today?"
+
+**Without a key you get:**
+
+- where Bitcoin stands now against its holders' cost basis (`dwlf_get_conditions`);
+- events from the last 30 days (`dwlf_get_events`);
+- the free daily series, such as the close, realised price and MVRV, back to 22 January 2015 (`dwlf_get_series`);
+- every time a free on-chain event happened, over all the history held, and how many days until its opposite followed (`dwlf_get_occurrences`);
+- what any event type means (`dwlf_describe_onchain_events`, `dwlf_explain_event`).
+
+**Good to know:**
+
+- The data is daily. The latest reading is for the last complete UTC day, and `knowableAt` says when it became known.
+- Some families, such as whales, mining and cycles, are on a paid plan. Their items come back `locked`, with the plan that reads them and no value. The plans, and which families are free, are in [the pricing document](https://api.block.dwlf.co.uk/public/v1/pricing).
+- A Block key, set as `DWLF_BLOCK_KEY`, reads what its plan includes, and events older than 30 days. Keys come from [your Block account](https://block.dwlf.co.uk/account/); that page says whether accounts are open. Calls made with a key count towards the plan's allowance.
+- These tools only read. They can't set alerts or build custom events.
+
+VS Code set-up, set-up with a key, and the six tools in detail: [docs/BLOCK.md](docs/BLOCK.md).
+
+## DWLF platform (private beta)
+
+From here to [Configuration](#configuration), everything is about the DWLF platform, not DWLF Block. Accounts are invite-only, and sign-up (including `dwlf_register_agent`) is closed for now.
+
+```bash
+npx -y @dwlf/mcp-server@latest
+```
+
+Without `--profile block` the server runs every platform tool and needs a `DWLF_API_KEY` (see [Getting a platform key](#getting-a-platform-key)).
 
 > **🤖 AI Agents:** To ensure strategies created via MCP are accessible via REST API, use the same API key for both. See [Agent Onboarding Guide](docs/AGENT-ONBOARDING.md).
 
-## Quick Start
-
-The fastest way to get running — no cloning needed:
-
-```bash
-npx -y @dwlf/mcp-server
-```
-
-Or install globally:
-
-```bash
-npm install -g @dwlf/mcp-server
-dwlf-mcp-server
-```
-
-Without arguments it runs every tool and needs a `DWLF_API_KEY` (see [Getting an API Key](#getting-an-api-key)). For keyless DWLF Block:
-
-```bash
-npx -y @dwlf/mcp-server --profile block
-```
-
-The client examples below use a `dwlf_sk_` key; for keyless Block, put `"--profile", "block"` in `args` and leave out `env`.
-
-## Claude Desktop
+### Claude Desktop
 
 Add to your `claude_desktop_config.json`:
 
@@ -47,7 +76,7 @@ Add to your `claude_desktop_config.json`:
   "mcpServers": {
     "dwlf": {
       "command": "npx",
-      "args": ["-y", "@dwlf/mcp-server"],
+      "args": ["-y", "@dwlf/mcp-server@latest"],
       "env": {
         "DWLF_API_KEY": "dwlf_sk_your_key_here"
       }
@@ -56,7 +85,7 @@ Add to your `claude_desktop_config.json`:
 }
 ```
 
-## Cursor
+### Cursor
 
 Add to `.cursor/mcp.json`:
 
@@ -65,7 +94,7 @@ Add to `.cursor/mcp.json`:
   "mcpServers": {
     "dwlf": {
       "command": "npx",
-      "args": ["-y", "@dwlf/mcp-server"],
+      "args": ["-y", "@dwlf/mcp-server@latest"],
       "env": {
         "DWLF_API_KEY": "dwlf_sk_your_key_here"
       }
@@ -74,29 +103,28 @@ Add to `.cursor/mcp.json`:
 }
 ```
 
-## VS Code
+### VS Code
 
 Add to `.vscode/mcp.json`:
 
 ```json
 {
-  "mcp": {
-    "servers": {
-      "dwlf": {
-        "command": "npx",
-        "args": ["-y", "@dwlf/mcp-server"],
-        "env": {
-          "DWLF_API_KEY": "dwlf_sk_your_key_here"
-        }
+  "servers": {
+    "dwlf": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@dwlf/mcp-server@latest"],
+      "env": {
+        "DWLF_API_KEY": "dwlf_sk_your_key_here"
       }
     }
   }
 }
 ```
 
-## Getting an API Key
+### Getting a platform key
 
-**DWLF platform (`dwlf_sk_…`):** DWLF is in private beta, so accounts are invite-only. If you have one:
+If you have a DWLF platform account:
 
 1. Sign in at [dwlf.co.uk](https://www.dwlf.co.uk)
 2. Go to **Settings → API Keys**
@@ -105,28 +133,28 @@ Add to `.vscode/mcp.json`:
 
 Programmatic registration (`POST https://api.dwlf.co.uk/v2/agent/register`, or the `dwlf_register_agent` tool) follows the same gate: while sign-up is closed it answers 403. When it opens, see the [Agent Onboarding Guide](docs/AGENT-ONBOARDING.md).
 
-**DWLF Block (`dwlfk_…`):** the keyless view needs no key. Block accounts aren't open yet; once they are, create a free key at [block.dwlf.co.uk/account](https://block.dwlf.co.uk/account/) and set it as `DWLF_BLOCK_KEY`.
-
 ## Configuration
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `DWLF_API_KEY` | Yes, except with `--profile block` | — | Your DWLF API key (`dwlf_sk_...`) |
-| `DWLF_API_URL` | No | `https://api.dwlf.co.uk` | API base URL |
+| `DWLF_API_KEY` | Yes, except with `--profile block` | — | Your DWLF platform key (`dwlf_sk_...`). DWLF Block never uses it |
+| `DWLF_API_URL` | No | `https://api.dwlf.co.uk` | DWLF platform API base URL |
 | `DWLF_BLOCK_BACKEND` | No | `block-api` | Leave unset. For `--profile block` only, `block-api` names its one backend, the Block API (6 tools, keyless or `DWLF_BLOCK_KEY`). `spt` (the 0.78 rollback) was removed in 0.79.0: a config holding it still starts, on the Block API, with a warning. The `--block-backend` flag does the same and wins. |
-| `DWLF_BLOCK_KEY` | No | — | On `block-api`: a DWLF Block API key (`dwlfk_...`) for the full history. Without it, the public view (events from the last 30 days; the free series and occurrences over all history). |
+| `DWLF_BLOCK_KEY` | No | — | For `--profile block`: a DWLF Block API key (`dwlfk_...`), which reads what its plan includes. Without it, the public view (events from the last 30 days; the free series and the free families' occurrences over all history). |
 | `BLOCK_API_URL` | No | `https://api.block.dwlf.co.uk` | Block API base URL (e.g. staging). |
 | `DWLF_TOOL_PROFILE` | No | `full` | Tool set: `full` (every DWLF platform tool) or `block` (DWLF Block's tools, on the Block API). The `--profile <name>` flag does the same and wins. An unknown name stops the server with the reason. |
 
 ### Tool profiles
 
-- **`full`** (default): every tool, as before.
-- **`block`**: 6 tools on the Block API (its only backend since 0.79.0): `dwlf_get_conditions`, `dwlf_get_events`, `dwlf_get_series`, `dwlf_get_occurrences`, `dwlf_describe_onchain_events` and `dwlf_explain_event`. Works without a key (events from the last 30 days; the free series and occurrences over all history).
+- **`full`** (default): every DWLF platform tool.
+- **`block`**: 6 tools on the Block API (its only backend since 0.79.0): `dwlf_get_conditions`, `dwlf_get_events`, `dwlf_get_series`, `dwlf_get_occurrences`, `dwlf_describe_onchain_events` and `dwlf_explain_event`. Works without a key (events from the last 30 days; the free series and the free families' occurrences over all history).
 - **Removed in 0.79.0:** `block` with `--block-backend spt`, the DWLF-platform rollback kept for one release after 0.78.0 (custom events, alerts and the academy for Bitcoin users, on a `dwlf_sk_` key). Those tools are in `full`. A config that still names `spt` starts on the Block API with a warning, never an error.
 
 Set-up for each client: [docs/BLOCK.md](docs/BLOCK.md).
 
-## Tools
+## DWLF platform tools
+
+The `full` profile. DWLF Block's six are [above](#dwlf-block-bitcoin-on-chain-data-no-key).
 
 ### Market Data
 List symbols, support/resistance levels, the SMC table (dealing range, nearest order blocks, FVGs, liquidity) for up to 10 symbols in one call (`dwlf_get_smc_table`), and indicator events (crossovers, breakouts, divergences, smart money concepts, candlestick patterns), each with the price on its date. `dwlf_get_events` reads several event types in one call (`types`), filters on the date a row is filed under (pivot-filed types such as cycle pivots and order blocks are dated at their pivot, so widen `fromDate` and quote `eventTimestamp`), and `dwlf_list_event_types` lists every type id. Also: the cycle engine's live state (`dwlf_get_cycle_state`; the timing window itself is `dwlf_get_cycle_windows`), your watchlist's weekly-window + daily-confirmation setups (`dwlf_get_watchlist_setups`), swing points (`dwlf_get_swings`), cycle Fibonacci legs (`dwlf_get_fib_levels`), CFTC COT positioning per market (`dwlf_get_cot`), and on-chain events as served at a past time (`dwlf_get_onchain_events_as_of`). Raw OHLCV candles (`dwlf_get_market_data`) are licensed for display, not redistribution, so they're served to the owner account only; other keys get a 403 that points to the events instead.
@@ -165,7 +193,7 @@ Browse educational tracks, read lessons, and search academy content.
 
 ```
 "How's BTC looking right now?"
-"What happened on-chain for Bitcoin this month?"            (keyless Block)
+"What happened on-chain for Bitcoin this month?"            (DWLF Block, no key)
 "Where is AAPL relative to its 50 and 200 day moving averages?"
 "Which of my strategies fired this week?"
 "Create a Golden Cross strategy using EMA 50/200"

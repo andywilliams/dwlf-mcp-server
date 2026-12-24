@@ -8,12 +8,12 @@
     "url": "https://github.com/andywilliams/dwlf-mcp-server",
     "source": "github"
   },
-  "version": "0.80.1",
+  "version": "0.80.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@dwlf/mcp-server",
-      "version": "0.80.1",
+      "version": "0.80.2",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -21,7 +21,7 @@
       "environmentVariables": [
         {
           "name": "DWLF_TOOL_PROFILE",
-          "description": "Tool set. block: DWLF Block, Bitcoin on-chain conditions, events and series from the Block API (6 tools, no key needed). full: every DWLF platform tool (needs DWLF_API_KEY; invite-only).",
+          "description": "Tool set. block: DWLF Block, Bitcoin on-chain conditions, events and series from the Block API (6 tools, no key needed). full: every DWLF platform tool (a separate product: needs DWLF_API_KEY, invite-only).",
           "isRequired": true,
           "format": "string",
           "choices": [
@@ -31,7 +31,7 @@
         },
         {
           "name": "DWLF_API_KEY",
-          "description": "Only for the full profile: your DWLF platform API key (dwlf_sk_...); DWLF accounts are invite-only for now. Not used by the block profile.",
+          "description": "Only for the full profile: your DWLF platform API key (dwlf_sk_...); DWLF platform accounts are invite-only for now. Not used by DWLF Block (the block profile).",
           "isRequired": false,
           "isSecret": true,
           "format": "string"
@@ -47,7 +47,7 @@
         },
         {
           "name": "DWLF_BLOCK_KEY",
-          "description": "On block-api: a DWLF Block API key (dwlfk_...) for the full history. Without it, the public view (events from the last 30 days; the free series and occurrences over all history).",
+          "description": "Optional, block profile only: a DWLF Block API key (dwlfk_...), which reads what its plan includes. Without it, the public view (events from the last 30 days; the free series and the free families' occurrences over all history).",
           "isRequired": false,
           "isSecret": true,
           "format": "string"
