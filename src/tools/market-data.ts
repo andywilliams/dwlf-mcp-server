@@ -222,6 +222,38 @@ export function registerMarketDataTools(
     }
   );
 
+  // 3c. Families of related assets and their pairs (DWLF-367)
+  server.tool(
+    'dwlf_get_families',
+    'Families of related assets (Silver, Gold, Bitcoin, Mag 7): who is in each, how each member is linked, and how the ' +
+      'pairs within it stand. A pair is one asset divided by another (`SIL_SLV` = silver miners divided by silver), both ' +
+      'priced in the same minute of the US stock session. Rising means the first did better than the second; both can be ' +
+      'falling. Use it for "are miners keeping up with the metal?", "is Nvidia beating the S&P 500?" or "what trades with ' +
+      'Bitcoin?". No parameters, one compute unit. ' +
+      'SHAPE: `{ families: [{ id, name, parent, members: [{ symbol, name, link, mixed }], pairs }], agentHints, ' +
+      'levelsWithheld? }`. Per pair: `status`, `lastSession` (quote it: the day the facts are true for), `waitingFor`, ' +
+      '`heldAt`, `aboveAverage50` (its last close against its 50-session average; null with under 50 sessions), ' +
+      '`recentHighs55` (the days a run of 55-session closing highs began, newest last) and `levels`, which is null for ' +
+      'API keys because a level gives a licensed price back: that is not missing data. ' +
+      '`status`: current | waiting (a price arrived late; the next night fills it) | held (a split-sized jump is being ' +
+      'checked) | stale (the nightly job has not run) | not_started (no history yet) | unavailable (the read failed: try again). Unless it is current, say so. ' +
+      'A pair id is NOT a symbol: no other tool takes one, pair facts are not in dwlf_get_events, and there are no ' +
+      'alerts on them. Say what happened and when. Never call a pair an early warning, a signal, or bullish or bearish: ' +
+      'DWLF tested four such signals and found no reliable lead. Never turn it into buy, sell or hold recommendations.',
+    {},
+    async () => {
+      try {
+        const data = await client.get('/families');
+        return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return {
+          content: [{ type: 'text', text: `Error fetching families: ${error instanceof Error ? error.message : String(error)}` }],
+          isError: true,
+        };
+      }
+    }
+  );
+
   // 4. Get indicator events
   server.tool(
     'dwlf_get_events',
