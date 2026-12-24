@@ -236,7 +236,7 @@ export function registerMarketDataTools(
       '`recentHighs55` (the days a run of 55-session closing highs began, newest last) and `levels`, which is null for ' +
       'API keys because a level gives a licensed price back: that is not missing data. ' +
       '`status`: current | waiting (a price arrived late; the next night fills it) | held (a split-sized jump is being ' +
-      'checked) | stale (the nightly job has not run) | not_started (no history yet). Unless it is current, say so. ' +
+      'checked) | stale (the nightly job has not run) | not_started (no history yet) | unavailable (the read failed: try again). Unless it is current, say so. ' +
       'A pair id is NOT a symbol: no other tool takes one, pair facts are not in dwlf_get_events, and there are no ' +
       'alerts on them. Say what happened and when. Never call a pair an early warning, a signal, or bullish or bearish: ' +
       'DWLF tested four such signals and found no reliable lead. Never turn it into buy, sell or hold recommendations.',
