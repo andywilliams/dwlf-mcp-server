@@ -108,6 +108,13 @@ test('share counts: every company, or one by symbol; an API error is a tool erro
   assert.match(failed.content[0].text, /share counts: HTTP 404/);
 });
 
+test('share counts: a blank symbol is an error, not every company', () => {
+  const schemas = {};
+  registerMarketDataTools({ tool: (name, _description, schema) => { schemas[name] = schema; } }, {});
+  const { symbol } = schemas.dwlf_get_share_counts;
+  assert.deepEqual(['', ' ', 'MSTR', undefined].map((value) => symbol.safeParse(value).success), [false, false, true, true]);
+});
+
 test('share counts: the description says which date is which, and what not to do with a count', () => {
   const descriptions = {};
   registerMarketDataTools({ tool: (name, description) => { descriptions[name] = description; } }, {});

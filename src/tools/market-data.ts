@@ -274,7 +274,7 @@ export function registerMarketDataTools(
       'not counted. Say how many, as of when, and the change. Never call it bearish or a signal: DWLF has not tested that. ' +
       'Never turn it into buy, sell or hold recommendations.',
     {
-      symbol: z.string().optional().describe('Stock ticker, e.g. MSTR. Leave out for every covered company.'),
+      symbol: z.string().trim().min(1).optional().describe('Stock ticker, e.g. MSTR. Leave out for every covered company.'),
     },
     async ({ symbol }) => {
       try {
