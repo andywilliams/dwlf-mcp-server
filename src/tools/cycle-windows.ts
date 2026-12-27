@@ -29,8 +29,12 @@ export function registerCycleWindowTools(server: McpServer, client: DWLFClient) 
       'the screener\'s phase); `calibration` (calibrated = the gap chain is long enough to mean anything); ' +
       '`provenance.projectionHash` — the versioned definition of how the edges are drawn; when it changes, the ' +
       'edges mean something new. Closed windows in `history` carry an `outcome` — where the pivot actually ' +
-      'landed (`landedInside`, `daysFromOpen`, …) — which is how to judge how reliable THIS symbol\'s windows ' +
-      'have been.\n\n' +
+      'landed (`landedInside`, `daysFromOpen`, …).\n\n' +
+      '⚠️ PAST WINDOWS ARE DRAWN WITH HINDSIGHT; THEY ARE NOT A TRACK RECORD. `history` is redrawn on the pivots that ' +
+      'still stand today, not as each window looked at the time. Pivots that were called and later withdrawn do not ' +
+      'count as outcomes (a window whose own ruler was withdrawn is marked `retired: true`), so past windows can look ' +
+      'better than they did live. Use them to see where pivots fell; never turn them into a hit rate, or say how ' +
+      'reliable the windows are or were.\n\n' +
       '⚠️ Read `verification`: while it says `unverified` (it does for every window as long as the detection ' +
       'gate stands failed), treat the edges as rough timing, not a forecast. ⚠️ The store covers WEEKLY and DAILY ' +
       '(daily folded from the ledger\'s daily lows/highs); `timeframe: "1h"` answers with ' +
@@ -73,7 +77,7 @@ export function registerCycleWindowTools(server: McpServer, client: DWLFClient) 
         .optional()
         .describe(
           'How many windows OLDER than `current` to include, newest first (0-20, default 0). Use ~10 to see ' +
-            'past outcomes and judge how often this symbol\'s lows landed inside the window.'
+            'where past pivots fell. Drawn with hindsight, on the pivots that still stand: not a track record.'
         ),
       depth: z
         .boolean()
