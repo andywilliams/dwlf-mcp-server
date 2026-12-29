@@ -86,8 +86,8 @@ export const blockApiInstructions = (apiBase: string, signedIn: boolean): string
  * Block instructions do.
  */
 export const fullInstructions = (hasKey: boolean): string =>
-  (hasKey ? '' : 'This connection has no DWLF platform key (DWLF_API_KEY), so the reads that need an account are refused; accounts ' +
-    'are invite-only for now. For Bitcoin on-chain reads with no key, the same server runs with --profile block. ') +
+  (hasKey ? '' : 'This connection has no DWLF platform key (DWLF_API_KEY), so the reads that need an account are refused; DWLF ' +
+    'platform accounts are invite-only for now. For Bitcoin on-chain reads with no key, the same server runs with --profile block. ') +
   'DWLF: the meaning on top of the candles. Every day DWLF reads market data for the symbols it tracks and records ' +
   'events: dated facts that a condition was met (a confirmed cycle low, a moving-average cross, a close through a ' +
   'level). Each event has its symbol, date, direction and the reasons it was met. Its product is the events, not ' +
