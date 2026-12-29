@@ -70,3 +70,25 @@ test('smc table: a comma-joined entry is split, so each symbol is normalised and
   assert.match(res.content[0].text, /1 to 10 symbols.*\(11 given\)/);
   assert.equal(calls.length, 1);
 });
+
+// DWLF-367: families of related assets and their pairs.
+test('families: one /families call, passed through; an API error is a tool error', async () => {
+  const { calls, handlers } = setup();
+  const res = await handlers.dwlf_get_families({});
+  assert.equal(res.isError, undefined);
+  assert.deepEqual(JSON.parse(res.content[0].text), { candles: [] });
+  assert.deepEqual(calls, [{ path: '/families', params: undefined }]);
+
+  const failing = {};
+  registerMarketDataTools({ tool: (name, _d, _s, fn) => { failing[name] = fn; } }, { get: async () => { throw new Error('HTTP 500'); } });
+  const failed = await failing.dwlf_get_families({});
+  assert.equal(failed.isError, true);
+  assert.match(failed.content[0].text, /families: HTTP 500/);
+});
+
+test('families: the description tells an agent what a pair is, and what not to say about one', () => {
+  const descriptions = {};
+  registerMarketDataTools({ tool: (name, description) => { descriptions[name] = description; } }, {});
+  const text = descriptions.dwlf_get_families;
+  for (const word of ['one asset divided by another', 'lastSession', 'NOT a symbol', 'no reliable lead', 'not missing data']) { assert.ok(text.includes(word), word); }
+});
